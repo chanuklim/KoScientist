@@ -55,5 +55,6 @@ class ClaimVerdict(BaseModel):
 class Verdict(BaseModel):
     per_claim: list[ClaimVerdict]
     score: float
+    # "unreproducible" is reserved for the Orchestrator (Plan 3); verify() never emits it.
     status: Literal["reproduced", "partial", "failed", "unreproducible"]
     report: str = ""

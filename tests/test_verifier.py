@@ -68,3 +68,19 @@ def test_nonzero_exec_status_is_failed():
     v = verify(res, claims)
     assert v.status == "failed"
     assert v.per_claim[0].produced is None
+
+
+def test_zero_tolerance_exact_match_passes():
+    claims = [_claim("a", 1.0, "abs", 0.0)]
+    res = ExecutionResult(status="ok", produced={"a": 1.0})
+    v = verify(res, claims)
+    assert v.per_claim[0].passed is True
+    assert v.status == "reproduced"
+
+
+def test_zero_tolerance_tiny_diff_fails():
+    claims = [_claim("a", 1.0, "abs", 0.0)]
+    res = ExecutionResult(status="ok", produced={"a": 1.0 + 1e-12})
+    v = verify(res, claims)
+    assert v.per_claim[0].passed is False
+    assert v.status == "failed"

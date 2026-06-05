@@ -1,15 +1,17 @@
 from __future__ import annotations
 
+import math
+
 from .schemas import ClaimVerdict, ExecutionResult, TargetClaim, Verdict
 
 
 def _margin(target: float, produced: float, ttype: str) -> float:
     if ttype == "abs":
-        return round(abs(produced - target), 15)
+        return abs(produced - target)
     denom = abs(target)
     if denom == 0.0:  # relative tolerance undefined at zero -> fall back to absolute
-        return round(abs(produced - target), 15)
-    return round(abs(produced - target) / denom, 15)
+        return abs(produced - target)
+    return abs(produced - target) / denom
 
 
 def verify(execution: ExecutionResult, claims: list[TargetClaim]) -> Verdict:
@@ -28,7 +30,9 @@ def verify(execution: ExecutionResult, claims: list[TargetClaim]) -> Verdict:
                 key=c.key,
                 target=c.value,
                 produced=produced,
-                passed=margin <= c.tolerance.value,
+                # inclusive boundary, robust to IEEE-754 noise; isclose with default
+                # abs_tol=0 keeps zero-tolerance exact-match strict.
+                passed=margin <= c.tolerance.value or math.isclose(margin, c.tolerance.value, rel_tol=1e-9),
                 error_margin=margin,
             )
         )
