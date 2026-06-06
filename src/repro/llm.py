@@ -91,3 +91,28 @@ def complete_model(
             ]
     assert last_error is not None
     raise last_error
+
+
+class OpenAIClient:
+    """Real adapter over the OpenAI Python SDK. Uses JSON mode; the caller's
+    system/user parts must instruct the model to return a single JSON object."""
+
+    def __init__(self, api_key: str, model: str, _client=None):
+        if _client is None:  # pragma: no cover - exercised only against the live API
+            from openai import OpenAI
+
+            _client = OpenAI(api_key=api_key)
+        self._client = _client
+        self.model = model
+        self.model_tag = model
+
+    def complete_json(self, system: str, user_parts: list[Part]) -> str:
+        resp = self._client.chat.completions.create(
+            model=self.model,
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": user_parts},
+            ],
+            response_format={"type": "json_object"},
+        )
+        return resp.choices[0].message.content or ""
