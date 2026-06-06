@@ -1,4 +1,5 @@
 import sys
+from pathlib import Path
 
 from repro.executor import LocalSubprocessExecutor
 from repro.schemas import CodeArtifact
@@ -68,6 +69,23 @@ def test_path_traversal_is_rejected(tmp_path):
     assert res.status == "infra_error"
     assert "path traversal" in res.logs.stderr
     assert not (tmp_path / "escape.py").exists()  # nothing written outside run_dir
+
+
+def test_relative_run_dir_writes_results_to_correct_place(tmp_path, monkeypatch):
+    # Regression: a RELATIVE run_dir + cwd=run_dir made a relative REPRO_RESULTS_PATH
+    # resolve to the wrong (nested) location, so results.json was never found.
+    # The code reads $REPRO_RESULTS_PATH (which must be absolute) and writes there.
+    monkeypatch.chdir(tmp_path)
+    body = (
+        "import json, os\n"
+        "open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps({'x': 1.0}))\n"
+    )
+    art = CodeArtifact(files={"main.py": body}, entrypoint=f"{sys.executable} main.py", output_keys=["x"])
+    res = LocalSubprocessExecutor().run(art, Path("runs/r1/attempt_0"))  # relative path
+    assert res.status == "ok"
+    assert res.produced == {"x": 1.0}
+    # no spurious nested "runs" dir created inside the attempt dir
+    assert not (tmp_path / "runs/r1/attempt_0/runs").exists()
 
 
 def test_bare_python_entrypoint_resolves_to_current_interpreter(tmp_path):

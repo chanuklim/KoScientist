@@ -46,10 +46,14 @@ class LocalSubprocessExecutor:
         self.timeout_s = timeout_s
 
     def run(self, artifact: CodeArtifact, run_dir: Path) -> ExecutionResult:
-        run_dir = Path(run_dir)
+        # Resolve to an absolute path: the subprocess runs with cwd=run_dir, so a
+        # relative REPRO_RESULTS_PATH would be written relative to run_dir (wrong
+        # place) and we would never find it. Absolute keeps it correct regardless
+        # of the artifact code's working directory.
+        run_dir = Path(run_dir).resolve()
         try:
             run_dir.mkdir(parents=True, exist_ok=True)
-            base = run_dir.resolve()
+            base = run_dir
             for rel, content in artifact.files.items():
                 fp = run_dir / rel
                 # artifact.files may be LLM-generated; reject writes outside run_dir
