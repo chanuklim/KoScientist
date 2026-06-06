@@ -1,0 +1,89 @@
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import time
+from pathlib import Path
+from typing import Protocol
+
+from .schemas import CodeArtifact, ExecutionResult, Logs
+
+
+class Executor(Protocol):
+    def run(self, artifact: CodeArtifact, run_dir: Path) -> ExecutionResult:
+        ...
+
+
+class LocalSubprocessExecutor:
+    """Runs the artifact entrypoint in a subprocess. The artifact must write its
+    declared output_keys to the JSON file at $REPRO_RESULTS_PATH (output contract).
+
+    NOTE: This is the MVP executor. It assumes dependencies are already available
+    in the current environment. A Docker/GPU executor implementing the same
+    Executor protocol is a later task (see spec section 6)."""
+
+    def __init__(self, timeout_s: float = 60.0):
+        self.timeout_s = timeout_s
+
+    def run(self, artifact: CodeArtifact, run_dir: Path) -> ExecutionResult:
+        run_dir = Path(run_dir)
+        try:
+            run_dir.mkdir(parents=True, exist_ok=True)
+            for rel, content in artifact.files.items():
+                fp = run_dir / rel
+                fp.parent.mkdir(parents=True, exist_ok=True)
+                fp.write_text(content)
+            results_path = run_dir / "results.json"
+            env = dict(os.environ)
+            env["REPRO_RESULTS_PATH"] = str(results_path)
+        except Exception as exc:  # filesystem/setup failure -> infra
+            return ExecutionResult(status="infra_error", logs=Logs(stderr=str(exc)))
+
+        start = time.monotonic()
+        try:
+            proc = subprocess.run(
+                artifact.entrypoint,
+                shell=True,
+                cwd=str(run_dir),
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=self.timeout_s,
+            )
+        except subprocess.TimeoutExpired as exc:
+            return ExecutionResult(
+                status="timeout",
+                logs=Logs(stdout=exc.stdout or "", stderr=exc.stderr or ""),
+                resource_use={"wall_time": time.monotonic() - start},
+            )
+
+        wall = time.monotonic() - start
+        logs = Logs(stdout=proc.stdout, stderr=proc.stderr)
+
+        if proc.returncode != 0:
+            return ExecutionResult(status="runtime_error", logs=logs, resource_use={"wall_time": wall})
+
+        if not results_path.exists():
+            return ExecutionResult(
+                status="runtime_error",
+                logs=Logs(stdout=proc.stdout, stderr=proc.stderr + "\n[executor] results.json not produced"),
+                resource_use={"wall_time": wall},
+            )
+        try:
+            raw = json.loads(results_path.read_text())
+        except Exception as exc:
+            return ExecutionResult(
+                status="runtime_error",
+                logs=Logs(stdout=proc.stdout, stderr=proc.stderr + f"\n[executor] results.json parse error: {exc}"),
+                resource_use={"wall_time": wall},
+            )
+
+        produced: dict[str, float] = {}
+        for key in artifact.output_keys:
+            if key in raw:
+                try:
+                    produced[key] = float(raw[key])
+                except (TypeError, ValueError):
+                    pass  # non-numeric declared output is dropped; Verifier treats as missing
+        return ExecutionResult(status="ok", produced=produced, logs=logs, resource_use={"wall_time": wall})

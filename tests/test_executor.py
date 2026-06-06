@@ -1,0 +1,52 @@
+import sys
+
+from repro.executor import LocalSubprocessExecutor
+from repro.schemas import CodeArtifact
+
+
+# Use the interpreter running the tests so the entrypoint is portable
+# (a bare "python" may not be on PATH in CI/venv shells).
+def _artifact(body: str, output_keys, entrypoint=f"{sys.executable} main.py"):
+    return CodeArtifact(files={"main.py": body}, entrypoint=entrypoint, output_keys=output_keys)
+
+
+def test_ok_writes_results_via_contract(tmp_path):
+    body = (
+        "import json, os\n"
+        "with open(os.environ['REPRO_RESULTS_PATH'], 'w') as f:\n"
+        "    json.dump({'energy': 42.0, 'ignored': 'x'}, f)\n"
+    )
+    art = _artifact(body, output_keys=["energy"])
+    res = LocalSubprocessExecutor().run(art, tmp_path)
+    assert res.status == "ok"
+    assert res.produced == {"energy": 42.0}  # only declared output_keys, coerced to float
+
+
+def test_runtime_error_on_nonzero_exit(tmp_path):
+    art = _artifact("raise SystemExit(3)\n", output_keys=["energy"])
+    res = LocalSubprocessExecutor().run(art, tmp_path)
+    assert res.status == "runtime_error"
+
+
+def test_runtime_error_when_results_missing(tmp_path):
+    art = _artifact("print('did nothing')\n", output_keys=["energy"])
+    res = LocalSubprocessExecutor().run(art, tmp_path)
+    assert res.status == "runtime_error"
+    assert "results.json not produced" in res.logs.stderr
+
+
+def test_timeout(tmp_path):
+    art = _artifact("import time; time.sleep(5)\n", output_keys=["energy"])
+    res = LocalSubprocessExecutor(timeout_s=0.5).run(art, tmp_path)
+    assert res.status == "timeout"
+
+
+def test_results_written_to_run_dir(tmp_path):
+    body = (
+        "import json, os\n"
+        "open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps({'energy': 1.0}))\n"
+    )
+    art = _artifact(body, output_keys=["energy"])
+    LocalSubprocessExecutor().run(art, tmp_path)
+    assert (tmp_path / "results.json").exists()
+    assert (tmp_path / "main.py").exists()
