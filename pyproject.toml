@@ -3,7 +3,7 @@ name = "repro"
 version = "0.1.0"
 description = "Paper reproduction engine - deterministic core"
 requires-python = ">=3.11"
-dependencies = ["pydantic>=2.6"]
+dependencies = ["pydantic>=2.6", "openai>=1.40", "pymupdf>=1.24", "python-dotenv>=1.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
