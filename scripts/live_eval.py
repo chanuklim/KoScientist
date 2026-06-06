@@ -15,13 +15,15 @@ from repro.llm import CassetteClient, OpenAIClient
 from repro.recipe_extractor import extract_recipe
 from repro.runstore import RunStore
 
+REPO_ROOT = Path(__file__).resolve().parent.parent  # default paths are cwd-independent
+
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pdf", required=True)
     ap.add_argument("--run-id", dest="run_id", default="seed1")
-    ap.add_argument("--runs-dir", dest="runs_dir", default="runs")
-    ap.add_argument("--cassette-dir", dest="cassette_dir", default="tests/fixtures/cassettes")
+    ap.add_argument("--runs-dir", dest="runs_dir", default=str(REPO_ROOT / "runs"))
+    ap.add_argument("--cassette-dir", dest="cassette_dir", default=str(REPO_ROOT / "tests/fixtures/cassettes"))
     args = ap.parse_args()
 
     real = OpenAIClient(api_key=config.get_openai_api_key(), model=config.get_model())

@@ -97,7 +97,12 @@ def complete_model(
     retries: int = 1,
 ) -> M:
     """Call the LLM and validate its JSON into model_cls, retrying once with the
-    validation error fed back. Raises the last ValidationError if all attempts fail."""
+    validation error fed back. Raises the last ValidationError if all attempts fail.
+
+    Note: the LLM client is stateless, so the retry resends the full user_parts
+    (including any page images) plus the error hint. This costs tokens but is
+    required for the model to re-read the source on the corrective attempt.
+    """
     parts = list(user_parts)
     last_error: ValidationError | None = None
     for _ in range(retries + 1):

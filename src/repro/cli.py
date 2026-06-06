@@ -38,6 +38,12 @@ def _build_llm():
     return OpenAIClient(api_key=config.get_openai_api_key(), model=config.get_model())
 
 
+def _write_output(out_path: str, content: str) -> None:
+    path = Path(out_path)
+    path.parent.mkdir(parents=True, exist_ok=True)  # create the --out parent so we never traceback on write
+    path.write_text(content)
+
+
 def cmd_ingest(args: argparse.Namespace, llm=None) -> int:
     llm = llm or _build_llm()
     try:
@@ -51,7 +57,7 @@ def cmd_ingest(args: argparse.Namespace, llm=None) -> int:
     except RuntimeError as exc:  # pymupdf raises a RuntimeError subclass for non-PDF/corrupt files
         print(f"error: could not read PDF: {exc}", file=sys.stderr)
         return 2
-    Path(args.out).write_text(paper.model_dump_json(indent=2))
+    _write_output(args.out, paper.model_dump_json(indent=2))
     print(f"PaperDoc written to {args.out}")
     return 0
 
@@ -71,7 +77,7 @@ def cmd_extract_recipe(args: argparse.Namespace, llm=None) -> int:
     except ValidationError as exc:
         print(f"error: model did not return a valid ReproductionRecipe: {exc}", file=sys.stderr)
         return 2
-    Path(args.out).write_text(recipe.model_dump_json(indent=2))
+    _write_output(args.out, recipe.model_dump_json(indent=2))
     print(f"ReproductionRecipe written to {args.out}")
     print("REVIEW the recipe before running reproduction: check assumptions, "
           "confidence, and that target_claims + tolerances match the paper.")

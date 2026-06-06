@@ -94,3 +94,13 @@ def test_extract_recipe_invalid_model_output_returns_exit_2(tmp_path, capsys):
               llm=FakeClient(["{}", "{}"]))
     assert rc == 2
     assert "valid ReproductionRecipe" in capsys.readouterr().err
+
+
+def test_ingest_creates_missing_output_parent_dir(tmp_path):
+    pdf = tmp_path / "paper.pdf"
+    _make_pdf(pdf)
+    out = tmp_path / "nested" / "deeper" / "paperdoc.json"  # parent dirs do not exist
+    rc = main(["ingest", "--pdf", str(pdf), "--out", str(out)],
+              llm=FakeClient([_paperdoc_json()]))
+    assert rc == 0
+    assert out.exists()  # parents were created, no traceback
