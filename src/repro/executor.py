@@ -2,12 +2,31 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Protocol
 
 from .schemas import CodeArtifact, ExecutionResult, Logs
+
+
+def _resolve_entrypoint(entrypoint: str) -> str:
+    """Resolve a bare ``python``/``python3`` launcher to the current interpreter.
+
+    The MVP executor runs in the current environment, so a generated artifact's
+    ``python main.py`` must use the interpreter that actually has the deps
+    installed (and is reliably present), not whatever bare ``python`` resolves to
+    on PATH — which is often missing in venv/CI shells."""
+    try:
+        parts = shlex.split(entrypoint)
+    except ValueError:
+        return entrypoint  # unparseable (e.g. unbalanced quotes); run verbatim
+    if parts and parts[0] in ("python", "python3"):
+        parts[0] = sys.executable
+        return shlex.join(parts)
+    return entrypoint
 
 
 class Executor(Protocol):
@@ -47,7 +66,7 @@ class LocalSubprocessExecutor:
         start = time.monotonic()
         try:
             proc = subprocess.run(
-                artifact.entrypoint,
+                _resolve_entrypoint(artifact.entrypoint),
                 shell=True,
                 cwd=str(run_dir),
                 env=env,

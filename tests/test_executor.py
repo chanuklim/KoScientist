@@ -70,6 +70,20 @@ def test_path_traversal_is_rejected(tmp_path):
     assert not (tmp_path / "escape.py").exists()  # nothing written outside run_dir
 
 
+def test_bare_python_entrypoint_resolves_to_current_interpreter(tmp_path):
+    # entrypoint uses a bare "python" launcher (as a real LLM would emit); the
+    # executor must resolve it to the running interpreter so it runs even when
+    # "python" is not on PATH.
+    body = (
+        "import json, os\n"
+        "open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps({'x': 1.0}))\n"
+    )
+    art = CodeArtifact(files={"main.py": body}, entrypoint="python main.py", output_keys=["x"])
+    res = LocalSubprocessExecutor().run(art, tmp_path)
+    assert res.status == "ok"
+    assert res.produced == {"x": 1.0}
+
+
 def test_timeout(tmp_path):
     art = _artifact("import time; time.sleep(5)\n", output_keys=["energy"])
     res = LocalSubprocessExecutor(timeout_s=0.5).run(art, tmp_path)
