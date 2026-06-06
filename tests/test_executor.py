@@ -57,6 +57,19 @@ def test_runtime_error_when_results_not_object(tmp_path):
     assert "not a JSON object" in res.logs.stderr
 
 
+def test_path_traversal_is_rejected(tmp_path):
+    run_dir = tmp_path / "run"
+    art = CodeArtifact(
+        files={"../escape.py": "print('pwned')\n"},
+        entrypoint=f"{sys.executable} main.py",
+        output_keys=["energy"],
+    )
+    res = LocalSubprocessExecutor().run(art, run_dir)
+    assert res.status == "infra_error"
+    assert "path traversal" in res.logs.stderr
+    assert not (tmp_path / "escape.py").exists()  # nothing written outside run_dir
+
+
 def test_timeout(tmp_path):
     art = _artifact("import time; time.sleep(5)\n", output_keys=["energy"])
     res = LocalSubprocessExecutor(timeout_s=0.5).run(art, tmp_path)

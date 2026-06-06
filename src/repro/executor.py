@@ -30,8 +30,12 @@ class LocalSubprocessExecutor:
         run_dir = Path(run_dir)
         try:
             run_dir.mkdir(parents=True, exist_ok=True)
+            base = run_dir.resolve()
             for rel, content in artifact.files.items():
                 fp = run_dir / rel
+                # artifact.files may be LLM-generated; reject writes outside run_dir
+                if not fp.resolve().is_relative_to(base):
+                    raise ValueError(f"path traversal detected in artifact file: {rel!r}")
                 fp.parent.mkdir(parents=True, exist_ok=True)
                 fp.write_text(content)
             results_path = run_dir / "results.json"

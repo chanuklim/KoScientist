@@ -5,6 +5,8 @@ import json
 import sys
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from .executor import LocalSubprocessExecutor
 from .runstore import RunStore
 from .schemas import CodeArtifact, TargetClaim
@@ -22,6 +24,9 @@ def cmd_verify(args: argparse.Namespace) -> int:
         claims = _load_claims(args.recipe)
     except FileNotFoundError as exc:
         print(f"error: input file not found: {exc.filename}", file=sys.stderr)
+        return 2
+    except (ValidationError, KeyError, json.JSONDecodeError) as exc:
+        print(f"error: invalid input: {exc}", file=sys.stderr)
         return 2
     store = RunStore(Path(args.runs_dir))
     run_dir = store.run_dir(args.run_id)

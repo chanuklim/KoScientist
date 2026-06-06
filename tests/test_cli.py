@@ -68,3 +68,29 @@ def test_verify_missing_input_returns_exit_2(tmp_path, capsys):
     ])
     assert rc == 2
     assert "input file not found" in capsys.readouterr().err
+
+
+def test_verify_invalid_schema_returns_exit_2(tmp_path, capsys):
+    art = tmp_path / "artifact.json"
+    rec = tmp_path / "recipe.json"
+    art.write_text(json.dumps({"entrypoint": "x"}))  # missing required 'files'
+    _write_recipe(rec)
+    rc = main([
+        "verify", "--artifact", str(art), "--recipe", str(rec),
+        "--run-id", "r4", "--runs-dir", str(tmp_path / "runs"),
+    ])
+    assert rc == 2
+    assert "invalid input" in capsys.readouterr().err
+
+
+def test_verify_recipe_missing_target_claims_returns_exit_2(tmp_path, capsys):
+    art = tmp_path / "artifact.json"
+    rec = tmp_path / "recipe.json"
+    _write_artifact(art)
+    rec.write_text(json.dumps({"wrong_key": []}))  # missing 'target_claims'
+    rc = main([
+        "verify", "--artifact", str(art), "--recipe", str(rec),
+        "--run-id", "r5", "--runs-dir", str(tmp_path / "runs"),
+    ])
+    assert rc == 2
+    assert "invalid input" in capsys.readouterr().err
