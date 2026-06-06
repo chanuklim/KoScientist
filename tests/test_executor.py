@@ -35,6 +35,28 @@ def test_runtime_error_when_results_missing(tmp_path):
     assert "results.json not produced" in res.logs.stderr
 
 
+def test_runtime_error_when_results_unparseable(tmp_path):
+    body = (
+        "import os\n"
+        "open(os.environ['REPRO_RESULTS_PATH'], 'w').write('{not valid json')\n"
+    )
+    art = _artifact(body, output_keys=["energy"])
+    res = LocalSubprocessExecutor().run(art, tmp_path)
+    assert res.status == "runtime_error"
+    assert "parse error" in res.logs.stderr
+
+
+def test_runtime_error_when_results_not_object(tmp_path):
+    body = (
+        "import json, os\n"
+        "open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps([1, 2, 3]))\n"
+    )
+    art = _artifact(body, output_keys=["energy"])
+    res = LocalSubprocessExecutor().run(art, tmp_path)
+    assert res.status == "runtime_error"
+    assert "not a JSON object" in res.logs.stderr
+
+
 def test_timeout(tmp_path):
     art = _artifact("import time; time.sleep(5)\n", output_keys=["energy"])
     res = LocalSubprocessExecutor(timeout_s=0.5).run(art, tmp_path)

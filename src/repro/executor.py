@@ -79,6 +79,13 @@ class LocalSubprocessExecutor:
                 resource_use={"wall_time": wall},
             )
 
+        if not isinstance(raw, dict):  # output contract: results.json must be a JSON object
+            return ExecutionResult(
+                status="runtime_error",
+                logs=Logs(stdout=proc.stdout, stderr=proc.stderr + "\n[executor] results.json is not a JSON object"),
+                resource_use={"wall_time": wall},
+            )
+
         produced: dict[str, float] = {}
         for key in artifact.output_keys:
             if key in raw:
