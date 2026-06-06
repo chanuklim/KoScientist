@@ -1,7 +1,8 @@
 import json
 import sys
 
-from repro.cli import main
+from repro.cli import main, missing_output_keys
+from repro.schemas import CodeArtifact, TargetClaim, Tolerance
 
 
 def _write_artifact(path):
@@ -81,6 +82,34 @@ def test_verify_invalid_schema_returns_exit_2(tmp_path, capsys):
     ])
     assert rc == 2
     assert "invalid input" in capsys.readouterr().err
+
+
+def _claim(key):
+    return TargetClaim(key=key, value=1.0, tolerance=Tolerance(type="abs", value=0.1))
+
+
+def test_missing_output_keys_detects_uncovered_claims():
+    art = CodeArtifact(files={"main.py": ""}, entrypoint="x", output_keys=["a"])
+    assert missing_output_keys(art, [_claim("a")]) == []
+    assert missing_output_keys(art, [_claim("a"), _claim("b")]) == ["b"]
+
+
+def test_verify_uncovered_claim_returns_exit_2(tmp_path, capsys):
+    art = tmp_path / "artifact.json"
+    rec = tmp_path / "recipe.json"
+    _write_artifact(art)  # output_keys == ["threshold"]
+    rec.write_text(json.dumps({"target_claims": [
+        {"key": "threshold", "value": 0.5, "tolerance": {"type": "rel", "value": 0.05}},
+        {"key": "energy", "value": 1.0, "tolerance": {"type": "abs", "value": 0.1}},
+    ]}))
+    rc = main([
+        "verify", "--artifact", str(art), "--recipe", str(rec),
+        "--run-id", "r6", "--runs-dir", str(tmp_path / "runs"),
+    ])
+    assert rc == 2
+    err = capsys.readouterr().err
+    assert "missing target claim keys" in err
+    assert "energy" in err
 
 
 def test_verify_recipe_missing_target_claims_returns_exit_2(tmp_path, capsys):

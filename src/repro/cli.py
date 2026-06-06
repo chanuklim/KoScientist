@@ -18,6 +18,17 @@ def _load_claims(recipe_path: str) -> list[TargetClaim]:
     return [TargetClaim.model_validate(c) for c in data["target_claims"]]
 
 
+def missing_output_keys(artifact: CodeArtifact, claims: list[TargetClaim]) -> list[str]:
+    """Target-claim keys the artifact does not declare in output_keys.
+
+    Enforces the spec invariant that every checked claim has a declared output.
+    A non-empty result means the run would silently fail those claims (the
+    executor never exposes an undeclared key), so callers should reject it.
+    """
+    declared = set(artifact.output_keys)
+    return [c.key for c in claims if c.key not in declared]
+
+
 def cmd_verify(args: argparse.Namespace) -> int:
     try:
         artifact = CodeArtifact.model_validate_json(Path(args.artifact).read_text())
@@ -28,6 +39,15 @@ def cmd_verify(args: argparse.Namespace) -> int:
     except (ValidationError, KeyError, json.JSONDecodeError) as exc:
         print(f"error: invalid input: {exc}", file=sys.stderr)
         return 2
+
+    missing = missing_output_keys(artifact, claims)
+    if missing:
+        print(
+            f"error: artifact.output_keys is missing target claim keys: {missing}",
+            file=sys.stderr,
+        )
+        return 2
+
     store = RunStore(Path(args.runs_dir))
     run_dir = store.run_dir(args.run_id)
 
