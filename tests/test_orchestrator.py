@@ -74,6 +74,47 @@ def test_reproduce_exhausts_iteration_budget(tmp_path):
     assert res.final_verdict is not None
 
 
+def test_reproduce_all_runtime_errors_is_unreproducible(tmp_path):
+    llm = FakeClient([_impl(raise_it=True)] * 3)  # every attempt crashes, nothing ever runs ok
+    res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=3))
+    assert res.status == "unreproducible"
+    assert res.iterations_used == 3
+    assert all(a.failure_class == "runtime_error" for a in res.attempts)
+
+
+def test_reproduce_handles_invalid_implementer_output_without_crashing(tmp_path):
+    # the model returns invalid ImplementerOutput; complete_model retries once then raises,
+    # so each implement attempt consumes 2 responses. reproduce must NOT propagate the error.
+    llm = FakeClient(["{}"] * 4)  # 2 implement attempts, each fails validation twice
+    res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=2))
+    assert res.status == "unreproducible"
+    assert res.iterations_used == 2
+    assert all(a.failure_class == "infra_error" for a in res.attempts)
+    assert all(a.exec_status == "implement_error" for a in res.attempts)
+
+
+def test_reproduce_best_attempt_is_returned_not_last(tmp_path):
+    recipe = ReproductionRecipe(
+        governing_model="m", numerical_method="n",
+        target_claims=[
+            TargetClaim(key="x", value=1.0, tolerance=Tolerance(type="abs", value=0.01)),
+            TargetClaim(key="y", value=1.0, tolerance=Tolerance(type="abs", value=0.01)),
+        ],
+    )
+
+    def _impl_xy(x, y):
+        body = (
+            "import json, os\n"
+            f"open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps({{'x': {x}, 'y': {y}}}))\n"
+        )
+        return json.dumps({"files": {"main.py": body}, "entrypoint": f"{sys.executable} main.py", "deps": [], "gpu": False})
+
+    llm = FakeClient([_impl_xy(1.0, 9.0), _impl_xy(9.0, 9.0)])  # iter0 score 0.5, iter1 score 0.0
+    res = reproduce(recipe, llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=2))
+    assert res.status == "partial"
+    assert res.final_verdict.score == 0.5  # best (iter0), not last (iter1)
+
+
 def test_reproduce_stops_on_time_budget(tmp_path):
     llm = FakeClient([_impl(value=9.0)])  # one attempt then time runs out
     clock = _Clock([0.0, 0.0, 1000.0])  # start, iter0 check, iter1 check (over budget)

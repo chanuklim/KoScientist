@@ -4,6 +4,8 @@ import time
 from pathlib import Path
 from typing import Callable, Optional
 
+from pydantic import ValidationError
+
 from .executor import Executor
 from .implementer import implement_recipe
 from .llm import LLMClient
@@ -60,9 +62,10 @@ def reproduce(
 
     attempts: list[Attempt] = []
     feedback: Optional[str] = None
-    final_artifact: Optional[CodeArtifact] = None
+    last_artifact: Optional[CodeArtifact] = None  # most recent artifact (may have failed)
     last_verdict: Optional[Verdict] = None
     best_verdict: Optional[Verdict] = None  # best among attempts that actually ran
+    best_artifact: Optional[CodeArtifact] = None  # the artifact that produced best_verdict
     stop_reason = "budget_iterations"
     start = monotonic()
 
@@ -71,8 +74,28 @@ def reproduce(
             stop_reason = "budget_time"
             break
 
-        artifact = implement_recipe(recipe, llm, feedback=feedback)
-        final_artifact = artifact
+        # The implementer can fail to return a valid artifact (bad LLM output even
+        # after retry). Record it as a structured attempt and keep going rather than
+        # crashing the loop — the caller always gets a ReproduceResult.
+        try:
+            artifact = implement_recipe(recipe, llm, feedback=feedback)
+        except ValidationError as exc:
+            attempt = Attempt(
+                index=i,
+                exec_status="implement_error",
+                verdict_status="failed",
+                score=0.0,
+                failure_class="infra_error",
+                repair_feedback="implementer returned invalid output"[:_FEEDBACK_LOG_CHARS],
+            )
+            attempts.append(attempt)
+            feedback = (
+                "Your previous response was not a valid implementation object. Return a JSON object "
+                f"with keys files, entrypoint, deps, gpu. Error: {exc}"
+            )
+            continue
+
+        last_artifact = artifact
         result = executor.run(artifact, work_dir / f"attempt_{i}")
         verdict = verify(result, recipe.target_claims)
         last_verdict = verdict
@@ -98,20 +121,27 @@ def reproduce(
 
         if result.status == "ok" and (best_verdict is None or verdict.score > best_verdict.score):
             best_verdict = verdict
+            best_artifact = artifact
 
         feedback = _build_repair_feedback(artifact, result, verdict)
-        attempt.repair_feedback = feedback[:_FEEDBACK_LOG_CHARS]
+        attempt.repair_feedback = feedback[:_FEEDBACK_LOG_CHARS]  # trimmed log copy; full text feeds the next attempt
 
+    # On exhaustion, report the BEST executed attempt so status, final_verdict and
+    # final_artifact are mutually consistent. If nothing ran, it's unreproducible.
     if best_verdict is not None:
-        status = best_verdict.status  # partial or failed (an attempt ran but did not reproduce)
-    else:
-        status = "unreproducible"  # no attempt ever executed successfully
-
+        return ReproduceResult(
+            status=best_verdict.status,  # partial or failed
+            attempts=attempts,
+            final_verdict=best_verdict,
+            final_artifact=best_artifact,
+            iterations_used=len(attempts),
+            stop_reason=stop_reason,
+        )
     return ReproduceResult(
-        status=status,
+        status="unreproducible",  # no attempt ever executed successfully
         attempts=attempts,
         final_verdict=last_verdict,
-        final_artifact=final_artifact,
+        final_artifact=last_artifact,
         iterations_used=len(attempts),
         stop_reason=stop_reason,
     )
