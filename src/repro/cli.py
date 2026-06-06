@@ -8,10 +8,11 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from .executor import LocalSubprocessExecutor
+from .implementer import implement_recipe
 from .ingestor import ingest_pdf
 from .recipe_extractor import extract_recipe
 from .runstore import RunStore
-from .schemas import CodeArtifact, PaperDoc, TargetClaim
+from .schemas import CodeArtifact, PaperDoc, ReproductionRecipe, TargetClaim
 from .verifier import verify
 
 
@@ -84,6 +85,27 @@ def cmd_extract_recipe(args: argparse.Namespace, llm=None) -> int:
     return 0
 
 
+def cmd_implement(args: argparse.Namespace, llm=None) -> int:
+    llm = llm or _build_llm()
+    try:
+        recipe = ReproductionRecipe.model_validate_json(Path(args.recipe).read_text())
+    except FileNotFoundError as exc:
+        print(f"error: input file not found: {exc}", file=sys.stderr)
+        return 2
+    except ValidationError as exc:
+        print(f"error: invalid recipe: {exc}", file=sys.stderr)
+        return 2
+    try:
+        artifact = implement_recipe(recipe, llm)
+    except ValidationError as exc:
+        print(f"error: model did not return a valid CodeArtifact: {exc}", file=sys.stderr)
+        return 2
+    _write_output(args.out, artifact.model_dump_json(indent=2))
+    print(f"CodeArtifact written to {args.out}")
+    print("Next: run `repro verify --artifact <out> --recipe <recipe>` to score it.")
+    return 0
+
+
 def cmd_verify(args: argparse.Namespace, llm=None) -> int:
     try:
         artifact = CodeArtifact.model_validate_json(Path(args.artifact).read_text())
@@ -138,6 +160,11 @@ def main(argv: list[str] | None = None, llm=None) -> int:
     e.add_argument("--paper", required=True, help="path to the PaperDoc JSON")
     e.add_argument("--out", required=True, help="path to write the ReproductionRecipe JSON")
     e.set_defaults(func=cmd_extract_recipe)
+
+    im = sub.add_parser("implement", help="generate a runnable CodeArtifact from a ReproductionRecipe")
+    im.add_argument("--recipe", required=True, help="path to the ReproductionRecipe JSON")
+    im.add_argument("--out", required=True, help="path to write the CodeArtifact JSON")
+    im.set_defaults(func=cmd_implement)
 
     args = parser.parse_args(argv)
     return args.func(args, llm)
