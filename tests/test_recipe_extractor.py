@@ -1,0 +1,40 @@
+import json
+
+from repro.recipe_extractor import extract_recipe
+from repro.llm import FakeClient
+from repro.schemas import PaperDoc, ReproductionRecipe
+
+
+def _paper():
+    return PaperDoc(paper_id="seed1", title="Percolation", sections={"results": "threshold 0.5"})
+
+
+def _recipe_json():
+    return json.dumps({
+        "governing_model": "generating functions for arbitrary degree distribution",
+        "numerical_method": "self-consistent fixed-point iteration for u",
+        "parameters": [{"name": "distribution", "value": "exponential", "units": ""}],
+        "inputs": [{"name": "degree_dist", "source": "text", "how_to_obtain": "given in paper"}],
+        "target_claims": [
+            {"key": "critical_threshold", "value": 0.5, "units": "", "tolerance": {"type": "rel", "value": 0.05}, "source": "Fig 2"}
+        ],
+        "assumptions": ["undirected graph"],
+        "confidence": {"governing_model": "high", "target_claims": "med"},
+    })
+
+
+def test_extract_recipe_returns_validated_recipe():
+    fake = FakeClient([_recipe_json()])
+    recipe = extract_recipe(_paper(), fake)
+    assert isinstance(recipe, ReproductionRecipe)
+    assert recipe.target_claims[0].key == "critical_threshold"
+    assert recipe.confidence["governing_model"] == "high"
+
+
+def test_extract_recipe_sends_paperdoc_to_model():
+    fake = FakeClient([_recipe_json()])
+    extract_recipe(_paper(), fake)
+    system, parts = fake.calls[0]
+    blob = " ".join(p.get("text", "") for p in parts if p["type"] == "text")
+    assert "seed1" in blob  # the PaperDoc JSON (incl. paper_id) was sent
+    assert "target_claims" in system or "target_claims" in blob  # asked for claims
