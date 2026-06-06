@@ -35,11 +35,14 @@ class ImplementerOutput(BaseModel):
     gpu: bool = False
 
 
-def implement_recipe(recipe: ReproductionRecipe, llm: LLMClient) -> CodeArtifact:
+def implement_recipe(recipe: ReproductionRecipe, llm: LLMClient, *, feedback: str | None = None) -> CodeArtifact:
     output_keys = [c.key for c in recipe.target_claims]
     keys_text = ", ".join(output_keys) or "(no target claims)"
     instructions = IMPLEMENT_INSTRUCTIONS.replace("__KEYS__", keys_text)
-    user_parts = [{"type": "text", "text": instructions + recipe.model_dump_json(indent=2)}]
+    text = instructions + recipe.model_dump_json(indent=2)
+    if feedback:
+        text += "\n\nPREVIOUS ATTEMPT FEEDBACK (fix these issues):\n" + feedback
+    user_parts = [{"type": "text", "text": text}]
 
     out = complete_model(llm, IMPLEMENT_SYSTEM, user_parts, ImplementerOutput)
     return CodeArtifact(
