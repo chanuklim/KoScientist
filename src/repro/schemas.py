@@ -58,3 +58,53 @@ class Verdict(BaseModel):
     # "unreproducible" is reserved for the Orchestrator (Plan 3); verify() never emits it.
     status: Literal["reproduced", "partial", "failed", "unreproducible"]
     report: str = ""
+
+
+class Equation(BaseModel):
+    id: str
+    latex: str
+    context: str = ""
+
+
+class Table(BaseModel):
+    id: str
+    caption: str = ""
+    rows: list[list[str]] = Field(default_factory=list)
+
+
+class Figure(BaseModel):
+    id: str
+    caption: str = ""
+    extracted_values: dict[str, float] = Field(default_factory=dict)  # best-effort graph readings
+
+
+class PaperDoc(BaseModel):
+    paper_id: str
+    title: str = ""
+    sections: dict[str, str] = Field(default_factory=dict)
+    equations: list[Equation] = Field(default_factory=list)
+    tables: list[Table] = Field(default_factory=list)
+    figures: list[Figure] = Field(default_factory=list)
+
+
+class Parameter(BaseModel):
+    name: str
+    value: str  # string keeps "1.0", "exponential", "[1,2,3]" all expressible
+    units: str = ""
+
+
+class RecipeInput(BaseModel):
+    name: str
+    source: str = ""
+    how_to_obtain: str = ""
+
+
+class ReproductionRecipe(BaseModel):
+    governing_model: str
+    numerical_method: str
+    parameters: list[Parameter] = Field(default_factory=list)
+    inputs: list[RecipeInput] = Field(default_factory=list)
+    target_claims: list[TargetClaim] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+    # field name -> extraction confidence; surfaces what the agent guessed
+    confidence: dict[str, Literal["low", "med", "high"]] = Field(default_factory=dict)
