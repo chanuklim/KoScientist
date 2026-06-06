@@ -1,0 +1,85 @@
+import json
+import sys
+
+from repro.executor import LocalSubprocessExecutor
+from repro.llm import FakeClient
+from repro.orchestrator import reproduce
+from repro.schemas import Budget, ReproductionRecipe, TargetClaim, Tolerance
+
+
+def _recipe():
+    return ReproductionRecipe(
+        governing_model="m",
+        numerical_method="n",
+        target_claims=[TargetClaim(key="x", value=1.0, tolerance=Tolerance(type="abs", value=0.01))],
+    )
+
+
+def _impl(value=None, raise_it=False):
+    """An ImplementerOutput JSON whose program writes {'x': value} or raises."""
+    if raise_it:
+        body = "raise SystemExit(1)\n"
+    else:
+        body = (
+            "import json, os\n"
+            f"open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps({{'x': {value}}}))\n"
+        )
+    return json.dumps({"files": {"main.py": body}, "entrypoint": f"{sys.executable} main.py", "deps": [], "gpu": False})
+
+
+class _Clock:
+    def __init__(self, values):
+        self.values = list(values)
+        self.i = 0
+
+    def __call__(self):
+        v = self.values[min(self.i, len(self.values) - 1)]
+        self.i += 1
+        return v
+
+
+def test_reproduce_succeeds_first_try(tmp_path):
+    llm = FakeClient([_impl(value=1.0)])
+    res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path)
+    assert res.status == "reproduced"
+    assert res.iterations_used == 1
+    assert len(res.attempts) == 1
+    assert res.attempts[0].failure_class == "none"
+    assert res.stop_reason == "reproduced"
+    assert res.final_artifact is not None
+
+
+def test_reproduce_repairs_numeric_mismatch_then_succeeds(tmp_path):
+    llm = FakeClient([_impl(value=2.0), _impl(value=1.0)])  # wrong, then right
+    res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path)
+    assert res.status == "reproduced"
+    assert res.iterations_used == 2
+    assert res.attempts[0].failure_class == "numeric_mismatch"
+    assert "target" in res.attempts[0].repair_feedback.lower()
+
+
+def test_reproduce_repairs_runtime_error_then_succeeds(tmp_path):
+    llm = FakeClient([_impl(raise_it=True), _impl(value=1.0)])
+    res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path)
+    assert res.status == "reproduced"
+    assert res.attempts[0].failure_class == "runtime_error"
+
+
+def test_reproduce_exhausts_iteration_budget(tmp_path):
+    llm = FakeClient([_impl(value=9.0)] * 3)  # always wrong
+    res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=3))
+    assert res.status == "failed"
+    assert res.iterations_used == 3
+    assert res.stop_reason == "budget_iterations"
+    assert res.final_verdict is not None
+
+
+def test_reproduce_stops_on_time_budget(tmp_path):
+    llm = FakeClient([_impl(value=9.0)])  # one attempt then time runs out
+    clock = _Clock([0.0, 0.0, 1000.0])  # start, iter0 check, iter1 check (over budget)
+    res = reproduce(
+        _recipe(), llm, LocalSubprocessExecutor(), tmp_path,
+        budget=Budget(max_iterations=5, max_wall_time_s=10.0), monotonic=clock,
+    )
+    assert res.stop_reason == "budget_time"
+    assert res.iterations_used == 1
