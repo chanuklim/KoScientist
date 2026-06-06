@@ -8,8 +8,10 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from .executor import LocalSubprocessExecutor
+from .ingestor import ingest_pdf
+from .recipe_extractor import extract_recipe
 from .runstore import RunStore
-from .schemas import CodeArtifact, TargetClaim
+from .schemas import CodeArtifact, PaperDoc, TargetClaim
 from .verifier import verify
 
 
@@ -29,7 +31,44 @@ def missing_output_keys(artifact: CodeArtifact, claims: list[TargetClaim]) -> li
     return [c.key for c in claims if c.key not in declared]
 
 
-def cmd_verify(args: argparse.Namespace) -> int:
+def _build_llm():
+    from . import config
+    from .llm import OpenAIClient
+
+    return OpenAIClient(api_key=config.get_openai_api_key(), model=config.get_model())
+
+
+def cmd_ingest(args: argparse.Namespace, llm) -> int:
+    llm = llm or _build_llm()
+    try:
+        paper = ingest_pdf(args.pdf, llm, paper_id=args.paper_id)
+    except FileNotFoundError as exc:
+        print(f"error: input file not found: {exc}", file=sys.stderr)
+        return 2
+    Path(args.out).write_text(paper.model_dump_json(indent=2))
+    print(f"PaperDoc written to {args.out}")
+    return 0
+
+
+def cmd_extract_recipe(args: argparse.Namespace, llm) -> int:
+    llm = llm or _build_llm()
+    try:
+        paper = PaperDoc.model_validate_json(Path(args.paper).read_text())
+    except FileNotFoundError as exc:
+        print(f"error: input file not found: {exc}", file=sys.stderr)
+        return 2
+    except ValidationError as exc:
+        print(f"error: invalid PaperDoc: {exc}", file=sys.stderr)
+        return 2
+    recipe = extract_recipe(paper, llm)
+    Path(args.out).write_text(recipe.model_dump_json(indent=2))
+    print(f"ReproductionRecipe written to {args.out}")
+    print("REVIEW the recipe before running reproduction: check assumptions, "
+          "confidence, and that target_claims + tolerances match the paper.")
+    return 0
+
+
+def cmd_verify(args: argparse.Namespace, llm=None) -> int:
     try:
         artifact = CodeArtifact.model_validate_json(Path(args.artifact).read_text())
         claims = _load_claims(args.recipe)
@@ -61,7 +100,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
     return 0 if verdict.status == "reproduced" else 1
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, llm=None) -> int:
     parser = argparse.ArgumentParser(prog="repro")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
@@ -73,8 +112,19 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--timeout", type=float, default=60.0, help="executor wall-time limit in seconds (default: 60)")
     v.set_defaults(func=cmd_verify)
 
+    g = sub.add_parser("ingest", help="extract a PaperDoc JSON from a paper PDF")
+    g.add_argument("--pdf", required=True, help="path to the paper PDF")
+    g.add_argument("--out", required=True, help="path to write the PaperDoc JSON")
+    g.add_argument("--paper-id", dest="paper_id", default=None, help="paper id (default: PDF filename stem)")
+    g.set_defaults(func=cmd_ingest)
+
+    e = sub.add_parser("extract-recipe", help="produce a ReproductionRecipe JSON from a PaperDoc")
+    e.add_argument("--paper", required=True, help="path to the PaperDoc JSON")
+    e.add_argument("--out", required=True, help="path to write the ReproductionRecipe JSON")
+    e.set_defaults(func=cmd_extract_recipe)
+
     args = parser.parse_args(argv)
-    return args.func(args)
+    return args.func(args, llm)
 
 
 if __name__ == "__main__":
