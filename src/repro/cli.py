@@ -200,8 +200,8 @@ def main(argv: list[str] | None = None, llm=None) -> int:
 
     rp = sub.add_parser("reproduce", help="closed-loop: implement -> run -> verify -> repair, within a budget")
     rp.add_argument("--recipe", required=True, help="path to the ReproductionRecipe JSON")
-    rp.add_argument("--run-id", dest="run_id", default="run1")
-    rp.add_argument("--runs-dir", dest="runs_dir", default="runs")
+    rp.add_argument("--run-id", dest="run_id", default="run1", help="identifier for this run (default: run1)")
+    rp.add_argument("--runs-dir", dest="runs_dir", default="runs", help="base directory for run artifacts (default: runs)")
     rp.add_argument("--max-iterations", dest="max_iterations", type=int, default=5, help="repair attempts (default: 5)")
     rp.add_argument("--max-wall-time", dest="max_wall_time", type=float, default=600.0, help="total budget seconds (default: 600)")
     rp.add_argument("--timeout", type=float, default=60.0, help="per-attempt executor timeout seconds (default: 60)")
