@@ -19,11 +19,15 @@ class RunStore:
         d.mkdir(parents=True, exist_ok=True)
         return d
 
+    def _artifact_path(self, run_id: str, name: str) -> Path:
+        return self.base / run_id / f"{name}.json"
+
     def save(self, run_id: str, name: str, obj: BaseModel) -> Path:
-        path = self.run_dir(run_id) / f"{name}.json"
+        path = self._artifact_path(run_id, name)
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(obj.model_dump_json(indent=2))
         return path
 
     def load(self, run_id: str, name: str, model_cls: Type[M]) -> M:
-        path = self.run_dir(run_id) / f"{name}.json"
-        return model_cls.model_validate_json(path.read_text())
+        # pure read: does not create the run dir, so loading a missing run fails loudly
+        return model_cls.model_validate_json(self._artifact_path(run_id, name).read_text())
