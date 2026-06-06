@@ -1,0 +1,61 @@
+import json
+import sys
+
+from repro.executor import LocalSubprocessExecutor
+from repro.implementer import ImplementerOutput, implement_recipe
+from repro.llm import FakeClient
+from repro.schemas import CodeArtifact, ReproductionRecipe, TargetClaim, Tolerance
+from repro.verifier import verify
+
+
+def _recipe(keys_values):
+    claims = [
+        TargetClaim(key=k, value=v, tolerance=Tolerance(type="rel", value=0.05))
+        for k, v in keys_values
+    ]
+    return ReproductionRecipe(governing_model="m", numerical_method="n", target_claims=claims)
+
+
+def test_implementer_output_schema_defaults():
+    out = ImplementerOutput(files={"main.py": "pass"}, entrypoint="python main.py")
+    assert out.deps == []
+    assert out.gpu is False
+
+
+def test_implement_enforces_output_keys_from_claims():
+    recipe = _recipe([("a", 1.0), ("b", 2.0)])
+    model_json = json.dumps({"files": {"main.py": "pass"}, "entrypoint": "python main.py", "deps": ["numpy"], "gpu": False})
+    art = implement_recipe(recipe, FakeClient([model_json]))
+    assert isinstance(art, CodeArtifact)
+    assert art.output_keys == ["a", "b"]
+    assert art.entrypoint == "python main.py"
+    assert art.env_spec.deps == ["numpy"]
+
+
+def test_implement_prompt_names_keys_and_output_contract():
+    recipe = _recipe([("energy", 42.0)])
+    fake = FakeClient([json.dumps({"files": {"main.py": "x"}, "entrypoint": "python main.py"})])
+    implement_recipe(recipe, fake)
+    _, parts = fake.calls[0]
+    blob = " ".join(p.get("text", "") for p in parts if p["type"] == "text")
+    assert "energy" in blob
+    assert "REPRO_RESULTS_PATH" in blob
+
+
+def test_implemented_artifact_runs_and_verifies(tmp_path):
+    recipe = _recipe([("threshold", 0.5)])
+    program = (
+        "import json, os\n"
+        "with open(os.environ['REPRO_RESULTS_PATH'], 'w') as f:\n"
+        "    json.dump({'threshold': 0.5}, f)\n"
+    )
+    model_json = json.dumps({
+        "files": {"main.py": program},
+        "entrypoint": f"{sys.executable} main.py",
+        "deps": [],
+        "gpu": False,
+    })
+    art = implement_recipe(recipe, FakeClient([model_json]))
+    result = LocalSubprocessExecutor().run(art, tmp_path)
+    verdict = verify(result, recipe.target_claims)
+    assert verdict.status == "reproduced"
