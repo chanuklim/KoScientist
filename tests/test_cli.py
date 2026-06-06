@@ -55,3 +55,16 @@ def test_verify_failed_returns_nonzero(tmp_path, capsys):
         "--run-id", "r2", "--runs-dir", str(tmp_path / "runs"),
     ])
     assert rc == 1
+    # artifacts are persisted even on a failed reproduction
+    assert (tmp_path / "runs" / "r2" / "verdict.json").exists()
+    assert (tmp_path / "runs" / "r2" / "execution_result.json").exists()
+
+
+def test_verify_missing_input_returns_exit_2(tmp_path, capsys):
+    rc = main([
+        "verify", "--artifact", str(tmp_path / "nope.json"),
+        "--recipe", str(tmp_path / "nope_recipe.json"),
+        "--run-id", "r3", "--runs-dir", str(tmp_path / "runs"),
+    ])
+    assert rc == 2
+    assert "input file not found" in capsys.readouterr().err

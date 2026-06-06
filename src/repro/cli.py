@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from .executor import LocalSubprocessExecutor
@@ -16,8 +17,12 @@ def _load_claims(recipe_path: str) -> list[TargetClaim]:
 
 
 def cmd_verify(args: argparse.Namespace) -> int:
-    artifact = CodeArtifact.model_validate_json(Path(args.artifact).read_text())
-    claims = _load_claims(args.recipe)
+    try:
+        artifact = CodeArtifact.model_validate_json(Path(args.artifact).read_text())
+        claims = _load_claims(args.recipe)
+    except FileNotFoundError as exc:
+        print(f"error: input file not found: {exc.filename}", file=sys.stderr)
+        return 2
     store = RunStore(Path(args.runs_dir))
     run_dir = store.run_dir(args.run_id)
 
@@ -38,9 +43,9 @@ def main(argv: list[str] | None = None) -> int:
     v = sub.add_parser("verify", help="execute a CodeArtifact and score it against a recipe's target_claims")
     v.add_argument("--artifact", required=True, help="path to CodeArtifact JSON")
     v.add_argument("--recipe", required=True, help="path to recipe JSON containing target_claims")
-    v.add_argument("--run-id", dest="run_id", default="run1")
-    v.add_argument("--runs-dir", dest="runs_dir", default="runs")
-    v.add_argument("--timeout", type=float, default=60.0)
+    v.add_argument("--run-id", dest="run_id", default="run1", help="identifier for this run (default: run1)")
+    v.add_argument("--runs-dir", dest="runs_dir", default="runs", help="base directory for run artifacts (default: runs)")
+    v.add_argument("--timeout", type=float, default=60.0, help="executor wall-time limit in seconds (default: 60)")
     v.set_defaults(func=cmd_verify)
 
     args = parser.parse_args(argv)
