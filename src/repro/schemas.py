@@ -108,3 +108,26 @@ class ReproductionRecipe(BaseModel):
     assumptions: list[str] = Field(default_factory=list)
     # field name -> extraction confidence; surfaces what the agent guessed
     confidence: dict[str, Literal["low", "med", "high"]] = Field(default_factory=dict)
+
+
+class Budget(BaseModel):
+    max_iterations: int = 5
+    max_wall_time_s: float = 600.0
+
+
+class Attempt(BaseModel):
+    index: int
+    exec_status: str       # mirrors ExecutionResult.status
+    verdict_status: str    # mirrors Verdict.status
+    score: float
+    failure_class: Literal["none", "runtime_error", "numeric_mismatch", "timeout", "infra_error"]
+    repair_feedback: str = ""  # trimmed copy of the feedback handed to the NEXT attempt
+
+
+class ReproduceResult(BaseModel):
+    status: Literal["reproduced", "partial", "failed", "unreproducible"]
+    attempts: list[Attempt] = Field(default_factory=list)
+    final_verdict: Optional[Verdict] = None
+    final_artifact: Optional[CodeArtifact] = None
+    iterations_used: int = 0
+    stop_reason: str = ""  # "reproduced" | "budget_iterations" | "budget_time"
