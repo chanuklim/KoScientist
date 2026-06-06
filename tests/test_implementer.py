@@ -38,8 +38,12 @@ def test_implement_prompt_names_keys_and_output_contract():
     implement_recipe(recipe, fake)
     _, parts = fake.calls[0]
     blob = " ".join(p.get("text", "") for p in parts if p["type"] == "text")
-    assert "energy" in blob
-    assert "REPRO_RESULTS_PATH" in blob
+    # the key must appear in the INSTRUCTION text (before the recipe JSON), proving
+    # __KEYS__ substitution worked — not merely somewhere in the appended recipe.
+    instructions = blob.split("RECIPE JSON:")[0]
+    assert "energy" in instructions
+    assert "REPRO_RESULTS_PATH" in instructions
+    assert "__KEYS__" not in instructions  # placeholder was substituted
 
 
 def test_implemented_artifact_runs_and_verifies(tmp_path):

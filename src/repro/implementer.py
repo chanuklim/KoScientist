@@ -18,7 +18,8 @@ IMPLEMENT_INSTRUCTIONS = (
     "the code imports beyond the standard library), gpu (boolean; true only if the "
     "code requires a GPU). The program MUST compute each required result and write a "
     "single JSON object to the file path given by the environment variable "
-    "REPRO_RESULTS_PATH, using EXACTLY these keys, one numeric value each: __KEYS__. "
+    "REPRO_RESULTS_PATH, using EXACTLY these keys (each value must be a JSON number, "
+    "not a string): __KEYS__. "
     "Write the results to that file (do not only print them). Output JSON only.\n\n"
     "RECIPE JSON:\n"
 )
