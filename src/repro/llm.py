@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from typing import Protocol, Type, TypeVar
+from typing import Protocol, Type, TypeVar, runtime_checkable
 
 from pydantic import BaseModel, ValidationError
 
@@ -14,6 +14,20 @@ M = TypeVar("M", bound=BaseModel)
 Part = dict
 
 
+def _summarize_parts(user_parts: list[Part]) -> list[dict]:
+    """A compact, text-only view of user_parts for auditable cassette files.
+    Image/binary parts are noted but not stored verbatim (they are multi-MB)."""
+    summary: list[dict] = []
+    for p in user_parts:
+        if p.get("type") == "text":
+            text = p.get("text", "")
+            summary.append({"type": "text", "text": text[:500] + ("…" if len(text) > 500 else "")})
+        else:
+            summary.append({"type": p.get("type", "?"), "note": "<binary content omitted>"})
+    return summary
+
+
+@runtime_checkable
 class LLMClient(Protocol):
     model_tag: str
 
@@ -64,7 +78,13 @@ class CassetteClient:
         if self.inner is None:
             raise KeyError(f"cassette miss: {key} (no inner client to record)")
         response = self.inner.complete_json(system, user_parts)
-        path.write_text(json.dumps({"system": system, "response": response}, ensure_ascii=False, indent=2))
+        record = {
+            "key": key,
+            "system": system,
+            "user_parts_summary": _summarize_parts(user_parts),
+            "response": response,
+        }
+        path.write_text(json.dumps(record, ensure_ascii=False, indent=2))
         return response
 
 
@@ -86,8 +106,15 @@ def complete_model(
             return model_cls.model_validate_json(raw)
         except ValidationError as exc:
             last_error = exc
+            # distinguish "not JSON at all" from "valid JSON, wrong shape" so the
+            # retry feedback is accurate (model_validate_json raises for both).
+            try:
+                json.loads(raw)
+                hint = "Your previous output failed schema validation"
+            except (json.JSONDecodeError, TypeError):
+                hint = "Your previous output was not valid JSON (return a single JSON object, no prose)"
             parts = list(user_parts) + [
-                {"type": "text", "text": f"Your previous output failed schema validation: {exc}. Reply with corrected JSON only."}
+                {"type": "text", "text": f"{hint}. Error: {exc}. Reply with corrected JSON only."}
             ]
     assert last_error is not None
     raise last_error

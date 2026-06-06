@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from repro.llm import CassetteClient, FakeClient, complete_model
 
@@ -32,9 +32,33 @@ def test_complete_model_retries_once_on_invalid_then_succeeds():
     assert any("failed schema validation" in p.get("text", "") for p in retry_parts)
 
 
+def test_complete_model_non_json_gives_json_feedback():
+    fake = FakeClient(["this is not json", '{"n": 5}'])
+    out = complete_model(fake, "sys", [{"type": "text", "text": "x"}], _Toy)
+    assert out == _Toy(n=5)
+    retry_parts = fake.calls[1][1]
+    assert any("not valid JSON" in p.get("text", "") for p in retry_parts)
+
+
+def test_cassette_record_file_includes_auditable_summary(tmp_path):
+    inner = FakeClient(['{"n": 1}'])
+    rec = CassetteClient(tmp_path, inner=inner, model_tag="toy")
+    rec.complete_json(
+        "sys",
+        [{"type": "text", "text": "hello"}, {"type": "image_url", "image_url": {"url": "data:..."}}],
+    )
+    files = list(tmp_path.glob("*.json"))
+    assert len(files) == 1
+    data = json.loads(files[0].read_text())
+    assert data["response"] == '{"n": 1}'
+    summary = data["user_parts_summary"]
+    assert summary[0] == {"type": "text", "text": "hello"}
+    assert summary[1]["note"] == "<binary content omitted>"  # image not stored verbatim
+
+
 def test_complete_model_raises_after_exhausting_retries():
     fake = FakeClient(['{"n": "bad"}', '{"n": "still-bad"}'])
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         complete_model(fake, "sys", [{"type": "text", "text": "x"}], _Toy)
 
 

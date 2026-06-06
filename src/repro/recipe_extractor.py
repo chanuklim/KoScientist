@@ -14,8 +14,8 @@ EXTRACT_SYSTEM = (
 EXTRACT_INSTRUCTIONS = (
     "Produce a JSON object with keys: governing_model (string), numerical_method "
     "(string), parameters (array of {name, value, units}), inputs (array of "
-    "{name, source, how_to_obtain}), target_claims (array of {key, value, units, "
-    "tolerance:{type:'rel'|'abs', value}, source}), assumptions (array of "
+    "{name, source, how_to_obtain}), target_claims (array of {key, value:number, "
+    "units, tolerance:{type:'rel'|'abs', value:number}, source}), assumptions (array of "
     "strings), confidence (object mapping field name -> 'low'|'med'|'high'). "
     "target_claims are the specific numbers a reproduction must match; choose a "
     "sensible tolerance per claim. Output JSON only.\n\nPAPERDOC JSON:\n"
