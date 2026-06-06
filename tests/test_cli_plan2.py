@@ -62,3 +62,35 @@ def test_ingest_missing_pdf_returns_exit_2(tmp_path, capsys):
               llm=FakeClient([_paperdoc_json()]))
     assert rc == 2
     assert "not found" in capsys.readouterr().err
+
+
+def test_ingest_non_pdf_file_returns_exit_2(tmp_path, capsys):
+    bad = tmp_path / "not_a.pdf"
+    bad.write_text("this is plain text, not a PDF")
+    out = tmp_path / "paperdoc.json"
+    rc = main(["ingest", "--pdf", str(bad), "--out", str(out)],
+              llm=FakeClient([_paperdoc_json()]))
+    assert rc == 2
+    assert "could not read PDF" in capsys.readouterr().err
+
+
+def test_ingest_invalid_model_output_returns_exit_2(tmp_path, capsys):
+    pdf = tmp_path / "paper.pdf"
+    _make_pdf(pdf)
+    out = tmp_path / "paperdoc.json"
+    # PaperDoc requires paper_id; "{}" fails validation. Two failures (initial + retry).
+    rc = main(["ingest", "--pdf", str(pdf), "--out", str(out)],
+              llm=FakeClient(["{}", "{}"]))
+    assert rc == 2
+    assert "valid PaperDoc" in capsys.readouterr().err
+
+
+def test_extract_recipe_invalid_model_output_returns_exit_2(tmp_path, capsys):
+    paper = tmp_path / "paperdoc.json"
+    paper.write_text(_paperdoc_json())
+    out = tmp_path / "recipe.json"
+    # ReproductionRecipe requires governing_model/numerical_method. Two failures.
+    rc = main(["extract-recipe", "--paper", str(paper), "--out", str(out)],
+              llm=FakeClient(["{}", "{}"]))
+    assert rc == 2
+    assert "valid ReproductionRecipe" in capsys.readouterr().err

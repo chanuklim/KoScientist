@@ -38,19 +38,25 @@ def _build_llm():
     return OpenAIClient(api_key=config.get_openai_api_key(), model=config.get_model())
 
 
-def cmd_ingest(args: argparse.Namespace, llm) -> int:
+def cmd_ingest(args: argparse.Namespace, llm=None) -> int:
     llm = llm or _build_llm()
     try:
         paper = ingest_pdf(args.pdf, llm, paper_id=args.paper_id)
     except FileNotFoundError as exc:
         print(f"error: input file not found: {exc}", file=sys.stderr)
         return 2
+    except ValidationError as exc:
+        print(f"error: model did not return a valid PaperDoc: {exc}", file=sys.stderr)
+        return 2
+    except RuntimeError as exc:  # pymupdf raises a RuntimeError subclass for non-PDF/corrupt files
+        print(f"error: could not read PDF: {exc}", file=sys.stderr)
+        return 2
     Path(args.out).write_text(paper.model_dump_json(indent=2))
     print(f"PaperDoc written to {args.out}")
     return 0
 
 
-def cmd_extract_recipe(args: argparse.Namespace, llm) -> int:
+def cmd_extract_recipe(args: argparse.Namespace, llm=None) -> int:
     llm = llm or _build_llm()
     try:
         paper = PaperDoc.model_validate_json(Path(args.paper).read_text())
@@ -60,7 +66,11 @@ def cmd_extract_recipe(args: argparse.Namespace, llm) -> int:
     except ValidationError as exc:
         print(f"error: invalid PaperDoc: {exc}", file=sys.stderr)
         return 2
-    recipe = extract_recipe(paper, llm)
+    try:
+        recipe = extract_recipe(paper, llm)
+    except ValidationError as exc:
+        print(f"error: model did not return a valid ReproductionRecipe: {exc}", file=sys.stderr)
+        return 2
     Path(args.out).write_text(recipe.model_dump_json(indent=2))
     print(f"ReproductionRecipe written to {args.out}")
     print("REVIEW the recipe before running reproduction: check assumptions, "
