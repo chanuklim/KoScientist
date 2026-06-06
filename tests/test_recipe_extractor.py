@@ -38,3 +38,8 @@ def test_extract_recipe_sends_paperdoc_to_model():
     blob = " ".join(p.get("text", "") for p in parts if p["type"] == "text")
     assert "seed1" in blob  # the PaperDoc JSON (incl. paper_id) was sent
     assert "target_claims" in system or "target_claims" in blob  # asked for claims
+    # the instruction (before the recipe JSON) must steer target_claims to computed
+    # RESULTS and away from input/control parameters
+    instructions = blob.split("PAPERDOC JSON:")[0]
+    assert "RESULTS" in instructions
+    assert "Do NOT put input or control values" in instructions

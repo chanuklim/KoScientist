@@ -17,8 +17,16 @@ EXTRACT_INSTRUCTIONS = (
     "{name, source, how_to_obtain}), target_claims (array of {key, value:number, "
     "units, tolerance:{type:'rel'|'abs', value:number}, source}), assumptions (array of "
     "strings), confidence (object mapping field name -> 'low'|'med'|'high'). "
-    "target_claims are the specific numbers a reproduction must match; choose a "
-    "sensible tolerance per claim. Output JSON only.\n\nPAPERDOC JSON:\n"
+    "target_claims MUST contain ONLY quantities the paper itself computed, measured, "
+    "or reported as RESULTS (e.g. a critical threshold, a giant-component size, a "
+    "critical exponent, a mean cluster size). Do NOT put input or control values "
+    "that a reproduction would SET rather than COMPUTE into target_claims (e.g. "
+    "degree-distribution parameters, occupation/removal probabilities, system size, "
+    "number of simulation realizations, axis ranges) — those go in parameters or "
+    "inputs, never in target_claims. Test: a target_claim is something the "
+    "reproduction would be WRONG about if its computed value did not match; if the "
+    "reproduction simply sets the value as a knob, it is NOT a target_claim. Choose "
+    "a sensible numeric tolerance per claim. Output JSON only.\n\nPAPERDOC JSON:\n"
 )
 
 
