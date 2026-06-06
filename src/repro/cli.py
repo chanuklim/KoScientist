@@ -10,9 +10,10 @@ from pydantic import ValidationError
 from .executor import LocalSubprocessExecutor
 from .implementer import implement_recipe
 from .ingestor import ingest_pdf
+from .orchestrator import reproduce
 from .recipe_extractor import extract_recipe
 from .runstore import RunStore
-from .schemas import CodeArtifact, PaperDoc, ReproductionRecipe, TargetClaim
+from .schemas import Budget, CodeArtifact, PaperDoc, ReproductionRecipe, TargetClaim
 from .verifier import verify
 
 
@@ -106,6 +107,37 @@ def cmd_implement(args: argparse.Namespace, llm=None) -> int:
     return 0
 
 
+def cmd_reproduce(args: argparse.Namespace, llm=None) -> int:
+    llm = llm or _build_llm()
+    try:
+        recipe = ReproductionRecipe.model_validate_json(Path(args.recipe).read_text())
+    except FileNotFoundError as exc:
+        print(f"error: input file not found: {exc}", file=sys.stderr)
+        return 2
+    except ValidationError as exc:
+        print(f"error: invalid recipe: {exc}", file=sys.stderr)
+        return 2
+    if not recipe.target_claims:
+        print("error: recipe has no target_claims to reproduce", file=sys.stderr)
+        return 2
+
+    store = RunStore(Path(args.runs_dir))
+    work_dir = store.run_dir(args.run_id)
+    executor = LocalSubprocessExecutor(timeout_s=args.timeout)
+    budget = Budget(max_iterations=args.max_iterations, max_wall_time_s=args.max_wall_time)
+
+    result = reproduce(recipe, llm, executor, work_dir, budget=budget)
+
+    store.save(args.run_id, "reproduce_result", result)
+    if result.final_artifact is not None:
+        store.save(args.run_id, "final_artifact", result.final_artifact)
+    score = result.final_verdict.score if result.final_verdict else 0.0
+    print(f"status={result.status} iterations={result.iterations_used} stop_reason={result.stop_reason} score={score:.2f}")
+    for a in result.attempts:
+        print(f"  attempt {a.index}: exec={a.exec_status} verdict={a.verdict_status} ({a.failure_class})")
+    return 0 if result.status == "reproduced" else 1
+
+
 def cmd_verify(args: argparse.Namespace, llm=None) -> int:
     try:
         artifact = CodeArtifact.model_validate_json(Path(args.artifact).read_text())
@@ -165,6 +197,15 @@ def main(argv: list[str] | None = None, llm=None) -> int:
     im.add_argument("--recipe", required=True, help="path to the ReproductionRecipe JSON")
     im.add_argument("--out", required=True, help="path to write the CodeArtifact JSON")
     im.set_defaults(func=cmd_implement)
+
+    rp = sub.add_parser("reproduce", help="closed-loop: implement -> run -> verify -> repair, within a budget")
+    rp.add_argument("--recipe", required=True, help="path to the ReproductionRecipe JSON")
+    rp.add_argument("--run-id", dest="run_id", default="run1")
+    rp.add_argument("--runs-dir", dest="runs_dir", default="runs")
+    rp.add_argument("--max-iterations", dest="max_iterations", type=int, default=5, help="repair attempts (default: 5)")
+    rp.add_argument("--max-wall-time", dest="max_wall_time", type=float, default=600.0, help="total budget seconds (default: 600)")
+    rp.add_argument("--timeout", type=float, default=60.0, help="per-attempt executor timeout seconds (default: 60)")
+    rp.set_defaults(func=cmd_reproduce)
 
     args = parser.parse_args(argv)
     return args.func(args, llm)
