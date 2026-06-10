@@ -12,6 +12,11 @@ from typing import Protocol
 from .schemas import CodeArtifact, ExecutionResult, Logs
 
 
+# Generated code is untrusted: only these parent env vars are passed through.
+# Everything else (API keys from .env, tokens, etc.) is withheld.
+_ENV_WHITELIST = ("PATH", "HOME", "TMPDIR", "LANG", "LC_ALL")
+
+
 def _resolve_entrypoint(entrypoint: str) -> str:
     """Resolve a bare ``python``/``python3`` launcher to the current interpreter.
 
@@ -62,7 +67,7 @@ class LocalSubprocessExecutor:
                 fp.parent.mkdir(parents=True, exist_ok=True)
                 fp.write_text(content)
             results_path = run_dir / "results.json"
-            env = dict(os.environ)
+            env = {k: os.environ[k] for k in _ENV_WHITELIST if k in os.environ}
             env["REPRO_RESULTS_PATH"] = str(results_path)
         except Exception as exc:  # filesystem/setup failure -> infra
             return ExecutionResult(status="infra_error", logs=Logs(stderr=str(exc)))

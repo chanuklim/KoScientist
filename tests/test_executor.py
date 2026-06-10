@@ -117,3 +117,16 @@ def test_results_written_to_run_dir(tmp_path):
     LocalSubprocessExecutor().run(art, tmp_path)
     assert (tmp_path / "results.json").exists()
     assert (tmp_path / "main.py").exists()
+
+
+def test_secrets_are_not_inherited_by_generated_code(tmp_path, monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-secret-do-not-leak")
+    body = (
+        "import json, os\n"
+        "leaked = 1.0 if os.environ.get('OPENAI_API_KEY') else 0.0\n"
+        "open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps({'leaked': leaked}))\n"
+    )
+    art = _artifact(body, output_keys=["leaked"])
+    res = LocalSubprocessExecutor().run(art, tmp_path)
+    assert res.status == "ok"
+    assert res.produced == {"leaked": 0.0}  # the child must NOT see parent secrets
