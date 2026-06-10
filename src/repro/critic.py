@@ -51,6 +51,9 @@ def find_echoed_outputs(artifact: CodeArtifact, produced: dict[str, float]) -> l
             literals.extend(_literals_by_regex(content))
     flagged: list[str] = []
     for key, value in produced.items():
+        if value == 0.0:
+            continue  # 0/0.0 literals are ubiquitous (initializers, comparisons);
+            # a genuinely zero result matching them is no evidence of echoing
         if any(value == lit or math.isclose(value, lit, rel_tol=_REL_TOL, abs_tol=0.0) for lit in literals):
             flagged.append(key)
     return flagged

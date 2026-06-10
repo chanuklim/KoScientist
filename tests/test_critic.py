@@ -30,3 +30,10 @@ def test_non_python_files_scanned_by_regex():
 def test_unparseable_python_falls_back_to_regex():
     art = _art({"main.py": "def broken(:\n    0.991\n"})
     assert find_echoed_outputs(art, {"x": 0.991}) == ["x"]
+
+
+def test_zero_result_is_not_flagged():
+    # 0/0.0 리터럴은 모든 코드에 흔하다(초기화, 비교). 정당하게 0이 나온 결과를
+    # echo로 오탐해 무한 거부 루프에 빠뜨리면 안 된다.
+    art = _art({"main.py": "total = 0.0\nfor k in range(0, 10):\n    total += 0 * k\n"})
+    assert find_echoed_outputs(art, {"net_flux": 0.0}) == []
