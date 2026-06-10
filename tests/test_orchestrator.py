@@ -3,8 +3,9 @@ import sys
 
 from repro.executor import LocalSubprocessExecutor
 from repro.llm import FakeClient
-from repro.orchestrator import reproduce
-from repro.schemas import Budget, ReproductionRecipe, TargetClaim, Tolerance
+from repro.orchestrator import _build_repair_feedback, reproduce
+from repro.schemas import Budget, CodeArtifact, ExecutionResult, ReproductionRecipe, TargetClaim, Tolerance
+from repro.verifier import verify
 
 
 def _recipe():
@@ -55,7 +56,8 @@ def test_reproduce_repairs_numeric_mismatch_then_succeeds(tmp_path):
     assert res.status == "reproduced"
     assert res.iterations_used == 2
     assert res.attempts[0].failure_class == "numeric_mismatch"
-    assert "target" in res.attempts[0].repair_feedback.lower()
+    fb = res.attempts[0].repair_feedback
+    assert "1.0" not in fb  # target(1.0)은 피드백(트림된 로그 사본)에 없어야 한다
 
 
 def test_reproduce_repairs_runtime_error_then_succeeds(tmp_path):
@@ -63,6 +65,17 @@ def test_reproduce_repairs_runtime_error_then_succeeds(tmp_path):
     res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path)
     assert res.status == "reproduced"
     assert res.attempts[0].failure_class == "runtime_error"
+
+
+def test_build_repair_feedback_withholds_target_values():
+    artifact = CodeArtifact(files={"main.py": "code"}, entrypoint="x", output_keys=["x"])
+    result = ExecutionResult(status="ok", produced={"x": 2.0})
+    claims = [TargetClaim(key="x", value=1.2345, tolerance=Tolerance(type="abs", value=0.01))]
+    fb = _build_repair_feedback(artifact, result, verify(result, claims))
+    assert "2.0" in fb            # 모델 자신의 산출값은 알려준다
+    assert "1.2345" not in fb     # 정답 값은 절대 누출하지 않는다
+    assert "withheld" in fb       # 블라인드임을 명시
+    assert "too high" not in fb and "too low" not in fb  # 방향도 누출하지 않는다
 
 
 def test_reproduce_exhausts_iteration_budget(tmp_path):

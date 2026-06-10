@@ -35,11 +35,18 @@ def _build_repair_feedback(artifact: CodeArtifact, result: ExecutionResult, verd
     if result.status != "ok":
         diag = f"\n\nIt failed to run (status={result.status}). stderr (tail):\n{result.logs.stderr[-2000:]}"
     else:
+        # Blind repair: never reveal target values or direction (that would let the
+        # model bisect to the answer). Only its own outputs + pass/fail per key.
         rows = [
-            f"- {cv.key}: target={cv.target}, produced={cv.produced} ({'OK' if cv.passed else 'MISMATCH'})"
+            f"- {cv.key}: your code produced {cv.produced} ({'OK' if cv.passed else 'INCORRECT'})"
             for cv in verdict.per_claim
         ]
-        diag = "\n\nIt ran but these results did not match within tolerance:\n" + "\n".join(rows)
+        diag = (
+            "\n\nIt ran, but some outputs did not match the withheld reference values within tolerance:\n"
+            + "\n".join(rows)
+            + "\nThe reference values are withheld for blind verification. Do not guess or tune "
+            "numbers — re-derive the computation from the recipe's governing model and numerical method."
+        )
     return (
         header
         + diag
