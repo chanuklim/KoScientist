@@ -15,9 +15,11 @@ def _recipe_json(with_claim=True):
 
 
 def _impl(value):
+    half = value / 2
     body = (
         "import json, os\n"
-        f"open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps({{'x': {value}}}))\n"
+        f"v = {half!r} + {half!r}\n"
+        "open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps({'x': v}))\n"
     )
     return json.dumps({"files": {"main.py": body}, "entrypoint": f"{sys.executable} main.py", "deps": [], "gpu": False})
 

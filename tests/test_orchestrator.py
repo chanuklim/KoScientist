@@ -17,13 +17,16 @@ def _recipe():
 
 
 def _impl(value=None, raise_it=False):
-    """An ImplementerOutput JSON whose program writes {'x': value} or raises."""
+    """An ImplementerOutput JSON whose program COMPUTES {'x': value} (so the echo
+    critic does not flag it) or raises."""
     if raise_it:
         body = "raise SystemExit(1)\n"
     else:
+        half = value / 2
         body = (
             "import json, os\n"
-            f"open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps({{'x': {value}}}))\n"
+            f"v = {half!r} + {half!r}\n"
+            "open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps({'x': v}))\n"
         )
     return json.dumps({"files": {"main.py": body}, "entrypoint": f"{sys.executable} main.py", "deps": [], "gpu": False})
 
@@ -57,7 +60,7 @@ def test_reproduce_repairs_numeric_mismatch_then_succeeds(tmp_path):
     assert res.iterations_used == 2
     assert res.attempts[0].failure_class == "numeric_mismatch"
     fb = res.attempts[0].repair_feedback
-    assert "1.0" not in fb  # target(1.0)은 피드백(트림된 로그 사본)에 없어야 한다
+    assert "target=" not in fb  # 정답 표기는 어떤 형태로도 누출되지 않는다
 
 
 def test_reproduce_repairs_runtime_error_then_succeeds(tmp_path):
@@ -119,7 +122,9 @@ def test_reproduce_best_attempt_is_returned_not_last(tmp_path):
     def _impl_xy(x, y):
         body = (
             "import json, os\n"
-            f"open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps({{'x': {x}, 'y': {y}}}))\n"
+            f"vx = {x / 2!r} + {x / 2!r}\n"
+            f"vy = {y / 2!r} + {y / 2!r}\n"
+            "open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps({'x': vx, 'y': vy}))\n"
         )
         return json.dumps({"files": {"main.py": body}, "entrypoint": f"{sys.executable} main.py", "deps": [], "gpu": False})
 
@@ -138,3 +143,30 @@ def test_reproduce_stops_on_time_budget(tmp_path):
     )
     assert res.stop_reason == "budget_time"
     assert res.iterations_used == 1
+
+
+def _echo_impl(value):
+    """A gaming artifact: writes the value as a raw literal (echo)."""
+    body = (
+        "import json, os\n"
+        f"open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps({{'x': {value}}}))\n"
+    )
+    return json.dumps({"files": {"main.py": body}, "entrypoint": f"{sys.executable} main.py", "deps": [], "gpu": False})
+
+
+def test_reproduce_rejects_echo_then_accepts_computed(tmp_path):
+    llm = FakeClient([_echo_impl(1.0), _impl(value=1.0)])  # 하드코딩 → 거부, 계산 → 승인
+    res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path)
+    assert res.status == "reproduced"
+    assert res.iterations_used == 2
+    assert res.attempts[0].failure_class == "suspected_hardcode"
+    assert res.attempts[0].verdict_status == "reproduced"  # 수치는 맞았지만 신뢰 불가로 기록
+    fb = res.attempts[0].repair_feedback.lower()
+    assert "hardcoded" in fb or "literal" in fb
+
+
+def test_reproduce_all_echo_is_failed_not_reproduced(tmp_path):
+    llm = FakeClient([_echo_impl(1.0)] * 2)
+    res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=2))
+    assert res.status == "failed"          # 실행은 됐으나 신뢰 가능한 일치가 없음
+    assert all(a.failure_class == "suspected_hardcode" for a in res.attempts)

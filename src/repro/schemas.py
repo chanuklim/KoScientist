@@ -120,7 +120,7 @@ class Attempt(BaseModel):
     exec_status: str       # mirrors ExecutionResult.status
     verdict_status: str    # mirrors Verdict.status
     score: float
-    failure_class: Literal["none", "runtime_error", "numeric_mismatch", "timeout", "infra_error"]
+    failure_class: Literal["none", "runtime_error", "numeric_mismatch", "timeout", "infra_error", "suspected_hardcode"]
     repair_feedback: str = ""  # trimmed copy of the feedback handed to the NEXT attempt
 
 

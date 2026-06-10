@@ -6,6 +6,7 @@ from typing import Callable, Optional
 
 from pydantic import ValidationError
 
+from .critic import find_echoed_outputs
 from .executor import Executor
 from .implementer import implement_recipe
 from .llm import LLMClient
@@ -117,14 +118,29 @@ def reproduce(
         attempts.append(attempt)
 
         if verdict.status == "reproduced":
-            return ReproduceResult(
-                status="reproduced",
-                attempts=attempts,
-                final_verdict=verdict,
-                final_artifact=artifact,
-                iterations_used=len(attempts),
-                stop_reason="reproduced",
+            echoed = find_echoed_outputs(artifact, result.produced)
+            if not echoed:
+                return ReproduceResult(
+                    status="reproduced",
+                    attempts=attempts,
+                    final_verdict=verdict,
+                    final_artifact=artifact,
+                    iterations_used=len(attempts),
+                    stop_reason="reproduced",
+                )
+            # Values matched but appear as literal constants in the source: an
+            # untrusted echo, not a computation. Reject and ask for a real derivation.
+            attempt.failure_class = "suspected_hardcode"
+            feedback = (
+                "Echo check failed: the value(s) for "
+                + ", ".join(echoed)
+                + " appear as literal constants in your source code. Hardcoded or guessed results "
+                "are rejected even when they match. COMPUTE each quantity from the recipe's "
+                "governing model and numerical method, then write the computed variable to "
+                "$REPRO_RESULTS_PATH."
             )
+            attempt.repair_feedback = feedback[:_FEEDBACK_LOG_CHARS]
+            continue  # not eligible for best_verdict: a flagged match is untrusted
 
         if result.status == "ok" and (best_verdict is None or verdict.score > best_verdict.score):
             best_verdict = verdict
@@ -144,8 +160,10 @@ def reproduce(
             iterations_used=len(attempts),
             stop_reason=stop_reason,
         )
+    had_ok_execution = any(a.exec_status == "ok" for a in attempts)
     return ReproduceResult(
-        status="unreproducible",  # no attempt ever executed successfully
+        # ran but no trusted match -> failed; never even executed -> unreproducible
+        status="failed" if had_ok_execution else "unreproducible",
         attempts=attempts,
         final_verdict=last_verdict,
         final_artifact=last_artifact,
