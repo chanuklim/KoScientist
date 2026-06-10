@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import json
+import re
+
 from pydantic import BaseModel, Field
 
 from .llm import LLMClient, complete_model
@@ -20,6 +23,9 @@ IMPLEMENT_INSTRUCTIONS = (
     "single JSON object to the file path given by the environment variable "
     "REPRO_RESULTS_PATH, using EXACTLY these keys (each value must be a JSON number, "
     "not a string): __KEYS__. "
+    "The expected numeric results are withheld for blind verification — you are NOT "
+    "given them and must COMPUTE each value from the governing model and numerical "
+    "method. Never guess or hardcode result values. "
     "Write the results to that file (do not only print them). Output JSON only.\n\n"
     "RECIPE JSON:\n"
 )
@@ -35,11 +41,30 @@ class ImplementerOutput(BaseModel):
     gpu: bool = False
 
 
+def _blinded_recipe_json(recipe: ReproductionRecipe) -> str:
+    """Serialize the recipe with target values withheld (blind verification).
+
+    The implementer gets each claim's key/units/source (what to compute) but never
+    the expected value or tolerance — otherwise the cheapest 'reproduction' is
+    echoing the answer. Exact restatements of withheld values elsewhere in the
+    recipe (parameters, assumptions, ...) are masked too."""
+    data = recipe.model_dump()
+    data["target_claims"] = [
+        {"key": c.key, "units": c.units, "source": c.source} for c in recipe.target_claims
+    ]
+    text = json.dumps(data, indent=2, ensure_ascii=False)
+    for c in recipe.target_claims:
+        for token in {str(c.value), f"{c.value:g}"}:
+            # token-boundary replace so 0.5 never corrupts 10.5
+            text = re.sub(rf"(?<![\w.]){re.escape(token)}(?![\w.])", "[withheld]", text)
+    return text
+
+
 def implement_recipe(recipe: ReproductionRecipe, llm: LLMClient, *, feedback: str | None = None) -> CodeArtifact:
     output_keys = [c.key for c in recipe.target_claims]
     keys_text = ", ".join(output_keys) or "(no target claims)"
     instructions = IMPLEMENT_INSTRUCTIONS.replace("__KEYS__", keys_text)
-    text = instructions + recipe.model_dump_json(indent=2)
+    text = instructions + _blinded_recipe_json(recipe)
     if feedback:
         text += "\n\nPREVIOUS ATTEMPT FEEDBACK (fix these issues):\n" + feedback
     user_parts = [{"type": "text", "text": text}]

@@ -26,7 +26,10 @@ EXTRACT_INSTRUCTIONS = (
     "inputs, never in target_claims. Test: a target_claim is something the "
     "reproduction would be WRONG about if its computed value did not match; if the "
     "reproduction simply sets the value as a knob, it is NOT a target_claim. Choose "
-    "a sensible numeric tolerance per claim. Output JSON only.\n\nPAPERDOC JSON:\n"
+    "a sensible numeric tolerance per claim. "
+    "Never restate a target_claim's numeric value anywhere outside target_claims "
+    "(not in parameters, inputs, assumptions, or names) — downstream verification is blind. "
+    "Output JSON only.\n\nPAPERDOC JSON:\n"
 )
 
 
