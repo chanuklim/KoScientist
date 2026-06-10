@@ -56,3 +56,20 @@ def test_scrub_does_not_corrupt_other_numbers():
     implement_recipe(recipe, fake)
     blob = _blob(fake)
     assert "10.5" in blob                     # 무관한 숫자는 그대로
+
+
+def test_integer_valued_claim_does_not_scrub_unrelated_integers():
+    # value=3.0의 :g 형태("3")가 무관한 독립 정수(Fig 3, 3 dimensions)를
+    # 마스킹하면 recipe가 망가진다 — 소수 표기 "3.0"만 마스킹해야 한다.
+    recipe = ReproductionRecipe(
+        governing_model="Ising model in 3 dimensions, see Fig 3",
+        numerical_method="n",
+        assumptions=["the reported exponent 3.0 comes from Table 1"],
+        target_claims=[TargetClaim(key="z", value=3.0, tolerance=Tolerance(type="abs", value=0.1))],
+    )
+    fake = FakeClient([_impl_json()])
+    implement_recipe(recipe, fake)
+    blob = _blob(fake)
+    assert "3 dimensions" in blob and "Fig 3" in blob  # 맨 정수는 살아남는다
+    assert "3.0" not in blob                            # 소수 재진술은 마스킹
+    assert "[withheld]" in blob

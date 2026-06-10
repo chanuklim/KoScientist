@@ -54,7 +54,15 @@ def _blinded_recipe_json(recipe: ReproductionRecipe) -> str:
     ]
     text = json.dumps(data, indent=2, ensure_ascii=False)
     for c in recipe.target_claims:
-        for token in {str(c.value), f"{c.value:g}"}:
+        tokens = {str(c.value)}
+        g = f"{c.value:g}"
+        # A bare-integer token (value=3.0 -> "3") would scrub every standalone 3
+        # in the recipe (figure numbers, dimensions, counts). Only scrub the :g
+        # form when it carries a decimal point or exponent; the str() form still
+        # masks exact restatements, and the extractor prompt bans restating values.
+        if "." in g or "e" in g or "E" in g:
+            tokens.add(g)
+        for token in tokens:
             # token-boundary replace so 0.5 never corrupts 10.5
             text = re.sub(rf"(?<![\w.]){re.escape(token)}(?![\w.])", "[withheld]", text)
     return text
