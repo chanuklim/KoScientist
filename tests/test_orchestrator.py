@@ -76,6 +76,7 @@ def test_build_repair_feedback_withholds_target_values():
     assert "1.2345" not in fb     # 정답 값은 절대 누출하지 않는다
     assert "withheld" in fb       # 블라인드임을 명시
     assert "too high" not in fb and "too low" not in fb  # 방향도 누출하지 않는다
+    assert "0.7655" not in fb     # error_margin(|produced-target|)도 누출 금지 — 알면 정답 복원 가능
 
 
 def test_reproduce_exhausts_iteration_budget(tmp_path):
