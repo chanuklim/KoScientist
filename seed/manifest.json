@@ -1,0 +1,1660 @@
+[
+  {
+    "arxiv_id": "cond-mat/0008064",
+    "title": "Error and attack tolerance of complex networks",
+    "year": 2000,
+    "citations": 7202,
+    "authors": [
+      "Réka Albert",
+      "Hawoong Jeong",
+      "Albert-László Barabási"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "small-world networks percolation model",
+      "error and attack tolerance of complex networks"
+    ],
+    "filename": "cond-mat_0008064__error-and-attack-tolerance-of-complex-networks.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0010317",
+    "title": "Epidemic Spreading in Scale-Free Networks",
+    "year": 2001,
+    "citations": 5755,
+    "authors": [
+      "Romualdo Pastor‐Satorras",
+      "Alessandro Vespignani"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks"
+    ],
+    "filename": "cond-mat_0010317__epidemic-spreading-in-scale-free-networks.pdf"
+  },
+  {
+    "arxiv_id": "0907.1182",
+    "title": "Catastrophic cascade of failures in interdependent networks",
+    "year": 2010,
+    "citations": 4364,
+    "authors": [
+      "Sergey V. Buldyrev",
+      "Roni Parshani",
+      "Gerald Paul",
+      "H. Eugene Stanley",
+      "Shlomo Havlin"
+    ],
+    "matched_queries": [
+      "cascading failures in complex networks"
+    ],
+    "filename": "0907.1182__catastrophic-cascade-of-failures-in-interdependent-networks.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0007235",
+    "title": "Random graphs with arbitrary degree distributions and their applications",
+    "year": 2001,
+    "citations": 3721,
+    "authors": [
+      "M. E. J. Newman",
+      "Steven H. Strogatz",
+      "Duncan J. Watts"
+    ],
+    "matched_queries": [
+      "giant component random graphs arbitrary degree distribution"
+    ],
+    "filename": "cond-mat_0007235__random-graphs-with-arbitrary-degree-distributions-and-their-.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0205009",
+    "title": "Spread of epidemic disease on networks",
+    "year": 2002,
+    "citations": 3278,
+    "authors": [
+      "M. E. J. Newman"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "epidemic threshold on networks",
+      "giant component random graphs arbitrary degree distribution",
+      "k-core percolation on networks",
+      "small-world networks percolation model",
+      "bond percolation epidemic SIR networks",
+      "site percolation transition random network"
+    ],
+    "filename": "cond-mat_0205009__spread-of-epidemic-disease-on-networks.pdf"
+  },
+  {
+    "arxiv_id": "1001.5285",
+    "title": "Identification of influential spreaders in complex networks",
+    "year": 2010,
+    "citations": 3183,
+    "authors": [
+      "Maksim Kitsak",
+      "Lazaros K. Gallos",
+      "Shlomo Havlin",
+      "Fredrik Liljeros",
+      "Lev Muchnik",
+      "H. Eugene Stanley"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "resilience of the internet to random breakdowns",
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks",
+      "k-core percolation on networks",
+      "small-world networks percolation model",
+      "error and attack tolerance of complex networks"
+    ],
+    "filename": "1001.5285__identification-of-influential-spreaders-in-complex-networks.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0007048",
+    "title": "Resilience of the Internet to Random Breakdowns",
+    "year": 2000,
+    "citations": 2389,
+    "authors": [
+      "Reuven Cohen",
+      "Keren Erez",
+      "Daniel ben‐Avraham",
+      "Shlomo Havlin"
+    ],
+    "matched_queries": [
+      "network robustness random failures intentional attack",
+      "resilience of the internet to random breakdowns",
+      "site percolation transition random network"
+    ],
+    "filename": "cond-mat_0007048__resilience-of-the-internet-to-random-breakdowns.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0301086",
+    "title": "Cascade-based attacks on complex networks",
+    "year": 2002,
+    "citations": 1868,
+    "authors": [
+      "Adilson E. Motter",
+      "Ying‐Cheng Lai"
+    ],
+    "matched_queries": [
+      "cascading failures in complex networks"
+    ],
+    "filename": "cond-mat_0301086__cascade-based-attacks-on-complex-networks.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0102028",
+    "title": "Epidemic dynamics and endemic states in complex networks",
+    "year": 2001,
+    "citations": 1700,
+    "authors": [
+      "Romualdo Pastor‐Satorras",
+      "Alessandro Vespignani"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks",
+      "small-world networks percolation model",
+      "percolation critical exponents scale-free networks",
+      "site percolation transition random network"
+    ],
+    "filename": "cond-mat_0102028__epidemic-dynamics-and-endemic-states-in-complex-networks.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0107066",
+    "title": "Immunization of complex networks",
+    "year": 2002,
+    "citations": 1298,
+    "authors": [
+      "Romualdo Pastor‐Satorras",
+      "Alessandro Vespignani"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks",
+      "error and attack tolerance of complex networks"
+    ],
+    "filename": "cond-mat_0107066__immunization-of-complex-networks.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0106565",
+    "title": "Universal Behavior of Load Distribution in Scale-Free Networks",
+    "year": 2001,
+    "citations": 1255,
+    "authors": [
+      "K.-I. Goh",
+      "B. Kahng",
+      "D. Kim"
+    ],
+    "matched_queries": [
+      "epidemic threshold on networks"
+    ],
+    "filename": "cond-mat_0106565__universal-behavior-of-load-distribution-in-scale-free-networ.pdf"
+  },
+  {
+    "arxiv_id": "1506.08326",
+    "title": "Influence maximization in complex networks through optimal percolation",
+    "year": 2015,
+    "citations": 1223,
+    "authors": [
+      "Flaviano Morone",
+      "Hernán A. Makse"
+    ],
+    "matched_queries": [
+      "percolation on complex networks"
+    ],
+    "filename": "1506.08326__influence-maximization-in-complex-networks-through-optimal-p.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/9904419",
+    "title": "Scaling and percolation in the small-world network model",
+    "year": 1999,
+    "citations": 1213,
+    "authors": [
+      "M. E. J. Newman",
+      "Duncan J. Watts"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks",
+      "giant component random graphs arbitrary degree distribution",
+      "small-world networks percolation model",
+      "percolation critical exponents scale-free networks",
+      "site percolation transition random network"
+    ],
+    "filename": "cond-mat_9904419__scaling-and-percolation-in-the-small-world-network-model.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0309141",
+    "title": "Model for cascading failures in complex networks",
+    "year": 2004,
+    "citations": 1150,
+    "authors": [
+      "Paolo Crucitti",
+      "Vito Latora",
+      "Massimo Marchiori"
+    ],
+    "matched_queries": [
+      "cascading failures in complex networks"
+    ],
+    "filename": "cond-mat_0309141__model-for-cascading-failures-in-complex-networks.pdf"
+  },
+  {
+    "arxiv_id": "1306.4136",
+    "title": "Dynamical Interplay between Awareness and Epidemic Spreading in Multiplex Networks",
+    "year": 2013,
+    "citations": 1054,
+    "authors": [
+      "Clara Granell",
+      "Sergio Gómez",
+      "Àlex Arenas"
+    ],
+    "matched_queries": [
+      "epidemic threshold on networks"
+    ],
+    "filename": "1306.4136__dynamical-interplay-between-awareness-and-epidemic-spreading.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/9911492",
+    "title": "Epidemics and percolation in small-world networks",
+    "year": 2000,
+    "citations": 946,
+    "authors": [
+      "Cristopher Moore",
+      "M. E. J. Newman"
+    ],
+    "matched_queries": [
+      "epidemic threshold on networks",
+      "small-world networks percolation model"
+    ],
+    "filename": "cond-mat_9911492__epidemics-and-percolation-in-small-world-networks.pdf"
+  },
+  {
+    "arxiv_id": "1801.03400",
+    "title": "Scale-free networks are rare",
+    "year": 2019,
+    "citations": 862,
+    "authors": [
+      "Anna D. Broido",
+      "Aaron Clauset"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks",
+      "error and attack tolerance of complex networks"
+    ],
+    "filename": "1801.03400__scale-free-networks-are-rare.pdf"
+  },
+  {
+    "arxiv_id": "1810.07031",
+    "title": "Simplicial models of social contagion",
+    "year": 2019,
+    "citations": 811,
+    "authors": [
+      "Iacopo Iacopini",
+      "Giovanni Petri",
+      "Alain Barrat",
+      "Vito Latora"
+    ],
+    "matched_queries": [
+      "small-world networks percolation model"
+    ],
+    "filename": "1810.07031__simplicial-models-of-social-contagion.pdf"
+  },
+  {
+    "arxiv_id": "1004.3989",
+    "title": "Interdependent Networks: Reducing the Coupling Strength Leads to a Change from a First to Second Order Percolation Transition",
+    "year": 2010,
+    "citations": 785,
+    "authors": [
+      "Roni Parshani",
+      "Sergey V. Buldyrev",
+      "Shlomo Havlin"
+    ],
+    "matched_queries": [
+      "percolation in interdependent networks"
+    ],
+    "filename": "1004.3989__interdependent-networks-reducing-the-coupling-strength-leads.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0401074",
+    "title": "Cascade Control and Defense in Complex Networks",
+    "year": 2004,
+    "citations": 778,
+    "authors": [
+      "Adilson E. Motter"
+    ],
+    "matched_queries": [
+      "cascading failures in complex networks"
+    ],
+    "filename": "cond-mat_0401074__cascade-control-and-defense-in-complex-networks.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0107267",
+    "title": "Epidemic outbreaks in complex heterogeneous networks",
+    "year": 2002,
+    "citations": 749,
+    "authors": [
+      "Y. Moreno",
+      "R. Pastor-Satorras",
+      "A. Vespignani"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks"
+    ],
+    "filename": "cond-mat_0107267__epidemic-outbreaks-in-complex-heterogeneous-networks.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0311501",
+    "title": "Velocity and Hierarchical Spread of Epidemic Outbreaks in Scale-Free Networks",
+    "year": 2004,
+    "citations": 724,
+    "authors": [
+      "Marc Barthélemy",
+      "Alain Barrat",
+      "Romualdo Pastor‐Satorras",
+      "Alessandro Vespignani"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks"
+    ],
+    "filename": "cond-mat_0311501__velocity-and-hierarchical-spread-of-epidemic-outbreaks-in-sc.pdf"
+  },
+  {
+    "arxiv_id": "1010.1646",
+    "title": "Thresholds for Epidemic Spreading in Networks",
+    "year": 2010,
+    "citations": 717,
+    "authors": [
+      "Claudio Castellano",
+      "Romualdo Pastor‐Satorras"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks"
+    ],
+    "filename": "1010.1646__thresholds-for-epidemic-spreading-in-networks.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0410318",
+    "title": "Modeling cascading failures in the North American power grid",
+    "year": 2005,
+    "citations": 710,
+    "authors": [
+      "Ryan Kinney",
+      "Paolo Crucitti",
+      "Réka Albert",
+      "Vito Latora"
+    ],
+    "matched_queries": [
+      "cascading failures in complex networks"
+    ],
+    "filename": "cond-mat_0410318__modeling-cascading-failures-in-the-north-american-power-grid.pdf"
+  },
+  {
+    "arxiv_id": "1010.5829",
+    "title": "Robustness of a Network of Networks",
+    "year": 2011,
+    "citations": 706,
+    "authors": [
+      "Jianxi Gao",
+      "Sergey V. Buldyrev",
+      "Shlomo Havlin",
+      "H. Eugene Stanley"
+    ],
+    "matched_queries": [
+      "percolation in interdependent networks"
+    ],
+    "filename": "1010.5829__robustness-of-a-network-of-networks.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0202298",
+    "title": "Epidemic dynamics in finite size scale-free networks",
+    "year": 2002,
+    "citations": 693,
+    "authors": [
+      "Romualdo Pastor‐Satorras",
+      "Alessandro Vespignani"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks"
+    ],
+    "filename": "cond-mat_0202298__epidemic-dynamics-in-finite-size-scale-free-networks.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0107420",
+    "title": "Halting viruses in scale-free networks",
+    "year": 2002,
+    "citations": 602,
+    "authors": [
+      "Zoltán Dezső",
+      "Albert-Ĺaszló Barabási"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks"
+    ],
+    "filename": "cond-mat_0107420__halting-viruses-in-scale-free-networks.pdf"
+  },
+  {
+    "arxiv_id": "1106.4499",
+    "title": "Suppressing cascades of load in interdependent networks",
+    "year": 2012,
+    "citations": 565,
+    "authors": [
+      "Charles D. Brummitt",
+      "Raissa M. D’Souza",
+      "E. A. Leicht"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks",
+      "cascading failures in complex networks",
+      "percolation in interdependent networks",
+      "small-world networks percolation model",
+      "percolation critical exponents scale-free networks"
+    ],
+    "filename": "1106.4499__suppressing-cascades-of-load-in-interdependent-networks.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0208163",
+    "title": "Absence of Epidemic Threshold in Scale-Free Networks with Degree Correlations",
+    "year": 2003,
+    "citations": 564,
+    "authors": [
+      "Marián Boguñá",
+      "Romualdo Pastor‐Satorras",
+      "Alessandro Vespignani"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks",
+      "small-world networks percolation model"
+    ],
+    "filename": "cond-mat_0208163__absence-of-epidemic-threshold-in-scale-free-networks-with-de.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0205621",
+    "title": "Epidemic spreading in correlated complex networks",
+    "year": 2002,
+    "citations": 563,
+    "authors": [
+      "Marián Boguñá",
+      "Romualdo Pastor‐Satorras"
+    ],
+    "matched_queries": [
+      "epidemic threshold on networks"
+    ],
+    "filename": "cond-mat_0205621__epidemic-spreading-in-correlated-complex-networks.pdf"
+  },
+  {
+    "arxiv_id": "1004.4792",
+    "title": "Social Network Sensors for Early Detection of Contagious Outbreaks",
+    "year": 2010,
+    "citations": 551,
+    "authors": [
+      "Nicholas A. Christakis",
+      "James H. Fowler"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks"
+    ],
+    "filename": "1004.4792__social-network-sensors-for-early-detection-of-contagious-out.pdf"
+  },
+  {
+    "arxiv_id": "2004.03997",
+    "title": "Assessing the risks of ‘infodemics’ in response to COVID-19 epidemics",
+    "year": 2020,
+    "citations": 541,
+    "authors": [
+      "Riccardo Gallotti",
+      "Francesco Valle",
+      "Nicola Castaldo",
+      "Pier Luigi Sacco",
+      "Manlio De Domenico"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2004.03997__assessing-the-risks-of-infodemics-in-response-to-covid-19-ep.pdf"
+  },
+  {
+    "arxiv_id": "1010.2160",
+    "title": "Robustness of interdependent networks under targeted attack",
+    "year": 2011,
+    "citations": 531,
+    "authors": [
+      "Xuqing Huang",
+      "Jianxi Gao",
+      "Sergey V. Buldyrev",
+      "Shlomo Havlin",
+      "H. Eugene Stanley"
+    ],
+    "matched_queries": [
+      "percolation in interdependent networks"
+    ],
+    "filename": "1010.2160__robustness-of-interdependent-networks-under-targeted-attack.pdf"
+  },
+  {
+    "arxiv_id": "1308.1947",
+    "title": "Interdependent network reciprocity in evolutionary games",
+    "year": 2013,
+    "citations": 491,
+    "authors": [
+      "Zhen Wang",
+      "Attila Szolnoki",
+      "Matjaž Perc"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "cascading failures in complex networks",
+      "percolation in interdependent networks",
+      "small-world networks percolation model",
+      "site percolation transition random network"
+    ],
+    "filename": "1308.1947__interdependent-network-reciprocity-in-evolutionary-games.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0205601",
+    "title": "Efficiency of scale-free networks: error and attack tolerance",
+    "year": 2003,
+    "citations": 481,
+    "authors": [
+      "Paolo Crucitti",
+      "Vito Latora",
+      "Massimo Marchiori",
+      "Andrea Rapisarda"
+    ],
+    "matched_queries": [
+      "error and attack tolerance of complex networks"
+    ],
+    "filename": "cond-mat_0205601__efficiency-of-scale-free-networks-error-and-attack-tolerance.pdf"
+  },
+  {
+    "arxiv_id": "1309.7272",
+    "title": "On the Use of Human Mobility Proxies for Modeling Epidemics",
+    "year": 2014,
+    "citations": 434,
+    "authors": [
+      "Michele Tizzoni",
+      "Paolo Bajardi",
+      "Adeline Decuyper",
+      "Guillaume Kon Kam King",
+      "Christian Schneider",
+      "Vincent D. Blondel"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "1309.7272__on-the-use-of-human-mobility-proxies-for-modeling-epidemics.pdf"
+  },
+  {
+    "arxiv_id": "1305.4807",
+    "title": "Memory in network flows and its effects on spreading dynamics and community detection",
+    "year": 2014,
+    "citations": 397,
+    "authors": [
+      "Martin Rosvall",
+      "Alcides Viamontes Esquivel",
+      "Andrea Lancichinetti",
+      "Jevin D. West",
+      "Renaud Lambiotte"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "small-world networks percolation model",
+      "bootstrap percolation random graphs"
+    ],
+    "filename": "1305.4807__memory-in-network-flows-and-its-effects-on-spreading-dynamic.pdf"
+  },
+  {
+    "arxiv_id": "1108.4841",
+    "title": "Simulation of an SEIR infectious disease model on the dynamic contact network of conference attendees",
+    "year": 2011,
+    "citations": 397,
+    "authors": [
+      "Juliette Stehlé",
+      "Nicolas Voirin",
+      "Alain Barrat",
+      "Ciro Cattuto",
+      "Vittoria Colizza",
+      "Lorenzo Isella"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "1108.4841__simulation-of-an-seir-infectious-disease-model-on-the-dynami.pdf"
+  },
+  {
+    "arxiv_id": "1003.2664",
+    "title": "Information Contagion: An Empirical Study of the Spread of News on Digg and Twitter Social Networks",
+    "year": 2010,
+    "citations": 367,
+    "authors": [
+      "Kristina Lerman",
+      "Rumi Ghosh"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "1003.2664__information-contagion-an-empirical-study-of-the-spread-of-ne.pdf"
+  },
+  {
+    "arxiv_id": "1612.04216",
+    "title": "Unification of theoretical approaches for epidemic spreading on complex networks",
+    "year": 2017,
+    "citations": 363,
+    "authors": [
+      "Wei Wang",
+      "Ming Tang",
+      "H. Eugene Stanley",
+      "Lidia A. Braunstein"
+    ],
+    "matched_queries": [
+      "percolation on complex networks"
+    ],
+    "filename": "1612.04216__unification-of-theoretical-approaches-for-epidemic-spreading.pdf"
+  },
+  {
+    "arxiv_id": "1202.4411",
+    "title": "Localization and Spreading of Diseases in Complex Networks",
+    "year": 2012,
+    "citations": 353,
+    "authors": [
+      "A. V. Goltsev",
+      "S. N. Dorogovt︠s︡ev",
+      "J. G. Oliveira",
+      "J. F. F. Mendes"
+    ],
+    "matched_queries": [
+      "epidemic threshold on networks"
+    ],
+    "filename": "1202.4411__localization-and-spreading-of-diseases-in-complex-networks.pdf"
+  },
+  {
+    "arxiv_id": "1405.1790",
+    "title": "Searching for superspreaders of information in real-world social media",
+    "year": 2014,
+    "citations": 353,
+    "authors": [
+      "Sen Pei",
+      "Lev Muchnik",
+      "José S. Andrade,",
+      "Zhiming Zheng",
+      "Hernán A. Makse"
+    ],
+    "matched_queries": [
+      "error and attack tolerance of complex networks"
+    ],
+    "filename": "1405.1790__searching-for-superspreaders-of-information-in-real-world-so.pdf"
+  },
+  {
+    "arxiv_id": "2101.11761",
+    "title": "Percolation on complex networks: Theory and application",
+    "year": 2021,
+    "citations": 345,
+    "authors": [
+      "Ming Li",
+      "Run-Ran Liu",
+      "Linyuan Lü",
+      "Mao-Bin Hu",
+      "Shuqi Xu",
+      "Yi-Cheng Zhang"
+    ],
+    "matched_queries": [
+      "percolation on complex networks"
+    ],
+    "filename": "2101.11761__percolation-on-complex-networks-theory-and-application.pdf"
+  },
+  {
+    "arxiv_id": "1011.5950",
+    "title": "Networks and the Epidemiology of Infectious Disease",
+    "year": 2011,
+    "citations": 336,
+    "authors": [
+      "Leon Danon",
+      "Ashley P. Ford",
+      "Thomas House",
+      "Chris P. Jewell",
+      "Matt J. Keeling",
+      "Gareth O. Roberts"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "small-world networks percolation model",
+      "percolation critical exponents scale-free networks",
+      "site percolation transition random network"
+    ],
+    "filename": "1011.5950__networks-and-the-epidemiology-of-infectious-disease.pdf"
+  },
+  {
+    "arxiv_id": "1804.06432",
+    "title": "Small vulnerable sets determine large network cascades in power grids",
+    "year": 2017,
+    "citations": 336,
+    "authors": [
+      "Yang Yang",
+      "Takashi Nishikawa",
+      "Adilson E. Motter"
+    ],
+    "matched_queries": [
+      "cascading failures in complex networks"
+    ],
+    "filename": "1804.06432__small-vulnerable-sets-determine-large-network-cascades-in-po.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0505201",
+    "title": "Stability and Topology of Scale-Free Networks under Attack and Defense Strategies",
+    "year": 2005,
+    "citations": 316,
+    "authors": [
+      "Lazaros K. Gallos",
+      "Reuven Cohen",
+      "Panos Argyrakis",
+      "Armin Bunde",
+      "Shlomo Havlin"
+    ],
+    "matched_queries": [
+      "site percolation transition random network"
+    ],
+    "filename": "cond-mat_0505201__stability-and-topology-of-scale-free-networks-under-attack-a.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0202259",
+    "title": "Percolation critical exponents in scale-free networks",
+    "year": 2002,
+    "citations": 313,
+    "authors": [
+      "Reuven Cohen",
+      "Daniel ben‐Avraham",
+      "Shlomo Havlin"
+    ],
+    "matched_queries": [
+      "percolation critical exponents scale-free networks"
+    ],
+    "filename": "cond-mat_0202259__percolation-critical-exponents-in-scale-free-networks.pdf"
+  },
+  {
+    "arxiv_id": "1206.2062",
+    "title": "The extreme vulnerability of interdependent spatially embedded networks",
+    "year": 2013,
+    "citations": 312,
+    "authors": [
+      "Amir Bashan",
+      "Yehiel Berezin",
+      "Sergey V. Buldyrev",
+      "Shlomo Havlin"
+    ],
+    "matched_queries": [
+      "percolation in interdependent networks",
+      "small-world networks percolation model"
+    ],
+    "filename": "1206.2062__the-extreme-vulnerability-of-interdependent-spatially-embedd.pdf"
+  },
+  {
+    "arxiv_id": "2005.12881",
+    "title": "Evaluating epidemic forecasts in an interval format",
+    "year": 2021,
+    "citations": 302,
+    "authors": [
+      "Johannes Bracher",
+      "Evan L Ray",
+      "Tilmann Gneiting",
+      "Nicholas G Reich"
+    ],
+    "matched_queries": [
+      "epidemic threshold on networks"
+    ],
+    "filename": "2005.12881__evaluating-epidemic-forecasts-in-an-interval-format.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/9903108",
+    "title": "Small-World Networks: Evidence for a Crossover Picture",
+    "year": 1999,
+    "citations": 302,
+    "authors": [
+      "Marc Barthélemy",
+      "Luı́s A. Nunes Amaral"
+    ],
+    "matched_queries": [
+      "small-world networks percolation model"
+    ],
+    "filename": "cond-mat_9903108__small-world-networks-evidence-for-a-crossover-picture.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0502373",
+    "title": "Threshold Effects for Two Pathogens Spreading on a Network",
+    "year": 2005,
+    "citations": 301,
+    "authors": [
+      "M. E. J. Newman"
+    ],
+    "matched_queries": [
+      "epidemic threshold on networks"
+    ],
+    "filename": "cond-mat_0502373__threshold-effects-for-two-pathogens-spreading-on-a-network.pdf"
+  },
+  {
+    "arxiv_id": "1305.4819",
+    "title": "Nature of the Epidemic Threshold for the Susceptible-Infected-Susceptible Dynamics in Networks",
+    "year": 2013,
+    "citations": 294,
+    "authors": [
+      "Marián Boguñá",
+      "Claudio Castellano",
+      "Romualdo Pastor‐Satorras"
+    ],
+    "matched_queries": [
+      "epidemic threshold on networks",
+      "small-world networks percolation model"
+    ],
+    "filename": "1305.4819__nature-of-the-epidemic-threshold-for-the-susceptible-infecte.pdf"
+  },
+  {
+    "arxiv_id": "0905.1638",
+    "title": "Resilience of public transport networks against attacks",
+    "year": 2009,
+    "citations": 291,
+    "authors": [
+      "Bertrand Berche",
+      "Christian von Ferber",
+      "Taras Holovatch",
+      "Yurij Holovatch"
+    ],
+    "matched_queries": [
+      "resilience of the internet to random breakdowns"
+    ],
+    "filename": "0905.1638__resilience-of-public-transport-networks-against-attacks.pdf"
+  },
+  {
+    "arxiv_id": "1206.6728",
+    "title": "Epidemic thresholds of the susceptible-infected-susceptible model on networks: A comparison of numerical and theoretical results",
+    "year": 2012,
+    "citations": 290,
+    "authors": [
+      "Silvio C. Ferreira",
+      "Claudio Castellano",
+      "Romualdo Pastor‐Satorras"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks"
+    ],
+    "filename": "1206.6728__epidemic-thresholds-of-the-susceptible-infected-susceptible-.pdf"
+  },
+  {
+    "arxiv_id": "1409.5510",
+    "title": "Avoiding catastrophic failure in correlated networks of networks",
+    "year": 2014,
+    "citations": 289,
+    "authors": [
+      "Saulo D. S. Reis",
+      "Yanqing Hu",
+      "Andrés Babino",
+      "José S. Andrade",
+      "Santiago Canals",
+      "Mariano Sigman"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "cascading failures in complex networks",
+      "percolation in interdependent networks",
+      "small-world networks percolation model",
+      "percolation critical exponents scale-free networks",
+      "site percolation transition random network"
+    ],
+    "filename": "1409.5510__avoiding-catastrophic-failure-in-correlated-networks-of-netw.pdf"
+  },
+  {
+    "arxiv_id": "1707.08018",
+    "title": "Dynamically induced cascading failures in power grids",
+    "year": 2018,
+    "citations": 287,
+    "authors": [
+      "Benjamin Schäfer",
+      "Dirk Witthaut",
+      "Marc Timme",
+      "Vito Latora"
+    ],
+    "matched_queries": [
+      "cascading failures in complex networks",
+      "error and attack tolerance of complex networks"
+    ],
+    "filename": "1707.08018__dynamically-induced-cascading-failures-in-power-grids.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0412448",
+    "title": "Maximal planar networks with large clustering coefficient and power-law degree distribution",
+    "year": 2005,
+    "citations": 270,
+    "authors": [
+      "Tao Zhou",
+      "Gang Yan",
+      "Bing-Hong Wang"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "cond-mat_0412448__maximal-planar-networks-with-large-clustering-coefficient-an.pdf"
+  },
+  {
+    "arxiv_id": "q-bio/0610057",
+    "title": "Second look at the spread of epidemics on networks",
+    "year": 2007,
+    "citations": 259,
+    "authors": [
+      "Eben Kenah",
+      "James M. Robins"
+    ],
+    "matched_queries": [
+      "epidemic threshold on networks",
+      "bond percolation epidemic SIR networks"
+    ],
+    "filename": "q-bio_0610057__second-look-at-the-spread-of-epidemics-on-networks.pdf"
+  },
+  {
+    "arxiv_id": "1004.4728",
+    "title": "Solution of the tunneling-percolation problem in the nanocomposite regime",
+    "year": 2010,
+    "citations": 253,
+    "authors": [
+      "Gianluca Ambrosetti",
+      "Claudio Grimaldi",
+      "I. Balberg",
+      "Thomas Maeder",
+      "Andrea Danani",
+      "Peter Ryser"
+    ],
+    "matched_queries": [
+      "k-core percolation on networks",
+      "site percolation transition random network"
+    ],
+    "filename": "1004.4728__solution-of-the-tunneling-percolation-problem-in-the-nanocom.pdf"
+  },
+  {
+    "arxiv_id": "1307.6359",
+    "title": "Percolation in multiplex networks with overlap",
+    "year": 2013,
+    "citations": 252,
+    "authors": [
+      "Davide Cellai",
+      "Eduardo López",
+      "Jie Zhou",
+      "James P. Gleeson",
+      "Ginestra Bianconi"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "cascading failures in complex networks",
+      "k-core percolation on networks",
+      "percolation in interdependent networks"
+    ],
+    "filename": "1307.6359__percolation-in-multiplex-networks-with-overlap.pdf"
+  },
+  {
+    "arxiv_id": "1009.3183",
+    "title": "Interdependent networks with identical degrees of mutually dependent nodes",
+    "year": 2011,
+    "citations": 252,
+    "authors": [
+      "Sergey V. Buldyrev",
+      "Nathaniel W. Shere",
+      "Gabriel Cwilich"
+    ],
+    "matched_queries": [
+      "percolation in interdependent networks"
+    ],
+    "filename": "1009.3183__interdependent-networks-with-identical-degrees-of-mutually-d.pdf"
+  },
+  {
+    "arxiv_id": "1109.4447",
+    "title": "Percolation theory on interdependent networks based on epidemic spreading",
+    "year": 2012,
+    "citations": 250,
+    "authors": [
+      "Seung-Woo Son",
+      "Golnoosh Bizhani",
+      "Claire Christensen",
+      "Peter Grassberger",
+      "Maya Paczuski"
+    ],
+    "matched_queries": [
+      "percolation in interdependent networks"
+    ],
+    "filename": "1109.4447__percolation-theory-on-interdependent-networks-based-on-epide.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0202208",
+    "title": "Random graphs as models of networks",
+    "year": 2002,
+    "citations": 242,
+    "authors": [
+      "M. E. J. Newman"
+    ],
+    "matched_queries": [
+      "network robustness random failures intentional attack",
+      "epidemic spreading in scale-free networks",
+      "giant component random graphs arbitrary degree distribution",
+      "small-world networks percolation model",
+      "error and attack tolerance of complex networks",
+      "bond percolation epidemic SIR networks",
+      "percolation critical exponents scale-free networks",
+      "site percolation transition random network"
+    ],
+    "filename": "cond-mat_0202208__random-graphs-as-models-of-networks.pdf"
+  },
+  {
+    "arxiv_id": "1112.5687",
+    "title": "RESILIENCE TO CONTAGION IN FINANCIAL NETWORKS",
+    "year": 2013,
+    "citations": 242,
+    "authors": [
+      "Hamed Amini",
+      "Rama Cont",
+      "Andreea Minca"
+    ],
+    "matched_queries": [
+      "giant component random graphs arbitrary degree distribution",
+      "cascading failures in complex networks",
+      "small-world networks percolation model",
+      "bootstrap percolation random graphs"
+    ],
+    "filename": "1112.5687__resilience-to-contagion-in-financial-networks.pdf"
+  },
+  {
+    "arxiv_id": "0704.1952",
+    "title": "Transient Dynamics Increasing Network Vulnerability to Cascading Failures",
+    "year": 2008,
+    "citations": 241,
+    "authors": [
+      "Ingve Simonsen",
+      "Ľuboš Buzna",
+      "Karsten Peters",
+      "Stefan Bornholdt",
+      "Dirk Helbing"
+    ],
+    "matched_queries": [
+      "cascading failures in complex networks"
+    ],
+    "filename": "0704.1952__transient-dynamics-increasing-network-vulnerability-to-casca.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0106136",
+    "title": "Instability of scale-free networks under node-breaking avalanches",
+    "year": 2002,
+    "citations": 237,
+    "authors": [
+      "Yamir Moreno",
+      "J. B Gómez",
+      "A. F. Pacheco"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "cascading failures in complex networks"
+    ],
+    "filename": "cond-mat_0106136__instability-of-scale-free-networks-under-node-breaking-avala.pdf"
+  },
+  {
+    "arxiv_id": "1108.5515",
+    "title": "Robustness of a network formed by<mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mml:mi>n</mml:mi></mml:math>interdependent networks with a one-to-one correspondence of dependent nodes",
+    "year": 2012,
+    "citations": 237,
+    "authors": [
+      "Jianxi Gao",
+      "Sergey V. Buldyrev",
+      "Shlomo Havlin",
+      "H. Eugene Stanley"
+    ],
+    "matched_queries": [
+      "percolation in interdependent networks"
+    ],
+    "filename": "1108.5515__robustness-of-a-network-formed-by-mml-math-xmlns-mml-http-ww.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0204523",
+    "title": "Percolation in directed scale-free networks",
+    "year": 2002,
+    "citations": 228,
+    "authors": [
+      "Nehemia Schwartz",
+      "Reuven Cohen",
+      "Daniel ben‐Avraham",
+      "Albert-Ĺaszló Barabási",
+      "Shlomo Havlin"
+    ],
+    "matched_queries": [
+      "percolation on complex networks"
+    ],
+    "filename": "cond-mat_0204523__percolation-in-directed-scale-free-networks.pdf"
+  },
+  {
+    "arxiv_id": "1503.04655",
+    "title": "Percolation in real interdependent networks",
+    "year": 2015,
+    "citations": 228,
+    "authors": [
+      "Filippo Radicchi"
+    ],
+    "matched_queries": [
+      "percolation in interdependent networks"
+    ],
+    "filename": "1503.04655__percolation-in-real-interdependent-networks.pdf"
+  },
+  {
+    "arxiv_id": "1703.03191",
+    "title": "Memory effects on epidemic evolution: The susceptible-infected-recovered epidemic model",
+    "year": 2017,
+    "citations": 227,
+    "authors": [
+      "Meghdad Saeedian",
+      "Moein Khalighi",
+      "N. Azimi-Tafreshi",
+      "G. R. Jafari",
+      "Marcel Ausloos"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks"
+    ],
+    "filename": "1703.03191__memory-effects-on-epidemic-evolution-the-susceptible-infecte.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0309462",
+    "title": "Epidemic incidence in correlated complex networks",
+    "year": 2003,
+    "citations": 222,
+    "authors": [
+      "Yamir Moreno",
+      "Javier B. Gómez",
+      "A. F. Pacheco"
+    ],
+    "matched_queries": [
+      "epidemic threshold on networks"
+    ],
+    "filename": "cond-mat_0309462__epidemic-incidence-in-correlated-complex-networks.pdf"
+  },
+  {
+    "arxiv_id": "1203.0029",
+    "title": "Assortativity decreases the robustness of interdependent networks",
+    "year": 2012,
+    "citations": 220,
+    "authors": [
+      "Di Zhou",
+      "H. Eugene Stanley",
+      "Gregorio D’Agostino",
+      "Antonio Scala"
+    ],
+    "matched_queries": [
+      "percolation in interdependent networks"
+    ],
+    "filename": "1203.0029__assortativity-decreases-the-robustness-of-interdependent-net.pdf"
+  },
+  {
+    "arxiv_id": "1003.5583",
+    "title": "Bootstrap percolation on complex networks",
+    "year": 2010,
+    "citations": 215,
+    "authors": [
+      "G. J. Baxter",
+      "S. N. Dorogovt︠s︡ev",
+      "A. V. Goltsev",
+      "J. F. F. Mendes"
+    ],
+    "matched_queries": [
+      "percolation on complex networks"
+    ],
+    "filename": "1003.5583__bootstrap-percolation-on-complex-networks.pdf"
+  },
+  {
+    "arxiv_id": "1007.2703",
+    "title": "Mesoscopic Percolating Resistance Network in a Strained Manganite Thin Film",
+    "year": 2010,
+    "citations": 215,
+    "authors": [
+      "Keji Lai",
+      "Masao Nakamura",
+      "Worasom Kundhikanjana",
+      "M. Kawasaki",
+      "Yoshinori Tokura",
+      "Michael A. Kelly"
+    ],
+    "matched_queries": [
+      "percolation on complex networks"
+    ],
+    "filename": "1007.2703__mesoscopic-percolating-resistance-network-in-a-strained-mang.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0408049",
+    "title": "Epidemic Spread in Weighted Scale-Free Networks",
+    "year": 2005,
+    "citations": 214,
+    "authors": [
+      "Gang Yan",
+      "Tao Zhou",
+      "Jie Wang",
+      "Zhongqian Fu",
+      "Bing-Hong Wang"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "cond-mat_0408049__epidemic-spread-in-weighted-scale-free-networks.pdf"
+  },
+  {
+    "arxiv_id": "1105.4786",
+    "title": "Failure of Adaptive Self-Organized Criticality during Epileptic Seizure Attacks",
+    "year": 2012,
+    "citations": 213,
+    "authors": [
+      "Christian Meisel",
+      "Alexander Storch",
+      "Susanne Hallmeyer‐Elgner",
+      "Edward T. Bullmore",
+      "Thilo Groß"
+    ],
+    "matched_queries": [
+      "percolation critical exponents scale-free networks"
+    ],
+    "filename": "1105.4786__failure-of-adaptive-self-organized-criticality-during-epilep.pdf"
+  },
+  {
+    "arxiv_id": "2007.14464",
+    "title": "Network resilience",
+    "year": 2022,
+    "citations": 210,
+    "authors": [
+      "Xueming Liu",
+      "Daqing Li",
+      "Manqing Ma",
+      "Bolesław K. Szymański",
+      "H. Eugene Stanley",
+      "Jianxi Gao"
+    ],
+    "matched_queries": [
+      "cascading failures in complex networks"
+    ],
+    "filename": "2007.14464__network-resilience.pdf"
+  },
+  {
+    "arxiv_id": "2005.11041",
+    "title": "A Survey of Information Cascade Analysis",
+    "year": 2021,
+    "citations": 210,
+    "authors": [
+      "Fan Zhou",
+      "Xovee Xu",
+      "Goce Trajcevski",
+      "Kunpeng Zhang"
+    ],
+    "matched_queries": [
+      "cascading failures in complex networks"
+    ],
+    "filename": "2005.11041__a-survey-of-information-cascade-analysis.pdf"
+  },
+  {
+    "arxiv_id": "1103.0922",
+    "title": "Impact of single links in competitive percolation",
+    "year": 2011,
+    "citations": 207,
+    "authors": [
+      "Jan Nagler",
+      "Anna Levina",
+      "Marc Timme"
+    ],
+    "matched_queries": [
+      "percolation on complex networks"
+    ],
+    "filename": "1103.0922__impact-of-single-links-in-competitive-percolation.pdf"
+  },
+  {
+    "arxiv_id": "1106.4128",
+    "title": "Percolation in interdependent and interconnected networks: Abrupt change from second- to first-order transitions",
+    "year": 2011,
+    "citations": 204,
+    "authors": [
+      "Yanqing Hu",
+      "Baruch Ksherim",
+      "Reuven Cohen",
+      "Shlomo Havlin"
+    ],
+    "matched_queries": [
+      "percolation in interdependent networks"
+    ],
+    "filename": "1106.4128__percolation-in-interdependent-and-interconnected-networks-ab.pdf"
+  },
+  {
+    "arxiv_id": "1005.1659",
+    "title": "Random graphs containing arbitrary distributions of subgraphs",
+    "year": 2010,
+    "citations": 203,
+    "authors": [
+      "Brian Karrer",
+      "M. E. J. Newman"
+    ],
+    "matched_queries": [
+      "site percolation transition random network"
+    ],
+    "filename": "1005.1659__random-graphs-containing-arbitrary-distributions-of-subgraph.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0404331",
+    "title": "Optimization of robustness of complex networks",
+    "year": 2004,
+    "citations": 200,
+    "authors": [
+      "G. Paul",
+      "Toshihiro Tanizawa",
+      "Shlomo Havlin",
+      "H. Eugene Stanley"
+    ],
+    "matched_queries": [
+      "network robustness random failures intentional attack"
+    ],
+    "filename": "cond-mat_0404331__optimization-of-robustness-of-complex-networks.pdf"
+  },
+  {
+    "arxiv_id": "0909.3811",
+    "title": "Epidemic Threshold for the Susceptible-Infectious-Susceptible Model on Random Networks",
+    "year": 2010,
+    "citations": 200,
+    "authors": [
+      "Roni Parshani",
+      "Shai Carmi",
+      "Shlomo Havlin"
+    ],
+    "matched_queries": [
+      "epidemic threshold on networks"
+    ],
+    "filename": "0909.3811__epidemic-threshold-for-the-susceptible-infectious-susceptibl.pdf"
+  },
+  {
+    "arxiv_id": "1303.0781",
+    "title": "Effect of the interconnected network structure on the epidemic threshold",
+    "year": 2013,
+    "citations": 198,
+    "authors": [
+      "Huijuan Wang",
+      "Qian Li",
+      "Gregorio D’Agostino",
+      "Shlomo Havlin",
+      "H. Eugene Stanley",
+      "Piet Van Mieghem"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks"
+    ],
+    "filename": "1303.0781__effect-of-the-interconnected-network-structure-on-the-epidem.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0209474",
+    "title": "Critical load and congestion instabilities in scale-free networks",
+    "year": 2003,
+    "citations": 196,
+    "authors": [
+      "Yamir Moreno",
+      "Romualdo Pastor‐Satorras",
+      "Alexei Vázquez",
+      "Alessandro Vespignani"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "cascading failures in complex networks",
+      "small-world networks percolation model",
+      "percolation critical exponents scale-free networks",
+      "site percolation transition random network"
+    ],
+    "filename": "cond-mat_0209474__critical-load-and-congestion-instabilities-in-scale-free-net.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0603353",
+    "title": "Percolation and Epidemic Thresholds in Clustered Networks",
+    "year": 2006,
+    "citations": 192,
+    "authors": [
+      "M. Ángeles Serrano",
+      "Marián Boguñá"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks",
+      "giant component random graphs arbitrary degree distribution",
+      "k-core percolation on networks",
+      "small-world networks percolation model",
+      "bond percolation epidemic SIR networks"
+    ],
+    "filename": "cond-mat_0603353__percolation-and-epidemic-thresholds-in-clustered-networks.pdf"
+  },
+  {
+    "arxiv_id": "1611.06092",
+    "title": "Epidemic spreading on complex networks with community structures",
+    "year": 2016,
+    "citations": 189,
+    "authors": [
+      "Clara Stegehuis",
+      "Remco van der Hofstad",
+      "Johan S. H. van Leeuwaarden"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks",
+      "giant component random graphs arbitrary degree distribution",
+      "small-world networks percolation model",
+      "bond percolation epidemic SIR networks",
+      "percolation critical exponents scale-free networks",
+      "bootstrap percolation random graphs"
+    ],
+    "filename": "1611.06092__epidemic-spreading-on-complex-networks-with-community-struct.pdf"
+  },
+  {
+    "arxiv_id": "1205.2687",
+    "title": "If players are sparse social dilemmas are too: Importance of percolation for evolution of cooperation",
+    "year": 2012,
+    "citations": 188,
+    "authors": [
+      "Zhen Wang",
+      "Attila Szolnoki",
+      "Matjaž Perc"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "site percolation transition random network"
+    ],
+    "filename": "1205.2687__if-players-are-sparse-social-dilemmas-are-too-importance-of-.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0602611",
+    "title": "<mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mml:mrow><mml:mi>k</mml:mi></mml:mrow></mml:math>-core (bootstrap) percolation on complex networks: Critical phenomena and nonlocal effects",
+    "year": 2006,
+    "citations": 183,
+    "authors": [
+      "A. V. Goltsev",
+      "S. N. Dorogovt︠s︡ev",
+      "J. F. F. Mendes"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "k-core percolation on networks"
+    ],
+    "filename": "cond-mat_0602611__mml-math-xmlns-mml-http-www-w3-org-1998-math-mathml-display-.pdf"
+  },
+  {
+    "arxiv_id": "1412.3124",
+    "title": "Percolation of localized attack on complex networks",
+    "year": 2015,
+    "citations": 182,
+    "authors": [
+      "Shuai Shao",
+      "Xuqing Huang",
+      "H. Eugene Stanley",
+      "Shlomo Havlin"
+    ],
+    "matched_queries": [
+      "percolation on complex networks"
+    ],
+    "filename": "1412.3124__percolation-of-localized-attack-on-complex-networks.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0001393",
+    "title": "Exact solution of site and bond percolation on small-world networks",
+    "year": 2000,
+    "citations": 182,
+    "authors": [
+      "Cristopher Moore",
+      "M. E. J. Newman"
+    ],
+    "matched_queries": [
+      "small-world networks percolation model"
+    ],
+    "filename": "cond-mat_0001393__exact-solution-of-site-and-bond-percolation-on-small-world-n.pdf"
+  },
+  {
+    "arxiv_id": "1401.0750",
+    "title": "An Interaction Model for Simulation and Mitigation of Cascading Failures",
+    "year": 2014,
+    "citations": 181,
+    "authors": [
+      "Junjian Qi",
+      "Kai Sun",
+      "Shengwei Mei"
+    ],
+    "matched_queries": [
+      "cascading failures in complex networks"
+    ],
+    "filename": "1401.0750__an-interaction-model-for-simulation-and-mitigation-of-cascad.pdf"
+  },
+  {
+    "arxiv_id": "1406.4815",
+    "title": "Analytical Computation of the Epidemic Threshold on Temporal Networks",
+    "year": 2015,
+    "citations": 180,
+    "authors": [
+      "Eugenio Valdano",
+      "Luca Ferreri",
+      "Chiara Poletto",
+      "Vittoria Colizza"
+    ],
+    "matched_queries": [
+      "resilience of the internet to random breakdowns",
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks",
+      "percolation critical exponents scale-free networks"
+    ],
+    "filename": "1406.4815__analytical-computation-of-the-epidemic-threshold-on-temporal.pdf"
+  },
+  {
+    "arxiv_id": "1210.4973",
+    "title": "Cascading Failures in Bi-partite Graphs: Model for Systemic Risk Propagation",
+    "year": 2013,
+    "citations": 179,
+    "authors": [
+      "Xuqing Huang",
+      "Irena Vodenska",
+      "Shlomo Havlin",
+      "H. Eugene Stanley"
+    ],
+    "matched_queries": [
+      "network robustness random failures intentional attack",
+      "cascading failures in complex networks"
+    ],
+    "filename": "1210.4973__cascading-failures-in-bi-partite-graphs-model-for-systemic-r.pdf"
+  },
+  {
+    "arxiv_id": "1402.0218",
+    "title": "Multiple percolation transitions in a configuration model of a network of networks",
+    "year": 2014,
+    "citations": 179,
+    "authors": [
+      "Ginestra Bianconi",
+      "S. N. Dorogovt︠s︡ev"
+    ],
+    "matched_queries": [
+      "percolation in interdependent networks"
+    ],
+    "filename": "1402.0218__multiple-percolation-transitions-in-a-configuration-model-of.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0510442",
+    "title": "Localization Transition of the Three-Dimensional Lorentz Model and Continuum Percolation",
+    "year": 2006,
+    "citations": 174,
+    "authors": [
+      "Felix Höfling",
+      "Thomas Franosch",
+      "Erwin Frey"
+    ],
+    "matched_queries": [
+      "k-core percolation on networks"
+    ],
+    "filename": "cond-mat_0510442__localization-transition-of-the-three-dimensional-lorentz-mod.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0311212",
+    "title": "Efficiency and reliability of epidemic data dissemination in complex networks",
+    "year": 2004,
+    "citations": 173,
+    "authors": [
+      "Yamir Moreno",
+      "Maziar Nekovee",
+      "Alessandro Vespignani"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "cond-mat_0311212__efficiency-and-reliability-of-epidemic-data-dissemination-in.pdf"
+  },
+  {
+    "arxiv_id": "1502.00392",
+    "title": "Effects of awareness diffusion and self-initiated awareness behavior on epidemic spreading - An approach based on multiplex networks",
+    "year": 2016,
+    "citations": 172,
+    "authors": [
+      "Jia-Qian Kan",
+      "Haifeng Zhang"
+    ],
+    "matched_queries": [
+      "epidemic threshold on networks"
+    ],
+    "filename": "1502.00392__effects-of-awareness-diffusion-and-self-initiated-awareness-.pdf"
+  },
+  {
+    "arxiv_id": "1310.1939",
+    "title": "Epidemics in Partially Overlapped Multiplex Networks",
+    "year": 2014,
+    "citations": 170,
+    "authors": [
+      "C. Buono",
+      "Lucila G. Alvarez-Zuzek",
+      "P. A. Macri",
+      "Lidia A. Braunstein"
+    ],
+    "matched_queries": [
+      "epidemic threshold on networks",
+      "cascading failures in complex networks",
+      "percolation in interdependent networks",
+      "small-world networks percolation model"
+    ],
+    "filename": "1310.1939__epidemics-in-partially-overlapped-multiplex-networks.pdf"
+  },
+  {
+    "arxiv_id": "cond-mat/0501533",
+    "title": "Generalized percolation in random directed networks",
+    "year": 2005,
+    "citations": 167,
+    "authors": [
+      "Marián Boguñá",
+      "M. Ángeles Serrano"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "giant component random graphs arbitrary degree distribution",
+      "small-world networks percolation model",
+      "percolation critical exponents scale-free networks"
+    ],
+    "filename": "cond-mat_0501533__generalized-percolation-in-random-directed-networks.pdf"
+  }
+]

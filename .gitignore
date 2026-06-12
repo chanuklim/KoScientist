@@ -1,4 +1,5 @@
 runs/
+seed/*.pdf
 __pycache__/
 *.pyc
 .venv/
