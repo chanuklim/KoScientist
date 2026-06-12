@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class Tolerance(BaseModel):
@@ -76,6 +76,23 @@ class Figure(BaseModel):
     id: str
     caption: str = ""
     extracted_values: dict[str, float] = Field(default_factory=dict)  # best-effort graph readings
+
+    @field_validator("extracted_values", mode="before")
+    @classmethod
+    def _keep_only_numeric(cls, v):
+        """Figure readings are best-effort by design: models sometimes emit null,
+        lists, or strings here. Dropping junk beats failing the whole PaperDoc."""
+        if not isinstance(v, dict):
+            return {}
+        out = {}
+        for key, val in v.items():
+            if isinstance(val, bool):
+                continue
+            try:
+                out[key] = float(val)
+            except (TypeError, ValueError):
+                continue
+        return out
 
 
 class PaperDoc(BaseModel):

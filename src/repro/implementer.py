@@ -26,6 +26,10 @@ IMPLEMENT_INSTRUCTIONS = (
     "The expected numeric results are withheld for blind verification — you are NOT "
     "given them and must COMPUTE each value from the governing model and numerical "
     "method. Never guess or hardcode result values. "
+    "The program must finish within about 90 seconds on a laptop CPU — choose "
+    "system sizes, grid resolutions, and realization counts accordingly, and "
+    "prefer analytic or deterministic numerical methods over brute-force "
+    "simulation when the recipe permits. "
     "Write the results to that file (do not only print them). Output JSON only.\n\n"
     "RECIPE JSON:\n"
 )
