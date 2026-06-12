@@ -1,0 +1,75 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+A paper-reproduction engine ("repro"): given a STEM paper PDF, LLM-driven modules extract a reproduction recipe, generate code from scratch, execute it, and automatically judge whether the paper's key numbers were reproduced within tolerance. Design docs (Korean) live in `docs/superpowers/specs/` (the source of truth) and `docs/superpowers/plans/` (implementation plans 1–4).
+
+## Commands
+
+Use the repo virtualenv at `.venv/`.
+
+```bash
+.venv/bin/pip install -e ".[dev,bench]"    # setup (bench = scientific stack for generated artifacts)
+.venv/bin/pytest                            # all tests (no network; uses fakes/cassettes)
+.venv/bin/pytest tests/test_orchestrator.py            # one file
+.venv/bin/pytest tests/test_critic.py::test_name       # one test
+```
+
+CLI (entry point `repro`, defined in `src/repro/cli.py`):
+
+```bash
+.venv/bin/repro ingest --pdf paper.pdf --out runs/x/paperdoc.json
+.venv/bin/repro extract-recipe --paper runs/x/paperdoc.json --out runs/x/recipe.json
+.venv/bin/repro implement --recipe runs/x/recipe.json --out runs/x/artifact.json
+.venv/bin/repro verify --artifact runs/x/artifact.json --recipe runs/x/recipe.json --run-id x
+.venv/bin/repro reproduce --recipe runs/x/recipe.json --run-id x   # closed loop: implement→run→verify→repair
+```
+
+Benchmark over the 70/30 seed-paper testbed (split committed in `seed/split.json`, generated once by `scripts/make_split.py` — do not regenerate; that leaks the held-out set):
+
+```bash
+.venv/bin/repro bench run --split dev                  # sequential + resume; runs/bench_dev/
+.venv/bin/repro bench report --bench-dir runs/bench_dev --format md   # per-failure-class triage
+.venv/bin/repro bench run --split test --test          # held-out: only after dev iteration freezes
+.venv/bin/repro gate --recipe runs/x/recipe.json       # automatic recipe quality checks
+```
+
+LLM-backed commands need `OPENAI_API_KEY` (loaded from `.env`); model override via `REPRO_LLM_MODEL` (see `src/repro/config.py`).
+
+Live evaluation against the real API (never in CI): `scripts/live_eval.py --pdf runs/seed1.pdf --run-id seed1` — records LLM responses as cassettes under `tests/fixtures/cassettes/` and writes artifacts under `runs/`. `scripts/build_seed_testbed.py collect|download` curates the ~100-paper testbed in `seed/`.
+
+## Architecture
+
+Linear pipeline of modules that communicate **only** via the Pydantic schemas in `src/repro/schemas.py`, wrapped by an orchestrator repair loop:
+
+```
+PDF → Ingestor(PaperDoc) → RecipeExtractor(ReproductionRecipe) → Implementer(CodeArtifact)
+    → Executor(ExecutionResult) → Verifier(Verdict)
+          ↑ Orchestrator (orchestrator.reproduce): repair feedback loop within a Budget
+```
+
+- Every intermediate object is serialized to disk via `RunStore` (`runs/<run-id>/`) for human review and resumability.
+- `Executor` is a Protocol; `LocalSubprocessExecutor` is the MVP (runs in the current env; a sandboxed Docker/GPU executor is planned). Modules are designed to be promotable to autonomous agents later — keep the schema boundaries clean.
+
+### LLM layer (`src/repro/llm.py`)
+
+`LLMClient` is a protocol with one method, `complete_json(system, user_parts) -> str`. Implementations: `OpenAIClient` (real, JSON mode), `FakeClient` (queued responses for unit tests), `CassetteClient` (record/replay keyed by request hash; replay-only when no inner client). `complete_model()` validates the response into a Pydantic model and retries once with the validation error fed back. Tests never hit the network — they use `FakeClient` or cassettes in `tests/fixtures/cassettes/`.
+
+### Anti-gaming invariants (do not weaken)
+
+These are deliberate security/integrity properties, each pinned by tests:
+
+1. **Blinding**: the implementer prompt and all repair feedback **never** contain target values, tolerances, or error direction/margin — only the claim keys, sources, and per-key pass/fail. Revealing any of these would let the model bisect to the answer (`test_implementer_blinding.py`, `test_implementer_feedback.py`).
+2. **Echo critic**: a verdict of "reproduced" is only trusted after `critic.find_echoed_outputs` confirms the produced values do not appear as literal constants in the generated source (hardcoded answers are rejected as `suspected_hardcode`). Zero-valued results are never flagged — `0` literals are ubiquitous.
+3. **Output contract**: generated code must write a JSON object of exactly the target-claim keys to `$REPRO_RESULTS_PATH`; the executor only reads keys declared in `artifact.output_keys`, and the CLI rejects artifacts whose `output_keys` don't cover the claims.
+4. **Executor isolation**: generated code is untrusted — the subprocess gets a whitelisted env only (no API keys), file writes outside the run dir are rejected as path traversal, and a wall-time limit applies.
+
+### Benchmark layer
+
+`src/repro/splits.py` is the single chokepoint for the dev/test split: `select_papers(..., "test")` raises unless `allow_test=True` (wired to the `--test` CLI flag). `src/repro/bench.py` runs ingest → recipe → gate → reproduce per paper with stage-granular resume (artifacts on disk under `runs/bench_<split>/<paper_key>/`, `status.json` rewritten after every stage); all LLM calls go through a `CassetteClient` so re-runs are free. `src/repro/recipe_gate.py` classifies bad recipes as a recipe-stage failure (excluded from reproduce metrics) without ever loosening tolerances. `VenvExecutor` (in `executor.py`) gives each paper an isolated venv: the host's `[bench]` stack is exposed via a `.pth` link, artifact-declared deps are pip-installed, and any dependency problem is `infra_error` — never a science-metric failure.
+
+### Orchestrator semantics (`src/repro/orchestrator.py`)
+
+`reproduce()` never raises on bad LLM output — every attempt becomes a structured `Attempt` and the caller always gets a `ReproduceResult`. On budget exhaustion it reports the *best* executed attempt (status/verdict/artifact mutually consistent); "unreproducible" is reserved for runs where nothing ever executed. An echo-flagged match is untrusted and not eligible for "best".
