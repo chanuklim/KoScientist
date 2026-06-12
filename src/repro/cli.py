@@ -138,6 +138,22 @@ def cmd_reproduce(args: argparse.Namespace, llm=None) -> int:
     return 0 if result.status == "reproduced" else 1
 
 
+def cmd_gate(args: argparse.Namespace, llm=None) -> int:
+    from .recipe_gate import gate_recipe
+
+    try:
+        recipe = ReproductionRecipe.model_validate_json(Path(args.recipe).read_text())
+    except FileNotFoundError as exc:
+        print(f"error: input file not found: {exc}", file=sys.stderr)
+        return 2
+    except ValidationError as exc:
+        print(f"error: invalid recipe: {exc}", file=sys.stderr)
+        return 2
+    result = gate_recipe(recipe)
+    print(result.model_dump_json(indent=2))
+    return 0 if result.passed else 1
+
+
 def cmd_verify(args: argparse.Namespace, llm=None) -> int:
     try:
         artifact = CodeArtifact.model_validate_json(Path(args.artifact).read_text())
@@ -170,6 +186,102 @@ def cmd_verify(args: argparse.Namespace, llm=None) -> int:
     return 0 if verdict.status == "reproduced" else 1
 
 
+def cmd_bench_run(args: argparse.Namespace, llm=None) -> int:
+    from .bench import BenchConfig, run_bench
+    from .executor import VenvExecutor
+    from .llm import CassetteClient
+    from .splits import load_split, manifest_sha256, select_papers
+
+    try:
+        split = load_split(args.split_file)
+    except FileNotFoundError:
+        print(
+            f"error: split file not found: {args.split_file} (generate it with scripts/make_split.py)",
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        papers = select_papers(
+            split, Path(args.manifest), Path(args.seed_dir), args.split, allow_test=args.test
+        )
+    except PermissionError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    if args.paper:
+        wanted = set(args.paper)
+        papers = [p for p in papers if p.arxiv_id in wanted or p.paper_key in wanted]
+        missing = wanted - {p.arxiv_id for p in papers} - {p.paper_key for p in papers}
+        if missing:
+            print(f"error: papers not in the {args.split} split: {sorted(missing)}", file=sys.stderr)
+            return 2
+    if args.limit is not None:
+        papers = papers[: args.limit]
+
+    bench_dir = Path(args.bench_dir) if args.bench_dir else Path("runs") / f"bench_{args.split}"
+    cassette_dir = Path(args.cassette_dir) if args.cassette_dir else bench_dir / "cassettes"
+    cfg = BenchConfig(
+        split_name=args.split,
+        bench_dir=bench_dir,
+        cassette_dir=cassette_dir,
+        split_sha256=manifest_sha256(Path(args.split_file)),
+        timeout_s=args.timeout,
+        max_iterations=args.max_iterations,
+        max_wall_time_s=args.max_wall_time,
+        retry_failed=args.retry_failed,
+        offline=args.offline,
+    )
+
+    if llm is None:
+        inner = None if args.offline else _build_llm()
+        llm = CassetteClient(cassette_dir, inner=inner)
+
+    def executor_factory(paper_dir: Path):
+        return VenvExecutor(paper_dir / "venv", timeout_s=args.timeout, offline=args.offline)
+
+    try:
+        statuses = run_bench(cfg, papers, llm, executor_factory)
+    except ValueError as exc:  # bench dir / split mismatch
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    outcomes: dict[str, int] = {}
+    for s in statuses:
+        key = s.repro_status or f"failed@{s.failure_stage}"
+        outcomes[key] = outcomes.get(key, 0) + 1
+    summary = ", ".join(f"{k}={v}" for k, v in sorted(outcomes.items())) or "no papers selected"
+    print(f"bench {args.split}: {len(statuses)} papers — {summary}")
+    return 0
+
+
+def cmd_bench_report(args: argparse.Namespace, llm=None) -> int:
+    from .bench import aggregate, render_markdown, render_text
+
+    bench_dir = Path(args.bench_dir)
+    try:
+        report = aggregate(bench_dir)
+    except FileNotFoundError:
+        print(f"error: {bench_dir} is not a bench directory (no bench_meta.json)", file=sys.stderr)
+        return 2
+
+    if args.format == "json":
+        rendered = report.model_dump_json(indent=2) + "\n"
+    elif args.format == "md":
+        rendered = render_markdown(report, bench_dir, only_class=args.failure_class)
+    else:
+        rendered = render_text(report)
+
+    if args.out:
+        _write_output(args.out, rendered)
+        print(f"report written to {args.out}")
+    else:
+        print(rendered, end="")
+    return 0
+
+
 def main(argv: list[str] | None = None, llm=None) -> int:
     parser = argparse.ArgumentParser(prog="repro")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -198,6 +310,10 @@ def main(argv: list[str] | None = None, llm=None) -> int:
     im.add_argument("--out", required=True, help="path to write the CodeArtifact JSON")
     im.set_defaults(func=cmd_implement)
 
+    ga = sub.add_parser("gate", help="run automatic quality checks on a ReproductionRecipe")
+    ga.add_argument("--recipe", required=True, help="path to the ReproductionRecipe JSON")
+    ga.set_defaults(func=cmd_gate)
+
     rp = sub.add_parser("reproduce", help="closed-loop: implement -> run -> verify -> repair, within a budget")
     rp.add_argument("--recipe", required=True, help="path to the ReproductionRecipe JSON")
     rp.add_argument("--run-id", dest="run_id", default="run1", help="identifier for this run (default: run1)")
@@ -206,6 +322,41 @@ def main(argv: list[str] | None = None, llm=None) -> int:
     rp.add_argument("--max-wall-time", dest="max_wall_time", type=float, default=600.0, help="total budget seconds (default: 600)")
     rp.add_argument("--timeout", type=float, default=60.0, help="per-attempt executor timeout seconds (default: 60)")
     rp.set_defaults(func=cmd_reproduce)
+
+    be = sub.add_parser("bench", help="batch evaluation over the seed-paper testbed")
+    be_sub = be.add_subparsers(dest="bench_cmd", required=True)
+
+    br = be_sub.add_parser("run", help="run the full pipeline over one side of the dev/test split")
+    br.add_argument("--split", required=True, choices=["dev", "test"], help="which side of the split to run")
+    br.add_argument("--test", action="store_true",
+                    help="explicit opt-in required to touch the held-out test split")
+    br.add_argument("--bench-dir", dest="bench_dir", default=None,
+                    help="campaign directory (default: runs/bench_<split>)")
+    br.add_argument("--seed-dir", dest="seed_dir", default="seed", help="directory containing the paper PDFs")
+    br.add_argument("--split-file", dest="split_file", default="seed/split.json")
+    br.add_argument("--manifest", default="seed/manifest.json")
+    br.add_argument("--paper", action="append", default=None,
+                    help="restrict to specific papers (arxiv id or paper key; repeatable)")
+    br.add_argument("--limit", type=int, default=None, help="run at most N papers")
+    br.add_argument("--retry-failed", dest="retry_failed", action="store_true",
+                    help="re-attempt papers with a recorded failure stage")
+    br.add_argument("--offline", action="store_true",
+                    help="no network: cassette replay only, no pip installs")
+    br.add_argument("--timeout", type=float, default=120.0, help="per-attempt executor timeout seconds")
+    br.add_argument("--max-iterations", dest="max_iterations", type=int, default=5)
+    br.add_argument("--max-wall-time", dest="max_wall_time", type=float, default=900.0,
+                    help="per-paper reproduce budget seconds")
+    br.add_argument("--cassette-dir", dest="cassette_dir", default=None,
+                    help="LLM record/replay dir (default: <bench-dir>/cassettes)")
+    br.set_defaults(func=cmd_bench_run)
+
+    brp = be_sub.add_parser("report", help="aggregate metrics + per-failure-class triage for a bench dir")
+    brp.add_argument("--bench-dir", dest="bench_dir", required=True)
+    brp.add_argument("--format", choices=["text", "json", "md"], default="text")
+    brp.add_argument("--out", default=None, help="write the report to a file instead of stdout")
+    brp.add_argument("--class", dest="failure_class", default=None,
+                     help="md format: show only this failure-class section")
+    brp.set_defaults(func=cmd_bench_report)
 
     args = parser.parse_args(argv)
     return args.func(args, llm)
