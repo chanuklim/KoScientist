@@ -7,6 +7,9 @@ dependencies = ["pydantic>=2.6", "openai>=1.40", "pymupdf>=1.24", "python-dotenv
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+# Common scientific stack preinstalled for generated artifacts (VenvExecutor
+# exposes it via --system-site-packages so per-paper venvs get it for free).
+bench = ["numpy", "scipy", "networkx", "pandas", "matplotlib"]
 
 [project.scripts]
 repro = "repro.cli:main"
