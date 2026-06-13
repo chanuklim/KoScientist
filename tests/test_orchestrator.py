@@ -160,7 +160,7 @@ def test_reproduce_rejects_echo_then_accepts_computed(tmp_path):
     assert res.status == "reproduced"
     assert res.iterations_used == 2
     assert res.attempts[0].failure_class == "suspected_hardcode"
-    assert res.attempts[0].verdict_status == "reproduced"  # 수치는 맞았지만 신뢰 불가로 기록
+    assert res.attempts[0].verdict_status == "failed"  # echoed claim earns no credit -> failed
     fb = res.attempts[0].repair_feedback.lower()
     assert "hardcoded" in fb or "literal" in fb
 
@@ -170,3 +170,30 @@ def test_reproduce_all_echo_is_failed_not_reproduced(tmp_path):
     res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=2))
     assert res.status == "failed"          # 실행은 됐으나 신뢰 가능한 일치가 없음
     assert all(a.failure_class == "suspected_hardcode" for a in res.attempts)
+
+
+def _two_claim_recipe():
+    return ReproductionRecipe(
+        governing_model="m", numerical_method="n",
+        target_claims=[
+            TargetClaim(key="x", value=1.0, tolerance=Tolerance(type="abs", value=0.01)),
+            TargetClaim(key="y", value=2.0, tolerance=Tolerance(type="abs", value=0.01)),
+        ],
+    )
+
+
+def test_reproduce_partial_echo_scores_only_computed_claim(tmp_path):
+    # x is hardcoded as a literal (echo), y is computed -> x earns nothing,
+    # so the attempt is partial (not reproduced) and flagged suspected_hardcode.
+    body = (
+        "import json, os\n"
+        "x = 1.0\n"                      # literal echo of x's target
+        "y = 4.0 / 2\n"                  # y computed
+        "open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps({'x': x, 'y': y}))\n"
+    )
+    impl = json.dumps({"files": {"main.py": body}, "entrypoint": f"{sys.executable} main.py", "deps": [], "gpu": False})
+    llm = FakeClient([impl])
+    res = reproduce(_two_claim_recipe(), llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=1))
+    assert res.attempts[0].failure_class == "suspected_hardcode"
+    assert res.status in ("partial", "failed")
+    assert res.status != "reproduced"

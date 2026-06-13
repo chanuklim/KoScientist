@@ -24,7 +24,9 @@ from .verifier import verify
 _FEEDBACK_LOG_CHARS = 500
 
 
-def _classify(result: ExecutionResult, verdict: Verdict) -> str:
+def _classify(result: ExecutionResult, verdict: Verdict, echoed: list[str]) -> str:
+    if echoed:
+        return "suspected_hardcode"
     if result.status == "ok":
         return "none" if verdict.status == "reproduced" else "numeric_mismatch"
     return result.status  # runtime_error | timeout | infra_error
@@ -105,7 +107,8 @@ def reproduce(
 
         last_artifact = artifact
         result = executor.run(artifact, work_dir / f"attempt_{i}")
-        verdict = verify(result, recipe.target_claims)
+        echoed = find_echoed_outputs(artifact, result.produced) if result.status == "ok" else []
+        verdict = verify(result, recipe.target_claims, echoed_keys=set(echoed))
         last_verdict = verdict
 
         attempt = Attempt(
@@ -113,41 +116,38 @@ def reproduce(
             exec_status=result.status,
             verdict_status=verdict.status,
             score=verdict.score,
-            failure_class=_classify(result, verdict),
+            failure_class=_classify(result, verdict, echoed),
         )
         attempts.append(attempt)
 
         if verdict.status == "reproduced":
-            echoed = find_echoed_outputs(artifact, result.produced)
-            if not echoed:
-                return ReproduceResult(
-                    status="reproduced",
-                    attempts=attempts,
-                    final_verdict=verdict,
-                    final_artifact=artifact,
-                    iterations_used=len(attempts),
-                    stop_reason="reproduced",
-                )
-            # Values matched but appear as literal constants in the source: an
-            # untrusted echo, not a computation. Reject and ask for a real derivation.
-            attempt.failure_class = "suspected_hardcode"
-            feedback = (
-                "Echo check failed: the value(s) for "
-                + ", ".join(echoed)
-                + " appear as literal constants in your source code. Hardcoded or guessed results "
-                "are rejected even when they match. COMPUTE each quantity from the recipe's "
-                "governing model and numerical method, then write the computed variable to "
-                "$REPRO_RESULTS_PATH."
+            # reproduced implies no echoed claim (an echoed claim is scored as failed),
+            # so no separate hardcode gate is needed here.
+            return ReproduceResult(
+                status="reproduced",
+                attempts=attempts,
+                final_verdict=verdict,
+                final_artifact=artifact,
+                iterations_used=len(attempts),
+                stop_reason="reproduced",
             )
-            attempt.repair_feedback = feedback[:_FEEDBACK_LOG_CHARS]
-            continue  # not eligible for best_verdict: a flagged match is untrusted
 
         if result.status == "ok" and (best_verdict is None or verdict.score > best_verdict.score):
             best_verdict = verdict
             best_artifact = artifact
 
-        feedback = _build_repair_feedback(artifact, result, verdict)
-        attempt.repair_feedback = feedback[:_FEEDBACK_LOG_CHARS]  # trimmed log copy; full text feeds the next attempt
+        if echoed:
+            feedback = (
+                "Echo check failed: the value(s) for "
+                + ", ".join(echoed)
+                + " appear as literal constants in your source code. Hardcoded or guessed results "
+                "earn no credit even when they match. COMPUTE each quantity from the recipe's "
+                "governing model and numerical method, then write the computed variable to "
+                "$REPRO_RESULTS_PATH."
+            )
+        else:
+            feedback = _build_repair_feedback(artifact, result, verdict)
+        attempt.repair_feedback = feedback[:_FEEDBACK_LOG_CHARS]
 
     # On exhaustion, report the BEST executed attempt so status, final_verdict and
     # final_artifact are mutually consistent. If nothing ran, it's unreproducible.
