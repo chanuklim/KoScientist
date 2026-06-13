@@ -55,9 +55,9 @@ def verify(
     score = passed_weight / total_weight if total_weight else 0.0
     if executed and total_weight > 0 and passed_weight == total_weight:
         status = "reproduced"
-    elif score >= _MOSTLY_THRESHOLD:
+    elif executed and score >= _MOSTLY_THRESHOLD:
         status = "mostly_reproduced"
-    elif score > 0:
+    elif executed and score > 0:
         status = "partial"
     else:
         status = "failed"

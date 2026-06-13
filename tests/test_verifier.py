@@ -135,3 +135,13 @@ def test_all_echoed_is_failed():
     res = ExecutionResult(status="ok", produced={"a": 1.0})
     v = verify(res, claims, echoed_keys={"a"})
     assert v.status == "failed" and v.score == 0.0
+
+
+def test_failed_execution_never_yields_mostly_or_partial():
+    # Even if a future ExecutionResult carried produced values on a non-ok status,
+    # a failed execution must never be scored as mostly_reproduced/partial.
+    claims = [_wclaim(f"c{i}", 1.0, "abs", 0.1) for i in range(5)]
+    produced = {f"c{i}": 1.0 for i in range(4)}  # would be score 0.8 if counted
+    res = ExecutionResult(status="runtime_error", produced=produced)
+    v = verify(res, claims)
+    assert v.status == "failed" and v.score == 0.0
