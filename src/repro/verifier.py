@@ -14,37 +14,53 @@ def _margin(target: float, produced: float, ttype: str) -> float:
     return abs(produced - target) / denom
 
 
-def verify(execution: ExecutionResult, claims: list[TargetClaim]) -> Verdict:
+_IMPORTANCE_WEIGHT = {"primary": 2.0, "secondary": 1.0}
+_MOSTLY_THRESHOLD = 0.8
+
+
+def verify(
+    execution: ExecutionResult,
+    claims: list[TargetClaim],
+    *,
+    echoed_keys: frozenset[str] | set[str] = frozenset(),
+) -> Verdict:
     executed = execution.status == "ok"
     per_claim: list[ClaimVerdict] = []
+    total_weight = 0.0
+    passed_weight = 0.0
     for c in claims:
+        weight = _IMPORTANCE_WEIGHT.get(c.importance, 1.0)
+        total_weight += weight
+        echoed = c.key in echoed_keys
         produced = execution.produced.get(c.key) if executed else None
         if produced is None:
             per_claim.append(
-                ClaimVerdict(key=c.key, target=c.value, produced=None, passed=False, error_margin=None)
+                ClaimVerdict(key=c.key, target=c.value, produced=None, passed=False,
+                             error_margin=None, weight=weight, echoed=echoed)
             )
             continue
         margin = _margin(c.value, produced, c.tolerance.type)
+        within = margin <= c.tolerance.value or math.isclose(margin, c.tolerance.value, rel_tol=1e-9)
+        # An echoed value earns no credit even if numerically within tolerance:
+        # a hardcoded constant is not a computation. The margin is still recorded
+        # so triage can see it was a "correct" literal.
+        passed = within and not echoed
+        if passed:
+            passed_weight += weight
         per_claim.append(
-            ClaimVerdict(
-                key=c.key,
-                target=c.value,
-                produced=produced,
-                # inclusive boundary, robust to IEEE-754 noise; isclose with default
-                # abs_tol=0 keeps zero-tolerance exact-match strict.
-                passed=margin <= c.tolerance.value or math.isclose(margin, c.tolerance.value, rel_tol=1e-9),
-                error_margin=margin,
-            )
+            ClaimVerdict(key=c.key, target=c.value, produced=produced, passed=passed,
+                         error_margin=margin, weight=weight, echoed=echoed)
         )
 
-    total = len(claims)
-    passed = sum(1 for p in per_claim if p.passed)
-    score = passed / total if total else 0.0
-    if executed and total > 0 and passed == total:
+    score = passed_weight / total_weight if total_weight else 0.0
+    if executed and total_weight > 0 and passed_weight == total_weight:
         status = "reproduced"
-    elif passed > 0:
+    elif score >= _MOSTLY_THRESHOLD:
+        status = "mostly_reproduced"
+    elif score > 0:
         status = "partial"
     else:
         status = "failed"
-    report = f"{passed}/{total} claims reproduced (score={score:.2f}), exec={execution.status}"
+    n_pass = sum(1 for p in per_claim if p.passed)
+    report = f"weighted score={score:.2f} ({n_pass}/{len(claims)} claims passed), exec={execution.status}"
     return Verdict(per_claim=per_claim, score=score, status=status, report=report)

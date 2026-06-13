@@ -84,3 +84,54 @@ def test_zero_tolerance_tiny_diff_fails():
     v = verify(res, claims)
     assert v.per_claim[0].passed is False
     assert v.status == "failed"
+
+
+def _wclaim(key, value, ttype, tol, importance="primary"):
+    return TargetClaim(key=key, value=value, tolerance=Tolerance(type=ttype, value=tol), importance=importance)
+
+
+def test_weighted_score_favors_primary_claim():
+    claims = [
+        _wclaim("p", 1.0, "abs", 0.1, "primary"),    # weight 2.0, passes
+        _wclaim("s", 2.0, "abs", 0.1, "secondary"),  # weight 1.0, fails
+    ]
+    res = ExecutionResult(status="ok", produced={"p": 1.0, "s": 5.0})
+    v = verify(res, claims)
+    assert abs(v.score - (2.0 / 3.0)) < 1e-9
+    assert v.status == "partial"
+    assert v.per_claim[0].weight == 2.0 and v.per_claim[1].weight == 1.0
+
+
+def test_mostly_reproduced_tier():
+    claims = [_wclaim(f"c{i}", 1.0, "abs", 0.1) for i in range(5)]
+    produced = {f"c{i}": 1.0 for i in range(4)}
+    produced["c4"] = 99.0
+    v = verify(ExecutionResult(status="ok", produced=produced), claims)
+    assert abs(v.score - 0.8) < 1e-9
+    assert v.status == "mostly_reproduced"
+
+
+def test_full_pass_is_reproduced_not_mostly():
+    claims = [_wclaim("a", 1.0, "abs", 0.1)]
+    v = verify(ExecutionResult(status="ok", produced={"a": 1.0}), claims)
+    assert v.status == "reproduced" and v.score == 1.0
+
+
+def test_echoed_claim_is_failed_and_excluded_from_score():
+    claims = [
+        _wclaim("a", 1.0, "abs", 0.1),
+        _wclaim("b", 2.0, "abs", 0.1),
+    ]
+    res = ExecutionResult(status="ok", produced={"a": 1.0, "b": 2.0})  # both within tolerance
+    v = verify(res, claims, echoed_keys={"a"})
+    a = next(p for p in v.per_claim if p.key == "a")
+    assert a.passed is False and a.echoed is True
+    assert a.error_margin is not None
+    assert v.score == 0.5 and v.status == "partial"
+
+
+def test_all_echoed_is_failed():
+    claims = [_wclaim("a", 1.0, "abs", 0.1)]
+    res = ExecutionResult(status="ok", produced={"a": 1.0})
+    v = verify(res, claims, echoed_keys={"a"})
+    assert v.status == "failed" and v.score == 0.0
