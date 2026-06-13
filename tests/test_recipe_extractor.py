@@ -58,3 +58,26 @@ def test_prompt_requests_importance():
     blob = " ".join(p.get("text", "") for p in parts if p["type"] == "text")
     assert "importance" in blob
     assert recipe.target_claims[0].importance == "primary"
+
+
+def test_prompt_requests_stated_and_concrete_values():
+    from repro.recipe_extractor import extract_recipe
+    from repro.schemas import PaperDoc
+    from repro.llm import FakeClient
+    import json
+
+    recipe_json = json.dumps({
+        "governing_model": "m", "numerical_method": "n",
+        "parameters": [
+            {"name": "k", "value": "3.5", "units": "", "stated": True},
+            {"name": "tau", "value": "exposure time, not given", "units": "", "stated": False},
+        ],
+        "inputs": [], "target_claims": [], "assumptions": [], "confidence": {},
+    })
+    fake = FakeClient([recipe_json])
+    recipe = extract_recipe(PaperDoc(paper_id="p"), fake)
+    _, parts = fake.calls[0]
+    blob = " ".join(p.get("text", "") for p in parts if p["type"] == "text")
+    assert "stated" in blob
+    assert recipe.parameters[0].stated is True
+    assert recipe.parameters[1].stated is False

@@ -13,6 +13,11 @@ from .schemas import ReproductionRecipe
 
 _MAX_REL_TOLERANCE = 0.5
 _ECHO_REL_TOL = 1e-9
+# A recipe is "under-specified" when the paper leaves too many parameters without
+# a concrete value — reproducing it would mean guessing, which the dev-70 triage
+# showed is the dominant cause of plausible-but-wrong results.
+_MIN_UNSTATED_ABS = 3
+_MIN_UNSTATED_FRAC = 0.5
 
 
 class GateResult(BaseModel):
@@ -77,6 +82,16 @@ def gate_recipe(recipe: ReproductionRecipe) -> GateResult:
     if echoes:
         reasons["claim_echoes_parameter"] = (
             f"claim value equals an input parameter for: {', '.join(echoes)}"
+        )
+
+    unstated = [p.name for p in recipe.parameters if not p.stated]
+    n_params = len(recipe.parameters)
+    if len(unstated) >= _MIN_UNSTATED_ABS or (
+        len(unstated) >= 2 and len(unstated) >= _MIN_UNSTATED_FRAC * n_params
+    ):
+        reasons["under_specified"] = (
+            f"{len(unstated)}/{n_params} parameters have no stated value "
+            f"(would require guessing): {', '.join(unstated)}"
         )
 
     return GateResult(passed=not reasons, reasons=sorted(reasons), details=reasons)

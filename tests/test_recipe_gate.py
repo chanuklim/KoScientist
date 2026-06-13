@@ -119,3 +119,37 @@ def test_multiple_reasons_accumulate():
     result = gate_recipe(r)
     assert set(result.reasons) >= {"suspicious_tolerance", "all_low_confidence"}
     assert all(code in result.details for code in result.reasons)
+
+
+def _param(name, stated=True):
+    return Parameter(name=name, value=("1.0" if stated else "not stated"), stated=stated)
+
+
+def test_under_specified_absolute_threshold():
+    r = _recipe(parameters=[_param("a", False), _param("b", False), _param("c", False)])
+    result = gate_recipe(r)
+    assert not result.passed
+    assert "under_specified" in result.reasons
+    assert "a" in result.details["under_specified"]
+
+
+def test_under_specified_fraction_threshold():
+    # 2 of 3 unstated -> >= 50% and >= 2 -> flagged
+    r = _recipe(parameters=[_param("a", False), _param("b", False), _param("c", True)])
+    assert "under_specified" in gate_recipe(r).reasons
+
+
+def test_not_under_specified_when_mostly_stated():
+    # 1 of 4 unstated -> below both thresholds
+    r = _recipe(parameters=[_param("a", False), _param("b"), _param("c"), _param("d")])
+    assert "under_specified" not in gate_recipe(r).reasons
+
+
+def test_not_under_specified_when_all_stated():
+    r = _recipe(parameters=[_param("a"), _param("b"), _param("c")])
+    assert "under_specified" not in gate_recipe(r).reasons
+
+
+def test_single_unstated_parameter_not_under_specified():
+    r = _recipe(parameters=[_param("a", False)])
+    assert "under_specified" not in gate_recipe(r).reasons

@@ -69,3 +69,11 @@ def test_reproduce_result_accepts_mostly_reproduced():
     from repro.schemas import ReproduceResult
     r = ReproduceResult(status="mostly_reproduced")
     assert r.status == "mostly_reproduced"
+
+
+def test_parameter_stated_defaults_true():
+    from repro.schemas import Parameter
+    p = Parameter(name="alpha", value="1.0")
+    assert p.stated is True
+    p2 = Parameter(name="beta", value="not given in paper", stated=False)
+    assert p2.stated is False

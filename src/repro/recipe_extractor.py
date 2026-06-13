@@ -13,7 +13,7 @@ EXTRACT_SYSTEM = (
 
 EXTRACT_INSTRUCTIONS = (
     "Produce a JSON object with keys: governing_model (string), numerical_method "
-    "(string), parameters (array of {name, value, units}), inputs (array of "
+    "(string), parameters (array of {name, value, units, stated:boolean}), inputs (array of "
     "{name, source, how_to_obtain}), target_claims (array of {key, value:number, "
     "units, tolerance:{type:'rel'|'abs', value:number}, source, "
     "importance:'primary'|'secondary'}), assumptions (array of "
@@ -38,6 +38,10 @@ EXTRACT_INSTRUCTIONS = (
     "be positive (never 0); match it to the precision the paper reports (typically "
     "rel 0.01-0.1, or abs at the last reported digit). Conceptual or qualitative "
     "statements (formulas, scaling forms, trends, directions) are NOT target_claims. "
+    "For each parameter, put the CONCRETE numeric value the paper states (in text "
+    "or a table) into value and set stated:true. If the paper does NOT state a "
+    "concrete value, set stated:false and put a short description in value — never "
+    "invent or guess a number. "
     "Never restate a target_claim's numeric value anywhere outside target_claims "
     "(not in parameters, inputs, assumptions, or names) — downstream verification is blind. "
     "Mark a claim 'primary' if it is a headline result of the paper, 'secondary' "

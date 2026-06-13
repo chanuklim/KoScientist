@@ -111,6 +111,9 @@ class Parameter(BaseModel):
     name: str
     value: str  # string keeps "1.0", "exponential", "[1,2,3]" all expressible
     units: str = ""
+    # False when the paper does not state a concrete value (value then holds a
+    # description, not a number). Default True keeps legacy recipes unchanged.
+    stated: bool = True
 
 
 class RecipeInput(BaseModel):
