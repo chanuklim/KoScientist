@@ -62,9 +62,11 @@ PDF → Ingestor(PaperDoc) → RecipeExtractor(ReproductionRecipe) → Implement
 These are deliberate security/integrity properties, each pinned by tests:
 
 1. **Blinding**: the implementer prompt and all repair feedback **never** contain target values, tolerances, or error direction/margin — only the claim keys, sources, and per-key pass/fail. Revealing any of these would let the model bisect to the answer (`test_implementer_blinding.py`, `test_implementer_feedback.py`).
-2. **Echo critic**: a verdict of "reproduced" is only trusted after `critic.find_echoed_outputs` confirms the produced values do not appear as literal constants in the generated source (hardcoded answers are rejected as `suspected_hardcode`). Zero-valued results are never flagged — `0` literals are ubiquitous.
+2. **Echo critic**: `critic.find_echoed_outputs` flags any produced value that appears as a literal constant in the generated source (hardcoded answers). The orchestrator passes the flagged keys to `verify(echoed_keys=...)`, which scores each echoed claim as failed — so it earns no credit and cannot lift a paper into a passing tier (attempt classified `suspected_hardcode`). Zero-valued results are never flagged — `0` literals are ubiquitous.
 3. **Output contract**: generated code must write a JSON object of exactly the target-claim keys to `$REPRO_RESULTS_PATH`; the executor only reads keys declared in `artifact.output_keys`, and the CLI rejects artifacts whose `output_keys` don't cover the claims.
 4. **Executor isolation**: generated code is untrusted — the subprocess gets a whitelisted env only (no API keys), file writes outside the run dir are rejected as path traversal, and a wall-time limit applies.
+
+Scoring is importance-weighted (`primary`=2, `secondary`=1 in `verifier.py`): a paper is `reproduced` only at weighted score 1.0 with no echoed claims, `mostly_reproduced` at ≥0.8, `partial` above 0, else `failed`. Per-claim judgment stays binary (within tolerance or not); tolerances are set at recipe extraction and never widened.
 
 ### Benchmark layer
 
@@ -72,4 +74,4 @@ These are deliberate security/integrity properties, each pinned by tests:
 
 ### Orchestrator semantics (`src/repro/orchestrator.py`)
 
-`reproduce()` never raises on bad LLM output — every attempt becomes a structured `Attempt` and the caller always gets a `ReproduceResult`. On budget exhaustion it reports the *best* executed attempt (status/verdict/artifact mutually consistent); "unreproducible" is reserved for runs where nothing ever executed. An echo-flagged match is untrusted and not eligible for "best".
+`reproduce()` never raises on bad LLM output — every attempt becomes a structured `Attempt` and the caller always gets a `ReproduceResult`. It early-returns only on a full `reproduced` (weighted score 1.0); on budget exhaustion it reports the *best* executed attempt by weighted score (status/verdict/artifact mutually consistent). "unreproducible" is reserved for runs where nothing ever executed. Echoed claims are already scored as failed, so a partly-hardcoded attempt simply has a lower honest score.
