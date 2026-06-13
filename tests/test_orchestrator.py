@@ -199,3 +199,28 @@ def test_reproduce_partial_echo_scores_only_computed_claim(tmp_path):
     assert res.attempts[0].score == 0.5            # only y (1 of 2 equal-weight claims) earns credit
     assert res.attempts[0].verdict_status == "partial"
     assert res.status == "partial"
+
+
+def test_reproduce_reports_mostly_reproduced_on_exhaustion(tmp_path):
+    # 5 equal-weight claims; executor returns 4 correct + 1 wrong. The artifact
+    # source has no numeric literals (nothing to echo), so on budget exhaustion the
+    # best attempt is reported as mostly_reproduced (weighted score 0.8).
+    recipe = ReproductionRecipe(
+        governing_model="m", numerical_method="n",
+        target_claims=[
+            TargetClaim(key=f"c{i}", value=1.0, tolerance=Tolerance(type="abs", value=0.01))
+            for i in range(5)
+        ],
+    )
+    produced = {f"c{i}": 1.0 for i in range(4)}
+    produced["c4"] = 99.0
+
+    class FourOfFive:
+        def run(self, artifact, run_dir):
+            return ExecutionResult(status="ok", produced=produced)
+
+    impl = json.dumps({"files": {"main.py": "pass\n"}, "entrypoint": "python main.py", "deps": [], "gpu": False})
+    res = reproduce(recipe, FakeClient([impl]), FourOfFive(), tmp_path, budget=Budget(max_iterations=1))
+    assert res.status == "mostly_reproduced"
+    assert res.final_verdict.score == 0.8
+    assert res.stop_reason == "budget_iterations"

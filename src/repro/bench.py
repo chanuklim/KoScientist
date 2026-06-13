@@ -39,7 +39,7 @@ class PaperStatus(BaseModel):
     stages: dict[str, StageRecord] = Field(default_factory=dict)
     # the stage that prevented a reproduce outcome; None once reproduce ran
     failure_stage: Optional[Stage] = None
-    repro_status: Optional[str] = None  # reproduced | partial | failed | unreproducible
+    repro_status: Optional[str] = None  # reproduced | mostly_reproduced | partial | failed | unreproducible
     score: Optional[float] = None
     iterations: Optional[int] = None
     attempt_failure_classes: list[str] = Field(default_factory=list)

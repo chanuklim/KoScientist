@@ -153,7 +153,7 @@ def reproduce(
     # final_artifact are mutually consistent. If nothing ran, it's unreproducible.
     if best_verdict is not None:
         return ReproduceResult(
-            status=best_verdict.status,  # partial or failed
+            status=best_verdict.status,  # mostly_reproduced, partial, or failed
             attempts=attempts,
             final_verdict=best_verdict,
             final_artifact=best_artifact,
