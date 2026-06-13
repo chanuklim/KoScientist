@@ -43,3 +43,29 @@ def test_verdict_serializes_nested_claims():
         report="1/1",
     )
     assert json.loads(v.model_dump_json())["per_claim"][0]["passed"] is True
+
+
+def test_target_claim_importance_defaults_primary():
+    from repro.schemas import TargetClaim, Tolerance
+    c = TargetClaim(key="a", value=1.0, tolerance=Tolerance(type="abs", value=0.1))
+    assert c.importance == "primary"
+    c2 = TargetClaim(key="b", value=1.0, tolerance=Tolerance(type="abs", value=0.1), importance="secondary")
+    assert c2.importance == "secondary"
+
+
+def test_claim_verdict_has_weight_and_echoed():
+    from repro.schemas import ClaimVerdict
+    cv = ClaimVerdict(key="a", target=1.0, produced=1.0, passed=True, error_margin=0.0)
+    assert cv.weight == 1.0 and cv.echoed is False
+
+
+def test_verdict_accepts_mostly_reproduced():
+    from repro.schemas import Verdict
+    v = Verdict(per_claim=[], score=0.85, status="mostly_reproduced")
+    assert v.status == "mostly_reproduced"
+
+
+def test_reproduce_result_accepts_mostly_reproduced():
+    from repro.schemas import ReproduceResult
+    r = ReproduceResult(status="mostly_reproduced")
+    assert r.status == "mostly_reproduced"

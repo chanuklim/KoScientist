@@ -16,6 +16,7 @@ class TargetClaim(BaseModel):
     units: str = ""
     tolerance: Tolerance
     source: str = ""
+    importance: Literal["primary", "secondary"] = "primary"
 
 
 class EnvSpec(BaseModel):
@@ -50,13 +51,15 @@ class ClaimVerdict(BaseModel):
     produced: Optional[float]
     passed: bool
     error_margin: Optional[float]
+    weight: float = 1.0
+    echoed: bool = False
 
 
 class Verdict(BaseModel):
     per_claim: list[ClaimVerdict]
     score: float
     # "unreproducible" is reserved for the Orchestrator (Plan 3); verify() never emits it.
-    status: Literal["reproduced", "partial", "failed", "unreproducible"]
+    status: Literal["reproduced", "mostly_reproduced", "partial", "failed", "unreproducible"]
     report: str = ""
 
 
@@ -142,7 +145,7 @@ class Attempt(BaseModel):
 
 
 class ReproduceResult(BaseModel):
-    status: Literal["reproduced", "partial", "failed", "unreproducible"]
+    status: Literal["reproduced", "mostly_reproduced", "partial", "failed", "unreproducible"]
     attempts: list[Attempt] = Field(default_factory=list)
     final_verdict: Optional[Verdict] = None
     final_artifact: Optional[CodeArtifact] = None
