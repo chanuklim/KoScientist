@@ -83,7 +83,7 @@ def test_aggregate_counts_and_buckets(tmp_path):
         "ingest_failed": 1, "recipe_failed": 0, "gate_failed": 1, "reached_reproduce": 2,
     }
     assert report.gate_reasons == {"no_target_claims": 1}
-    assert report.repro_outcomes == {"reproduced": 1, "partial": 1, "failed": 0, "unreproducible": 0}
+    assert report.repro_outcomes == {"reproduced": 1, "mostly_reproduced": 0, "partial": 1, "failed": 0, "unreproducible": 0}
     # denominator is papers that reached reproduce, NOT all papers
     assert report.repro_rates["reproduced"] == pytest.approx(0.5)
     assert report.incomplete == ["p_incomplete"]
@@ -134,3 +134,28 @@ def test_report_json_roundtrip(tmp_path):
     report = aggregate(_bench_dir(tmp_path))
     again = BenchReport.model_validate_json(report.model_dump_json())
     assert again == report
+
+
+def test_aggregate_counts_mostly_reproduced(tmp_path):
+    from repro.bench import PaperStatus, StageRecord, aggregate
+    import json
+    (tmp_path / "bench_meta.json").write_text(json.dumps({"split": "dev"}))
+
+    def w(key, status, score):
+        d = tmp_path / key
+        d.mkdir()
+        (d / "status.json").write_text(PaperStatus(
+            paper_key=key, arxiv_id="a/" + key, split="dev",
+            stages={"ingest": StageRecord(status="ok"), "recipe": StageRecord(status="ok"),
+                    "gate": StageRecord(status="ok"), "reproduce": StageRecord(status="ok")},
+            repro_status=status, score=score, iterations=1,
+            attempt_failure_classes=["numeric_mismatch"], final_failure_class="numeric_mismatch",
+        ).model_dump_json())
+
+    w("p1", "reproduced", 1.0)
+    w("p2", "mostly_reproduced", 0.85)
+    w("p3", "partial", 0.4)
+    report = aggregate(tmp_path)
+    assert report.repro_outcomes["mostly_reproduced"] == 1
+    assert report.repro_outcomes["reproduced"] == 1
+    assert abs(report.repro_rates["acceptable"] - (2 / 3)) < 1e-9

@@ -223,7 +223,7 @@ def run_bench(
 # Aggregation & reporting
 # ---------------------------------------------------------------------------
 
-_REPRO_OUTCOMES = ("reproduced", "partial", "failed", "unreproducible")
+_REPRO_OUTCOMES = ("reproduced", "mostly_reproduced", "partial", "failed", "unreproducible")
 
 
 class BenchReport(BaseModel):
@@ -315,13 +315,17 @@ def aggregate(bench_dir: Path) -> BenchReport:
     wall = {"total": total_wall, "per_paper_mean": total_wall / len(statuses) if statuses else 0.0}
     wall.update({f"stage_{k}": v for k, v in sorted(per_stage_wall.items())})
 
+    rates = {k: v / reached for k, v in outcomes.items()} if reached else {}
+    if reached:
+        rates["acceptable"] = (outcomes["reproduced"] + outcomes["mostly_reproduced"]) / reached
+
     return BenchReport(
         split=meta.get("split", "?"),
         n_papers=len(statuses),
         stage_attrition=attrition,
         gate_reasons=dict(sorted(gate_reasons.items())),
         repro_outcomes=outcomes,
-        repro_rates={k: v / reached for k, v in outcomes.items()} if reached else {},
+        repro_rates=rates,
         scores=score_stats,
         failure_class_hist=dict(sorted(failure_hist.items())),
         final_failure_class_hist=dict(sorted(final_hist.items())),
@@ -343,6 +347,8 @@ def render_text(report: BenchReport) -> str:
         rate = report.repro_rates.get(k)
         rate_s = f" ({rate:.0%})" if rate is not None else ""
         lines.append(f"  {k}: {report.repro_outcomes.get(k, 0)}{rate_s}")
+    if "acceptable" in report.repro_rates:
+        lines.append(f"  acceptable (reproduced+mostly): {report.repro_rates['acceptable']:.0%}")
     if "mean" in report.scores:
         lines.append(f"score: mean={report.scores['mean']:.2f} median={report.scores.get('median', 0):.2f}")
     if report.iterations:
