@@ -183,17 +183,19 @@ def _two_claim_recipe():
 
 
 def test_reproduce_partial_echo_scores_only_computed_claim(tmp_path):
-    # x is hardcoded as a literal (echo), y is computed -> x earns nothing,
-    # so the attempt is partial (not reproduced) and flagged suspected_hardcode.
+    # x is hardcoded as a literal (echo); y is genuinely computed and its value
+    # (2.0) does not appear as a literal anywhere in the source, so only x is
+    # flagged -> x earns nothing, y passes -> partial, suspected_hardcode.
     body = (
         "import json, os\n"
-        "x = 1.0\n"                      # literal echo of x's target
-        "y = 4.0 / 2\n"                  # y computed
+        "x = 1.0\n"                       # literal echo of x's target (1.0)
+        "y = 1.0 + 1.0\n"                 # computed; 2.0 never appears as a literal
         "open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps({'x': x, 'y': y}))\n"
     )
     impl = json.dumps({"files": {"main.py": body}, "entrypoint": f"{sys.executable} main.py", "deps": [], "gpu": False})
     llm = FakeClient([impl])
     res = reproduce(_two_claim_recipe(), llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=1))
     assert res.attempts[0].failure_class == "suspected_hardcode"
-    assert res.status in ("partial", "failed")
-    assert res.status != "reproduced"
+    assert res.attempts[0].score == 0.5            # only y (1 of 2 equal-weight claims) earns credit
+    assert res.attempts[0].verdict_status == "partial"
+    assert res.status == "partial"
