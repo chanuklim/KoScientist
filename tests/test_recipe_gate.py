@@ -153,3 +153,9 @@ def test_not_under_specified_when_all_stated():
 def test_single_unstated_parameter_not_under_specified():
     r = _recipe(parameters=[_param("a", False)])
     assert "under_specified" not in gate_recipe(r).reasons
+
+
+def test_under_specified_exact_half_boundary():
+    # 2 of 4 unstated -> exactly 50% -> flags (>= rule); pins the boundary
+    r = _recipe(parameters=[_param("a", False), _param("b", False), _param("c"), _param("d")])
+    assert "under_specified" in gate_recipe(r).reasons
