@@ -43,3 +43,18 @@ def test_extract_recipe_sends_paperdoc_to_model():
     instructions = blob.split("PAPERDOC JSON:")[0]
     assert "RESULTS" in instructions
     assert "Do NOT put input or control values" in instructions
+
+
+def test_prompt_requests_importance():
+    recipe_json = json.dumps({
+        "governing_model": "m", "numerical_method": "n", "parameters": [], "inputs": [],
+        "target_claims": [{"key": "t", "value": 1.0, "tolerance": {"type": "abs", "value": 0.1},
+                           "importance": "primary"}],
+        "assumptions": [], "confidence": {},
+    })
+    fake = FakeClient([recipe_json])
+    recipe = extract_recipe(PaperDoc(paper_id="p"), fake)
+    _, parts = fake.calls[0]
+    blob = " ".join(p.get("text", "") for p in parts if p["type"] == "text")
+    assert "importance" in blob
+    assert recipe.target_claims[0].importance == "primary"

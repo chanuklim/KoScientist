@@ -15,7 +15,8 @@ EXTRACT_INSTRUCTIONS = (
     "Produce a JSON object with keys: governing_model (string), numerical_method "
     "(string), parameters (array of {name, value, units}), inputs (array of "
     "{name, source, how_to_obtain}), target_claims (array of {key, value:number, "
-    "units, tolerance:{type:'rel'|'abs', value:number}, source}), assumptions (array of "
+    "units, tolerance:{type:'rel'|'abs', value:number}, source, "
+    "importance:'primary'|'secondary'}), assumptions (array of "
     "strings), confidence (object mapping field name -> 'low'|'med'|'high'). "
     "target_claims MUST contain ONLY quantities the paper itself computed, measured, "
     "or reported as RESULTS (e.g. a critical threshold, a giant-component size, a "
@@ -39,6 +40,8 @@ EXTRACT_INSTRUCTIONS = (
     "statements (formulas, scaling forms, trends, directions) are NOT target_claims. "
     "Never restate a target_claim's numeric value anywhere outside target_claims "
     "(not in parameters, inputs, assumptions, or names) — downstream verification is blind. "
+    "Mark a claim 'primary' if it is a headline result of the paper, 'secondary' "
+    "if it is a supporting, derived, or example number. "
     "Output JSON only.\n\nPAPERDOC JSON:\n"
 )
 
