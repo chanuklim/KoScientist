@@ -11,6 +11,10 @@ _REL_TOL = 1e-9
 _NUM_RE = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?")
 
 
+def _close(value: float, lit: float) -> bool:
+    return value == lit or math.isclose(value, lit, rel_tol=_REL_TOL, abs_tol=0.0)
+
+
 def _literals_by_regex(source: str) -> list[float]:
     out: list[float] = []
     for tok in _NUM_RE.findall(source):
@@ -21,39 +25,111 @@ def _literals_by_regex(source: str) -> list[float]:
     return out
 
 
-def _literals_in_python(source: str) -> list[float]:
+def _as_literal(node: ast.AST) -> float | None:
+    """Return the float value if node is a numeric literal, a negated literal, or a
+    float()/int() wrapper around one — else None. (Not a general evaluator: a
+    computed expression like ``0.1 + 0.0623`` returns None, which is the point.)"""
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+        return float(node.value)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        inner = _as_literal(node.operand)
+        return -inner if inner is not None else None
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in ("float", "int")
+        and len(node.args) == 1
+    ):
+        return _as_literal(node.args[0])
+    return None
+
+
+def _candidates(node: ast.AST, name_literals: dict[str, set[float]]) -> set[float]:
+    """Literal float(s) a value node could carry: itself if a literal, or the
+    literals assigned to it if it is a bare variable (one-hop dataflow)."""
+    lit = _as_literal(node)
+    if lit is not None:
+        return {lit}
+    if isinstance(node, ast.Name):
+        return set(name_literals.get(node.id, ()))
+    return set()
+
+
+def _echoed_keys_python(source: str, produced: dict[str, float]) -> set[str]:
+    """Flag a key only when its produced value appears as a literal in an
+    answer-bearing position tied to that key: an output-dict entry keyed by the
+    name, a subscript assignment ``d['key'] = literal``, or an assignment to a
+    variable named like the key. Structural literals (loop bounds, ``1/n``,
+    indices, comments) are ignored because they are not associated with any key.
+
+    Limitation: only one hop of variable indirection is followed; deeper
+    indirection (e.g. a helper that returns the constant) can evade detection.
+    Acceptable because the implementer is blinded from target values, so the only
+    way to echo a *correct* answer is to surface a memorized constant, which
+    almost always lands in one of these key-associated positions."""
     try:
         tree = ast.parse(source)
     except SyntaxError:
-        return _literals_by_regex(source)
-    out: list[float] = []
+        lits = _literals_by_regex(source)
+        return {k for k, v in produced.items() if v != 0.0 and any(_close(v, lit) for lit in lits)}
+
+    # var name -> literal floats assigned to it (literal RHS only)
+    name_literals: dict[str, set[float]] = {}
     for node in ast.walk(tree):
-        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
-            out.append(float(node.value))
-        # negative literals parse as UnaryOp(USub, Constant)
-        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub) and isinstance(node.operand, ast.Constant):
-            v = node.operand.value
-            if isinstance(v, (int, float)) and not isinstance(v, bool):
-                out.append(-float(v))
-    return out
+        if isinstance(node, ast.Assign):
+            lit = _as_literal(node.value)
+            if lit is not None:
+                for tgt in node.targets:
+                    if isinstance(tgt, ast.Name):
+                        name_literals.setdefault(tgt.id, set()).add(lit)
+
+    # output key -> literal floats associated with it
+    key_literals: dict[str, set[float]] = {}
+
+    def associate(key: str, value_node: ast.AST) -> None:
+        cands = _candidates(value_node, name_literals)
+        if cands:
+            key_literals.setdefault(key, set()).update(cands)
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Dict):
+            for k, v in zip(node.keys, node.values):
+                if isinstance(k, ast.Constant) and isinstance(k.value, str):
+                    associate(k.value, v)
+        if isinstance(node, ast.Assign):
+            for tgt in node.targets:
+                if (
+                    isinstance(tgt, ast.Subscript)
+                    and isinstance(tgt.slice, ast.Constant)
+                    and isinstance(tgt.slice.value, str)
+                ):
+                    associate(tgt.slice.value, node.value)
+                elif isinstance(tgt, ast.Name):
+                    associate(tgt.id, node.value)
+
+    flagged: set[str] = set()
+    for key, value in produced.items():
+        if value == 0.0:
+            continue  # 0/0.0 are ubiquitous; a genuinely zero result is no evidence of echoing
+        if any(_close(value, lit) for lit in key_literals.get(key, ())):
+            flagged.add(key)
+    return flagged
 
 
 def find_echoed_outputs(artifact: CodeArtifact, produced: dict[str, float]) -> list[str]:
-    """Keys whose produced value appears (near-)exactly as a numeric literal in the
-    artifact source — the signature of a hardcoded/echoed result rather than a
-    computed one. Known false-positive: a computed result that coincides with a
-    legitimate parameter literal to full float precision (rare for real physics)."""
-    literals: list[float] = []
+    """Keys whose produced value appears as a hardcoded/echoed result rather than a
+    computed one. For Python files the value must sit in a position tied to the
+    output key (output-dict entry, subscript assignment, or key-named variable);
+    non-Python files fall back to a conservative scan that flags any matching
+    literal (an exact answer smuggled into a data file is itself suspicious)."""
+    flagged: set[str] = set()
     for path, content in artifact.files.items():
         if path.endswith(".py"):
-            literals.extend(_literals_in_python(content))
+            flagged.update(_echoed_keys_python(content, produced))
         else:
-            literals.extend(_literals_by_regex(content))
-    flagged: list[str] = []
-    for key, value in produced.items():
-        if value == 0.0:
-            continue  # 0/0.0 literals are ubiquitous (initializers, comparisons);
-            # a genuinely zero result matching them is no evidence of echoing
-        if any(value == lit or math.isclose(value, lit, rel_tol=_REL_TOL, abs_tol=0.0) for lit in literals):
-            flagged.append(key)
-    return flagged
+            lits = _literals_by_regex(content)
+            flagged.update(
+                k for k, v in produced.items() if v != 0.0 and any(_close(v, lit) for lit in lits)
+            )
+    # preserve produced-dict order for stable output
+    return [k for k in produced if k in flagged]

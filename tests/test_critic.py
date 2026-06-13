@@ -6,34 +6,71 @@ def _art(files):
     return CodeArtifact(files=files, entrypoint="python main.py")
 
 
-def test_flags_exact_literal_echo():
-    art = _art({"main.py": "v = 0.162391\nprint(v)\n"})
+# --- echoes in answer-bearing positions (flagged) ---
+
+def test_flags_literal_in_output_dict():
+    art = _art({"main.py": "import json, os\njson.dump({'qc': 0.162391}, open(os.environ['REPRO_RESULTS_PATH'], 'w'))\n"})
     assert find_echoed_outputs(art, {"qc": 0.162391}) == ["qc"]
 
 
-def test_does_not_flag_computed_value():
-    # 리터럴은 0.1과 0.0623뿐 — 산출값 0.1623은 계산으로만 나온다
-    art = _art({"main.py": "v = 0.1 + 0.0623\n"})
-    assert find_echoed_outputs(art, {"qc": 0.1623}) == []
+def test_flags_assignment_to_key_named_variable():
+    src = "qc = float(16)\nimport json, os\njson.dump({'qc': qc}, open(os.environ['REPRO_RESULTS_PATH'], 'w'))\n"
+    assert find_echoed_outputs(_art({"main.py": src}), {"qc": 16.0}) == ["qc"]
 
 
-def test_flags_negative_literal():
-    art = _art({"main.py": "e = -3.5\n"})
+def test_flags_one_hop_variable_into_output_dict():
+    src = "ans = 0.59328456\nimport json, os\njson.dump({'pc': ans}, open(os.environ['REPRO_RESULTS_PATH'], 'w'))\n"
+    assert find_echoed_outputs(_art({"main.py": src}), {"pc": 0.59328456}) == ["pc"]
+
+
+def test_flags_subscript_assignment():
+    src = "r = {}\nr['x'] = -3.5\n"
+    assert find_echoed_outputs(_art({"main.py": src}), {"x": -3.5}) == ["x"]
+
+
+def test_flags_negative_literal_in_output_dict():
+    art = _art({"main.py": "import json\nout = {'energy': -3.5}\n"})
     assert find_echoed_outputs(art, {"energy": -3.5}) == ["energy"]
 
 
+# --- computed values and structural literals (NOT flagged) ---
+
+def test_does_not_flag_computed_value():
+    src = "qc = 0.1 + 0.0623\nout = {'qc': qc}\n"  # 0.1623 is never a literal
+    assert find_echoed_outputs(_art({"main.py": src}), {"qc": 0.1623}) == []
+
+
+def test_does_not_flag_structural_literal_matching_value():
+    # produced value 1.0 coincides with ubiquitous structural literals (-1, 1/n,
+    # loop bounds) but none is tied to the output key -> not an echo.
+    src = (
+        "parent = [-1] * n\n"
+        "for v in range(1, n):\n"
+        "    if parent[v] == -1:\n"
+        "        k = 1 / n\n"
+        "out = {'mean_degree': compute()}\n"
+    )
+    assert find_echoed_outputs(_art({"main.py": src}), {"mean_degree": 1.0}) == []
+
+
+def test_does_not_flag_value_only_in_comment_or_formula():
+    src = "# the paper states the threshold at <k> = 1.706\nout = {'kc': solve()}\n"
+    assert find_echoed_outputs(_art({"main.py": src}), {"kc": 1.706}) == []
+
+
+def test_zero_result_is_not_flagged():
+    src = "total = 0.0\nout = {'net_flux': 0.0}\n"
+    assert find_echoed_outputs(_art({"main.py": src}), {"net_flux": 0.0}) == []
+
+
+# --- non-python / unparseable fall back to conservative literal scan ---
+
 def test_non_python_files_scanned_by_regex():
+    # an exact answer smuggled into a data file is still suspicious
     art = _art({"main.py": "pass\n", "data.txt": "precomputed answer: 0.777"})
     assert find_echoed_outputs(art, {"x": 0.777}) == ["x"]
 
 
 def test_unparseable_python_falls_back_to_regex():
-    art = _art({"main.py": "def broken(:\n    0.991\n"})
+    art = _art({"main.py": "def broken(:\n    out = {'x': 0.991}\n"})
     assert find_echoed_outputs(art, {"x": 0.991}) == ["x"]
-
-
-def test_zero_result_is_not_flagged():
-    # 0/0.0 리터럴은 모든 코드에 흔하다(초기화, 비교). 정당하게 0이 나온 결과를
-    # echo로 오탐해 무한 거부 루프에 빠뜨리면 안 된다.
-    art = _art({"main.py": "total = 0.0\nfor k in range(0, 10):\n    total += 0 * k\n"})
-    assert find_echoed_outputs(art, {"net_flux": 0.0}) == []
