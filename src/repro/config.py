@@ -19,3 +19,23 @@ def get_openai_api_key() -> str:
     if not key:
         raise RuntimeError("OPENAI_API_KEY is not set (put it in .env or the environment)")
     return key
+
+
+def _get_float_env(name: str) -> float | None:
+    raw = os.environ.get(name)
+    if not raw:
+        return None
+    try:
+        return float(raw)
+    except ValueError:
+        return None
+
+
+def get_price_input_per_1m() -> float | None:
+    """USD per 1M input (prompt) tokens, from REPRO_PRICE_INPUT_PER_1M (else None)."""
+    return _get_float_env("REPRO_PRICE_INPUT_PER_1M")
+
+
+def get_price_output_per_1m() -> float | None:
+    """USD per 1M output (completion) tokens, from REPRO_PRICE_OUTPUT_PER_1M (else None)."""
+    return _get_float_env("REPRO_PRICE_OUTPUT_PER_1M")

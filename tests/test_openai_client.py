@@ -38,3 +38,39 @@ def test_openai_client_handles_none_content():
     fake = _FakeOpenAI(None)
     client = OpenAIClient(api_key="sk-test", model="gpt-x", _client=fake)
     assert client.complete_json("S", [{"type": "text", "text": "x"}]) == ""
+
+
+class _FakeUsage:
+    def __init__(self, prompt, completion):
+        self.prompt_tokens = prompt
+        self.completion_tokens = completion
+        self.total_tokens = prompt + completion
+
+
+class _FakeCompletionsWithUsage:
+    def __init__(self, content, usage):
+        self._content = content
+        self._usage = usage
+
+    def create(self, **kwargs):
+        return type("Resp", (), {"choices": [_FakeChoice(self._content)], "usage": self._usage})
+
+
+class _FakeOpenAIWithUsage:
+    def __init__(self, content, usage):
+        self.chat = type("Chat", (), {"completions": _FakeCompletionsWithUsage(content, usage)})
+
+
+def test_openai_client_captures_usage():
+    fake = _FakeOpenAIWithUsage('{"ok": true}', _FakeUsage(120, 30))
+    client = OpenAIClient(api_key="sk-test", model="gpt-x", _client=fake)
+    assert client.last_usage is None
+    client.complete_json("S", [{"type": "text", "text": "x"}])
+    assert client.last_usage == {"prompt_tokens": 120, "completion_tokens": 30, "total_tokens": 150}
+
+
+def test_openai_client_last_usage_none_when_resp_has_no_usage():
+    fake = _FakeOpenAI('{"ok": true}')  # Resp without .usage
+    client = OpenAIClient(api_key="sk-test", model="gpt-x", _client=fake)
+    client.complete_json("S", [{"type": "text", "text": "x"}])
+    assert client.last_usage is None

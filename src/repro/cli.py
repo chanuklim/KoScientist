@@ -282,6 +282,30 @@ def cmd_bench_report(args: argparse.Namespace, llm=None) -> int:
     return 0
 
 
+def cmd_cost(args: argparse.Namespace, llm=None) -> int:
+    from . import config
+    from .cost import aggregate_usage, estimate_cost
+
+    totals = aggregate_usage(Path(args.cassette_dir))
+    print(f"calls: {totals.calls_total} ({totals.calls_with_usage} with usage data)")
+    print(f"prompt_tokens: {totals.prompt_tokens}")
+    print(f"completion_tokens: {totals.completion_tokens}")
+
+    in_price = args.input_price if args.input_price is not None else config.get_price_input_per_1m()
+    out_price = args.output_price if args.output_price is not None else config.get_price_output_per_1m()
+    if in_price is not None and out_price is not None:
+        cost = estimate_cost(totals, in_price, out_price)
+        print(f"estimated cost: ${cost:.4f}  (input ${in_price}/1M, output ${out_price}/1M)")
+    else:
+        print("set --input-price/--output-price (or REPRO_PRICE_INPUT_PER_1M / "
+              "REPRO_PRICE_OUTPUT_PER_1M) for a cost estimate")
+    missing = totals.calls_total - totals.calls_with_usage
+    if missing:
+        print(f"note: {missing} cassette(s) lack usage data (recorded before usage logging); "
+              "re-record those calls for a complete total")
+    return 0
+
+
 def main(argv: list[str] | None = None, llm=None) -> int:
     parser = argparse.ArgumentParser(prog="repro")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -357,6 +381,15 @@ def main(argv: list[str] | None = None, llm=None) -> int:
     brp.add_argument("--class", dest="failure_class", default=None,
                      help="md format: show only this failure-class section")
     brp.set_defaults(func=cmd_bench_report)
+
+    co = sub.add_parser("cost", help="aggregate recorded token usage in a cassette dir and estimate cost")
+    co.add_argument("--cassette-dir", dest="cassette_dir", required=True,
+                    help="cassette directory (e.g. runs/bench_dev/cassettes)")
+    co.add_argument("--input-price", dest="input_price", type=float, default=None,
+                    help="USD per 1M input tokens (else REPRO_PRICE_INPUT_PER_1M)")
+    co.add_argument("--output-price", dest="output_price", type=float, default=None,
+                    help="USD per 1M output tokens (else REPRO_PRICE_OUTPUT_PER_1M)")
+    co.set_defaults(func=cmd_cost)
 
     args = parser.parse_args(argv)
     return args.func(args, llm)

@@ -84,6 +84,9 @@ class CassetteClient:
             "user_parts_summary": _summarize_parts(user_parts),
             "response": response,
         }
+        usage = getattr(self.inner, "last_usage", None)
+        if usage:  # persist token counts for cost accounting (real calls only)
+            record["usage"] = usage
         path.write_text(json.dumps(record, ensure_ascii=False, indent=2))
         return response
 
@@ -125,9 +128,30 @@ def complete_model(
     raise last_error
 
 
+def _extract_usage(resp) -> dict | None:
+    """Pull token counts off an OpenAI response, or None if absent.
+
+    Tolerant of partial/missing fields so a usage-less response (or a test double)
+    never breaks the call path — cost accounting is best-effort, not load-bearing."""
+    u = getattr(resp, "usage", None)
+    if u is None:
+        return None
+    prompt = getattr(u, "prompt_tokens", None)
+    completion = getattr(u, "completion_tokens", None)
+    if prompt is None and completion is None:
+        return None
+    prompt = prompt or 0
+    completion = completion or 0
+    total = getattr(u, "total_tokens", None) or (prompt + completion)
+    return {"prompt_tokens": prompt, "completion_tokens": completion, "total_tokens": total}
+
+
 class OpenAIClient:
     """Real adapter over the OpenAI Python SDK. Uses JSON mode; the caller's
-    system/user parts must instruct the model to return a single JSON object."""
+    system/user parts must instruct the model to return a single JSON object.
+
+    After each call, `last_usage` holds the response's token counts (or None), so
+    a wrapping CassetteClient can persist them for cost accounting."""
 
     def __init__(self, api_key: str, model: str, _client=None):
         if _client is None:  # pragma: no cover - exercised only against the live API
@@ -137,6 +161,7 @@ class OpenAIClient:
         self._client = _client
         self.model = model
         self.model_tag = model
+        self.last_usage: dict | None = None
 
     def complete_json(self, system: str, user_parts: list[Part]) -> str:
         resp = self._client.chat.completions.create(
@@ -147,4 +172,5 @@ class OpenAIClient:
             ],
             response_format={"type": "json_object"},
         )
+        self.last_usage = _extract_usage(resp)
         return resp.choices[0].message.content or ""

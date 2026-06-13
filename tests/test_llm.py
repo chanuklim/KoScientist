@@ -75,3 +75,35 @@ def test_cassette_miss_without_inner_raises(tmp_path):
     replay = CassetteClient(tmp_path, inner=None, model_tag="toy")
     with pytest.raises(KeyError):
         replay.complete_json("sys", [{"type": "text", "text": "never recorded"}])
+
+
+class _UsageClient:
+    """Inner client double exposing last_usage like OpenAIClient does."""
+    model_tag = "u-model"
+
+    def __init__(self, response, usage):
+        self._response = response
+        self.last_usage = None
+        self._usage = usage
+
+    def complete_json(self, system, user_parts):
+        self.last_usage = self._usage
+        return self._response
+
+
+def test_cassette_records_usage_from_inner(tmp_path):
+    inner = _UsageClient('{"n": 1}', {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120})
+    cas = CassetteClient(tmp_path, inner=inner)
+    cas.complete_json("sys", [{"type": "text", "text": "a"}])
+    files = list(tmp_path.glob("*.json"))
+    assert len(files) == 1
+    rec = json.loads(files[0].read_text())
+    assert rec["usage"] == {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}
+
+
+def test_cassette_omits_usage_when_inner_has_none(tmp_path):
+    inner = _UsageClient('{"n": 1}', None)
+    cas = CassetteClient(tmp_path, inner=inner)
+    cas.complete_json("sys", [{"type": "text", "text": "a"}])
+    rec = json.loads(next(tmp_path.glob("*.json")).read_text())
+    assert "usage" not in rec

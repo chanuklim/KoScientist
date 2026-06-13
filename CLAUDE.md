@@ -38,6 +38,8 @@ Benchmark over the 70/30 seed-paper testbed (split committed in `seed/split.json
 
 LLM-backed commands need `OPENAI_API_KEY` (loaded from `.env`); model override via `REPRO_LLM_MODEL` (see `src/repro/config.py`).
 
+Token cost: `OpenAIClient` records each call's token usage and `CassetteClient` persists it into the cassette JSON, so cost is recomputable offline: `repro cost --cassette-dir runs/bench_dev/cassettes` (set `--input-price`/`--output-price` per 1M tokens, or `REPRO_PRICE_INPUT_PER_1M`/`REPRO_PRICE_OUTPUT_PER_1M`). Cassettes recorded before usage logging report no tokens and are flagged.
+
 Live evaluation against the real API (never in CI): `scripts/live_eval.py --pdf runs/seed1.pdf --run-id seed1` — records LLM responses as cassettes under `tests/fixtures/cassettes/` and writes artifacts under `runs/`. `scripts/build_seed_testbed.py collect|download` curates the ~100-paper testbed in `seed/`.
 
 ## Architecture
