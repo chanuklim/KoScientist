@@ -28,6 +28,36 @@ def test_flags_subscript_assignment():
     assert find_echoed_outputs(_art({"main.py": src}), {"x": -3.5}) == ["x"]
 
 
+def test_flags_function_return_literal_wired_to_key():
+    # the common 2-hop hardcode: a helper returns the constant, the output dict
+    # calls it under the claim key
+    src = (
+        "def pc():\n"
+        "    return 0.59328456\n"
+        "out = {'pc': pc()}\n"
+    )
+    assert find_echoed_outputs(_art({"main.py": src}), {"pc": 0.59328456}) == ["pc"]
+
+
+def test_flags_function_return_via_variable():
+    src = (
+        "def pc():\n"
+        "    return 0.59328456\n"
+        "ans = pc()\n"
+        "out = {'pc': ans}\n"
+    )
+    assert find_echoed_outputs(_art({"main.py": src}), {"pc": 0.59328456}) == ["pc"]
+
+
+def test_does_not_flag_function_returning_computed_value():
+    src = (
+        "def pc():\n"
+        "    return solve(3)\n"
+        "out = {'pc': pc()}\n"
+    )
+    assert find_echoed_outputs(_art({"main.py": src}), {"pc": 0.59}) == []
+
+
 def test_flags_negative_literal_in_output_dict():
     art = _art({"main.py": "import json\nout = {'energy': -3.5}\n"})
     assert find_echoed_outputs(art, {"energy": -3.5}) == ["energy"]

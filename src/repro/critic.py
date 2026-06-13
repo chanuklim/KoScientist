@@ -44,12 +44,28 @@ def _as_literal(node: ast.AST) -> float | None:
     return None
 
 
-def _candidates(node: ast.AST, name_literals: dict[str, set[float]]) -> set[float]:
-    """Literal float(s) a value node could carry: itself if a literal, or the
-    literals assigned to it if it is a bare variable (one-hop dataflow)."""
+def _literal_or_call(node: ast.AST, func_returns: dict[str, set[float]]) -> set[float]:
+    """Literal(s) a node carries directly: itself if a literal, or the literals a
+    called local function returns (``f()`` where ``def f(): return <literal>``)."""
     lit = _as_literal(node)
     if lit is not None:
         return {lit}
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+        return set(func_returns.get(node.func.id, ()))
+    return set()
+
+
+def _candidates(
+    node: ast.AST,
+    name_literals: dict[str, set[float]],
+    func_returns: dict[str, set[float]],
+) -> set[float]:
+    """Literal float(s) a value node could carry: a direct literal, a called
+    function's returned literal, or the literals assigned to it if it is a bare
+    variable (one hop of variable / function-return indirection)."""
+    direct = _literal_or_call(node, func_returns)
+    if direct:
+        return direct
     if isinstance(node, ast.Name):
         return set(name_literals.get(node.id, ()))
     return set()
@@ -62,32 +78,45 @@ def _echoed_keys_python(source: str, produced: dict[str, float]) -> set[str]:
     variable named like the key. Structural literals (loop bounds, ``1/n``,
     indices, comments) are ignored because they are not associated with any key.
 
-    Limitation: only one hop of variable indirection is followed; deeper
-    indirection (e.g. a helper that returns the constant) can evade detection.
-    Acceptable because the implementer is blinded from target values, so the only
-    way to echo a *correct* answer is to surface a memorized constant, which
-    almost always lands in one of these key-associated positions."""
+    Indirection followed: a direct literal, a literal returned by a called local
+    function (``{'k': f()}`` with ``def f(): return <lit>``), and one hop through
+    a variable. Deeper chains can still evade, but the implementer is blinded from
+    target values, so echoing a *correct* answer means surfacing a memorized
+    constant, which almost always lands in one of these key-associated positions."""
     try:
         tree = ast.parse(source)
     except SyntaxError:
         lits = _literals_by_regex(source)
         return {k for k, v in produced.items() if v != 0.0 and any(_close(v, lit) for lit in lits)}
 
-    # var name -> literal floats assigned to it (literal RHS only)
+    # function name -> literal floats it returns directly (def f(): return <lit>)
+    func_returns: dict[str, set[float]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef):
+            lits = {
+                _as_literal(sub.value)
+                for sub in ast.walk(node)
+                if isinstance(sub, ast.Return) and sub.value is not None
+            }
+            lits.discard(None)
+            if lits:
+                func_returns[node.name] = lits  # type: ignore[assignment]
+
+    # var name -> literal floats assigned to it (literal RHS or a literal-returning call)
     name_literals: dict[str, set[float]] = {}
     for node in ast.walk(tree):
         if isinstance(node, ast.Assign):
-            lit = _as_literal(node.value)
-            if lit is not None:
+            cands = _literal_or_call(node.value, func_returns)
+            if cands:
                 for tgt in node.targets:
                     if isinstance(tgt, ast.Name):
-                        name_literals.setdefault(tgt.id, set()).add(lit)
+                        name_literals.setdefault(tgt.id, set()).update(cands)
 
     # output key -> literal floats associated with it
     key_literals: dict[str, set[float]] = {}
 
     def associate(key: str, value_node: ast.AST) -> None:
-        cands = _candidates(value_node, name_literals)
+        cands = _candidates(value_node, name_literals, func_returns)
         if cands:
             key_literals.setdefault(key, set()).update(cands)
 
