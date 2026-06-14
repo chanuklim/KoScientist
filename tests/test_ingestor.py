@@ -105,3 +105,11 @@ def test_ingest_pdf_fallback_when_markdown_empty(tmp_path, monkeypatch):
     _, parts = fake.calls[0]
     blob = " ".join(p.get("text", "") for p in parts if p["type"] == "text")
     assert "FALLBACK_MARKER" in blob
+
+
+def test_ingest_pdf_sets_source_text_to_extracted_text(tmp_path):
+    pdf = tmp_path / "p.pdf"
+    _make_pdf(pdf, text="GROUNDING_SOURCE_MARKER 0.5927")
+    fake = FakeClient([_paperdoc_json()])
+    doc = ingest_pdf(pdf, fake)
+    assert "GROUNDING_SOURCE_MARKER 0.5927" in doc.source_text  # raw extracted text retained

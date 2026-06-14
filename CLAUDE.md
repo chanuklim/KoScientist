@@ -52,6 +52,7 @@ PDF → Ingestor(PaperDoc) → RecipeExtractor(ReproductionRecipe) → Implement
           ↑ Orchestrator (orchestrator.reproduce): repair feedback loop within a Budget
 ```
 
+- The Ingestor extracts per-page Markdown via `pymupdf4llm` (reading order + tables) plus a page image per page, and stores the raw extracted text in `PaperDoc.source_text`. The bench recipe stage runs RecipeExtractor → `claim_critic.verify_claims` (drops claims whose `source_quote` isn't grounded in `source_text`, then an LLM pass drops input/mismatched claims) → gate, so only well-grounded computed results reach reproduction.
 - Every intermediate object is serialized to disk via `RunStore` (`runs/<run-id>/`) for human review and resumability.
 - `Executor` is a Protocol; `LocalSubprocessExecutor` is the MVP (runs in the current env; a sandboxed Docker/GPU executor is planned). Modules are designed to be promotable to autonomous agents later — keep the schema boundaries clean.
 
