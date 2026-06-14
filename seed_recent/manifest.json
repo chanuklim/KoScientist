@@ -1,35 +1,5 @@
 [
   {
-    "arxiv_id": "2403.10636",
-    "title": "Resilient by design: Simulating street network disruptions across every urban area in the world",
-    "year": 2024,
-    "citations": 31,
-    "authors": [
-      "Geoff Boeing",
-      "Jaehyun Ha"
-    ],
-    "matched_queries": [
-      "cascading failures in complex networks"
-    ],
-    "filename": "2403.10636__resilient-by-design-simulating-street-network-disruptions-ac.pdf"
-  },
-  {
-    "arxiv_id": "2501.04746",
-    "title": "Towards resilient cities: A hybrid simulation framework for risk mitigation through data-driven decision making",
-    "year": 2024,
-    "citations": 27,
-    "authors": [
-      "David Carramiñana",
-      "Ana M. Bernardos",
-      "Juan A. Besada",
-      "José R. Casar"
-    ],
-    "matched_queries": [
-      "cascading failures in complex networks"
-    ],
-    "filename": "2501.04746__towards-resilient-cities-a-hybrid-simulation-framework-for-r.pdf"
-  },
-  {
     "arxiv_id": "2407.02260",
     "title": "Dynamical robustness of network of oscillators",
     "year": 2024,
@@ -56,24 +26,6 @@
     "filename": "2407.02260__dynamical-robustness-of-network-of-oscillators.pdf"
   },
   {
-    "arxiv_id": "2412.02443",
-    "title": "Multi-scale and multi-path cascaded convolutional network for semantic segmentation of colorectal polyps",
-    "year": 2024,
-    "citations": 14,
-    "authors": [
-      "Malik Abdul Manan",
-      "Jinchao Feng",
-      "Muhammad Yaqub",
-      "Shahzad Ahmed",
-      "Syed Muhammad Ali Imran",
-      "Imran Shabir Chuhan"
-    ],
-    "matched_queries": [
-      "cascading failures in complex networks"
-    ],
-    "filename": "2412.02443__multi-scale-and-multi-path-cascaded-convolutional-network-fo.pdf"
-  },
-  {
     "arxiv_id": "2402.06753",
     "title": "Shortest-Path Percolation on Random Networks",
     "year": 2024,
@@ -98,52 +50,6 @@
     "filename": "2402.06753__shortest-path-percolation-on-random-networks.pdf"
   },
   {
-    "arxiv_id": "2405.14009",
-    "title": "ReCycle: Resilient Training of Large DNNs using Pipeline Adaptation",
-    "year": 2024,
-    "citations": 13,
-    "authors": [
-      "Swapnil Gandhi",
-      "Mark Zhao",
-      "Athinagoras Skiadopoulos",
-      "Christos Kozyrakis"
-    ],
-    "matched_queries": [
-      "giant component random graphs arbitrary degree distribution"
-    ],
-    "filename": "2405.14009__recycle-resilient-training-of-large-dnns-using-pipeline-adap.pdf"
-  },
-  {
-    "arxiv_id": "2407.16170",
-    "title": "Securing the Future of Healthcare: Building a Resilient Defense System for Patient Data Protection",
-    "year": 2024,
-    "citations": 11,
-    "authors": [
-      "Ejiofor Oluomachi",
-      "Akinsola Ahmed"
-    ],
-    "matched_queries": [
-      "resilience of the internet to random breakdowns"
-    ],
-    "filename": "2407.16170__securing-the-future-of-healthcare-building-a-resilient-defen.pdf"
-  },
-  {
-    "arxiv_id": "2411.06436",
-    "title": "Predictors of disease outbreaks at continental-scale in the African region: Insights and predictions with geospatial artificial intelligence using earth observations and routine disease surveillance data",
-    "year": 2024,
-    "citations": 9,
-    "authors": [
-      "Scott Pezanowski",
-      "Etien Luc Koua",
-      "Joseph Okeibunor",
-      "Abdou Salam Guèye"
-    ],
-    "matched_queries": [
-      "epidemic spreading in scale-free networks"
-    ],
-    "filename": "2411.06436__predictors-of-disease-outbreaks-at-continental-scale-in-the-.pdf"
-  },
-  {
     "arxiv_id": "2501.01395",
     "title": "Impact of inter-city interactions on disease scaling",
     "year": 2025,
@@ -160,53 +66,6 @@
       "small-world networks percolation model"
     ],
     "filename": "2501.01395__impact-of-inter-city-interactions-on-disease-scaling.pdf"
-  },
-  {
-    "arxiv_id": "2412.01949",
-    "title": "Identifying Key Nodes for the Influence Spread Using a Machine Learning Approach",
-    "year": 2024,
-    "citations": 7,
-    "authors": [
-      "Marek Stolarski",
-      "Adam Piróg",
-      "Piotr Bródka"
-    ],
-    "matched_queries": [
-      "epidemic threshold on networks"
-    ],
-    "filename": "2412.01949__identifying-key-nodes-for-the-influence-spread-using-a-machi.pdf"
-  },
-  {
-    "arxiv_id": "2407.17220",
-    "title": "Scale-free behavior of weight distributions of connectomes",
-    "year": 2025,
-    "citations": 7,
-    "authors": [
-      "Michelle T. Cirunay",
-      "Géza Ódor",
-      "I. Papp",
-      "Gustavo Deco"
-    ],
-    "matched_queries": [
-      "giant component random graphs arbitrary degree distribution"
-    ],
-    "filename": "2407.17220__scale-free-behavior-of-weight-distributions-of-connectomes.pdf"
-  },
-  {
-    "arxiv_id": "2102.06698",
-    "title": "A Dynamic Network Model of Societal Complexity and Resilience Inspired by Tainter’s Theory of Collapse",
-    "year": 2024,
-    "citations": 7,
-    "authors": [
-      "Florian Schunck",
-      "Marc Wiedermann",
-      "Jobst Heitzig",
-      "Jonathan F. Donges"
-    ],
-    "matched_queries": [
-      "cascading failures in complex networks"
-    ],
-    "filename": "2102.06698__a-dynamic-network-model-of-societal-complexity-and-resilienc.pdf"
   },
   {
     "arxiv_id": "2409.04141",
@@ -277,25 +136,6 @@
     "filename": "2403.07881__epidemic-modelling-requires-knowledge-of-the-social-network.pdf"
   },
   {
-    "arxiv_id": "2411.08981",
-    "title": "Reliability, Resilience and Human Factors Engineering for Trustworthy AI Systems",
-    "year": 2024,
-    "citations": 5,
-    "authors": [
-      "Saurabh Mishra",
-      "Anand B. Rao",
-      "Ramayya Krishnan",
-      "Bilal M. Ayyub",
-      "Amin Aria",
-      "Enrico Zio"
-    ],
-    "matched_queries": [
-      "network robustness random failures intentional attack",
-      "resilience of the internet to random breakdowns"
-    ],
-    "filename": "2411.08981__reliability-resilience-and-human-factors-engineering-for-tru.pdf"
-  },
-  {
     "arxiv_id": "2409.09096",
     "title": "Structural causal influence (SCI) captures the forces of social inequality in models of disease dynamics",
     "year": 2024,
@@ -332,24 +172,6 @@
       "site percolation transition random network"
     ],
     "filename": "2403.02789__emergence-of-biconnected-clusters-in-explosive-percolation.pdf"
-  },
-  {
-    "arxiv_id": "2407.20292",
-    "title": "From pixels to planning: scale-free active inference",
-    "year": 2024,
-    "citations": 4,
-    "authors": [
-      "Karl Friston",
-      "Conor Heins",
-      "Tim Verbelen",
-      "Lancelot Da Costa",
-      "Tommaso Salvatori",
-      "Dimitrije Marković"
-    ],
-    "matched_queries": [
-      "small-world networks percolation model"
-    ],
-    "filename": "2407.20292__from-pixels-to-planning-scale-free-active-inference.pdf"
   },
   {
     "arxiv_id": "2007.14716",
@@ -460,70 +282,6 @@
     "filename": "2404.02984__large-deviations-of-the-giant-in-supercritical-kernel-based-.pdf"
   },
   {
-    "arxiv_id": "2402.01096",
-    "title": "Trustworthy Distributed AI Systems: Robustness, Privacy, and Governance",
-    "year": 2024,
-    "citations": 3,
-    "authors": [
-      "Wenqi Wei",
-      "Ling Liu"
-    ],
-    "matched_queries": [
-      "network robustness random failures intentional attack"
-    ],
-    "filename": "2402.01096__trustworthy-distributed-ai-systems-robustness-privacy-and-go.pdf"
-  },
-  {
-    "arxiv_id": "2407.00125",
-    "title": "A Survey on Failure Analysis and Fault Injection in AI Systems",
-    "year": 2024,
-    "citations": 3,
-    "authors": [
-      "Guangba Yu",
-      "Tan, Gou",
-      "Haojia Huang",
-      "Zhenyu Zhang",
-      "Pengfei Chen",
-      "Roberto Natella"
-    ],
-    "matched_queries": [
-      "network robustness random failures intentional attack",
-      "cascading failures in complex networks"
-    ],
-    "filename": "2407.00125__a-survey-on-failure-analysis-and-fault-injection-in-ai-syste.pdf"
-  },
-  {
-    "arxiv_id": "2402.11892",
-    "title": "Towards Reliable Evaluation of Neural Program Repair with Natural Robustness Testing",
-    "year": 2024,
-    "citations": 3,
-    "authors": [
-      "Thanh Le-Cong",
-      "Dat Quoc Nguyen",
-      "Bach Le",
-      "Toby Murray"
-    ],
-    "matched_queries": [
-      "network robustness random failures intentional attack"
-    ],
-    "filename": "2402.11892__towards-reliable-evaluation-of-neural-program-repair-with-na.pdf"
-  },
-  {
-    "arxiv_id": "2410.19701",
-    "title": "Enhancing Resilience and Scalability in Travel Booking Systems: A Microservices Approach to Fault Tolerance, Load Balancing, and Service Discovery",
-    "year": 2024,
-    "citations": 3,
-    "authors": [
-      "Biman Barua",
-      "M. Shamim Kaiser"
-    ],
-    "matched_queries": [
-      "resilience of the internet to random breakdowns",
-      "error and attack tolerance of complex networks"
-    ],
-    "filename": "2410.19701__enhancing-resilience-and-scalability-in-travel-booking-syste.pdf"
-  },
-  {
     "arxiv_id": "2407.04654",
     "title": "Metastability of the contact process on slowly evolving scale-free networks",
     "year": 2024,
@@ -571,23 +329,6 @@
     "filename": "2103.10872__optimal-clearing-payments-in-a-financial-contagion-model.pdf"
   },
   {
-    "arxiv_id": "2409.01318",
-    "title": "Two‐Junction Model in Different Percolation Regimes of Silver Nanowires Networks",
-    "year": 2024,
-    "citations": 2,
-    "authors": [
-      "Juan Ignacio Diaz Schneider",
-      "Cynthia P. Quinteros",
-      "Pablo Levy",
-      "Eduardo D. Martínez"
-    ],
-    "matched_queries": [
-      "percolation on complex networks",
-      "k-core percolation on networks"
-    ],
-    "filename": "2409.01318__two-junction-model-in-different-percolation-regimes-of-silve.pdf"
-  },
-  {
     "arxiv_id": "2407.01132",
     "title": "Spin glasses and percolation",
     "year": 2024,
@@ -623,111 +364,6 @@
     "filename": "2502.01121__universality-of-percolation-at-dynamic-pseudocritical-point.pdf"
   },
   {
-    "arxiv_id": "2408.08504",
-    "title": "Percolation analysis of spatiotemporal distribution of population in Seoul and Helsinki",
-    "year": 2025,
-    "citations": 2,
-    "authors": [
-      "Yunwoo Nam",
-      "Young-Ho Eom"
-    ],
-    "matched_queries": [
-      "percolation on complex networks",
-      "k-core percolation on networks",
-      "small-world networks percolation model",
-      "site percolation transition random network"
-    ],
-    "filename": "2408.08504__percolation-analysis-of-spatiotemporal-distribution-of-popul.pdf"
-  },
-  {
-    "arxiv_id": "2408.13581",
-    "title": "Non‐Linearity in Mean Annual Peak Flow Scaling With Upstream Basin Area: Insights From Percolation Theory",
-    "year": 2024,
-    "citations": 2,
-    "authors": [
-      "Behzad Ghanbarian"
-    ],
-    "matched_queries": [
-      "percolation on complex networks",
-      "small-world networks percolation model"
-    ],
-    "filename": "2408.13581__non-linearity-in-mean-annual-peak-flow-scaling-with-upstream.pdf"
-  },
-  {
-    "arxiv_id": "2402.17967",
-    "title": "Imitation-Regularized Optimal Transport on Networks: Provable Robustness and Application to Logistics Planning",
-    "year": 2024,
-    "citations": 2,
-    "authors": [
-      "Koshi Oishi",
-      "Yota Hashizume",
-      "T. Jimbo",
-      "Hirotaka Kaji",
-      "Kenji Kashima"
-    ],
-    "matched_queries": [
-      "percolation on complex networks",
-      "network robustness random failures intentional attack",
-      "cascading failures in complex networks",
-      "k-core percolation on networks",
-      "small-world networks percolation model",
-      "site percolation transition random network"
-    ],
-    "filename": "2402.17967__imitation-regularized-optimal-transport-on-networks-provable.pdf"
-  },
-  {
-    "arxiv_id": "2403.14641",
-    "title": "Testing autonomous vehicles and AI: perspectives and challenges from cybersecurity, transparency, robustness and fairness",
-    "year": 2024,
-    "citations": 2,
-    "authors": [
-      "David Fernández Llorca",
-      "Ronan Hamon",
-      "H. Junklewitz",
-      "Kathrin Grosse",
-      "Lars Kunze",
-      "Patrick Seiniger"
-    ],
-    "matched_queries": [
-      "network robustness random failures intentional attack"
-    ],
-    "filename": "2403.14641__testing-autonomous-vehicles-and-ai-perspectives-and-challeng.pdf"
-  },
-  {
-    "arxiv_id": "2402.04448",
-    "title": "Failure Analysis in Next-Generation Critical Cellular Communication Infrastructures",
-    "year": 2024,
-    "citations": 2,
-    "authors": [
-      "Siguo Bi",
-      "Xin Yuan",
-      "Shuyan Hu",
-      "Kai Li",
-      "Wei Ni",
-      "Ekram Hossain"
-    ],
-    "matched_queries": [
-      "resilience of the internet to random breakdowns",
-      "cascading failures in complex networks"
-    ],
-    "filename": "2402.04448__failure-analysis-in-next-generation-critical-cellular-commun.pdf"
-  },
-  {
-    "arxiv_id": "2404.08869",
-    "title": "Misinformation Resilient Search Rankings with Webgraph-based Interventions",
-    "year": 2024,
-    "citations": 2,
-    "authors": [
-      "Peter Carragher",
-      "Evan Williams",
-      "Kathleen M. Carley"
-    ],
-    "matched_queries": [
-      "resilience of the internet to random breakdowns"
-    ],
-    "filename": "2404.08869__misinformation-resilient-search-rankings-with-webgraph-based.pdf"
-  },
-  {
     "arxiv_id": "2411.19375",
     "title": "Coevolution of cooperation and epidemic spreading",
     "year": 2025,
@@ -759,53 +395,6 @@
       "epidemic threshold on networks"
     ],
     "filename": "2405.20702__effect-of-antibody-levels-on-the-spread-of-disease-in-multip.pdf"
-  },
-  {
-    "arxiv_id": "2402.06880",
-    "title": "A single-snapshot inverse solver for two-species graph model of tau pathology spreading in human Alzheimer disease.",
-    "year": 2025,
-    "citations": 2,
-    "authors": [
-      "Zheyu Wen",
-      "Ali Ghafouri",
-      "George Biros"
-    ],
-    "matched_queries": [
-      "epidemic spreading in scale-free networks"
-    ],
-    "filename": "2402.06880__a-single-snapshot-inverse-solver-for-two-species-graph-model.pdf"
-  },
-  {
-    "arxiv_id": "2502.19890",
-    "title": "Physics-informed neural networks for optimal vaccination plan in SIR epidemic models",
-    "year": 2025,
-    "citations": 2,
-    "authors": [
-      "Min-Seok Kim",
-      "Yeongjong Kim",
-      "Yeoneung Kim"
-    ],
-    "matched_queries": [
-      "epidemic threshold on networks"
-    ],
-    "filename": "2502.19890__physics-informed-neural-networks-for-optimal-vaccination-pla.pdf"
-  },
-  {
-    "arxiv_id": "2403.19852",
-    "title": "A Review of Graph Neural Networks in Epidemic Modeling",
-    "year": 2024,
-    "citations": 2,
-    "authors": [
-      "Zewen Liu",
-      "Guancheng Wan",
-      "B. Aditya Prakash",
-      "Max S. Y. Lau",
-      "Wei Jin"
-    ],
-    "matched_queries": [
-      "epidemic threshold on networks"
-    ],
-    "filename": "2403.19852__a-review-of-graph-neural-networks-in-epidemic-modeling.pdf"
   },
   {
     "arxiv_id": "2406.10589",
@@ -857,92 +446,6 @@
     "filename": "2405.15535__formulating-human-risk-response-in-epidemic-models-exogenous.pdf"
   },
   {
-    "arxiv_id": "2410.08050",
-    "title": "Agent-based modeling for realistic reproduction of human mobility and contact behavior to evaluate test and isolation strategies in epidemic infectious disease spread",
-    "year": 2024,
-    "citations": 2,
-    "authors": [
-      "David Kerkmann",
-      "S. Korf",
-      "Khoa Nguyen",
-      "Daniel Abele",
-      "Alain Schengen",
-      "Carlotta Gerstein"
-    ],
-    "matched_queries": [
-      "epidemic threshold on networks"
-    ],
-    "filename": "2410.08050__agent-based-modeling-for-realistic-reproduction-of-human-mob.pdf"
-  },
-  {
-    "arxiv_id": "2407.01710",
-    "title": "Failure Diagnosis in Microservice Systems: A Comprehensive Survey and Analysis",
-    "year": 2024,
-    "citations": 2,
-    "authors": [
-      "Shenglin Zhang",
-      "Sibo Xia",
-      "Wenzhao Fan",
-      "Binpeng Shi",
-      "Xiong Xiao",
-      "Zhenyu Zhong"
-    ],
-    "matched_queries": [
-      "cascading failures in complex networks"
-    ],
-    "filename": "2407.01710__failure-diagnosis-in-microservice-systems-a-comprehensive-su.pdf"
-  },
-  {
-    "arxiv_id": "2408.12795",
-    "title": "Repeated and incontrovertible collective action failure leads to protester disengagement and radicalisation",
-    "year": 2024,
-    "citations": 2,
-    "authors": [
-      "Emma F. Thomas",
-      "Mengbin Ye",
-      "Simon D. Angus",
-      "Tony J. Mathew",
-      "Winnifred R. Louis",
-      "Liam Walsh"
-    ],
-    "matched_queries": [
-      "cascading failures in complex networks"
-    ],
-    "filename": "2408.12795__repeated-and-incontrovertible-collective-action-failure-lead.pdf"
-  },
-  {
-    "arxiv_id": "2409.11455",
-    "title": "Code implementation for \"Unified Failure Model for Landslides, Rockbursts, Glaciers, and Volcanoes\"",
-    "year": 2024,
-    "citations": 2,
-    "authors": [
-      "Qinghua Lei",
-      "Didier Sornette"
-    ],
-    "matched_queries": [
-      "cascading failures in complex networks"
-    ],
-    "filename": "2409.11455__code-implementation-for-unified-failure-model-for-landslides.pdf"
-  },
-  {
-    "arxiv_id": "2405.02788",
-    "title": "Antenna Failure Resilience: Deep Learning-Enabled Robust DOA Estimation with Single Snapshot Sparse Arrays",
-    "year": 2024,
-    "citations": 2,
-    "authors": [
-      "Ruxin Zheng",
-      "Shunqiao Sun",
-      "Hongshan Liu",
-      "Honglei Chen",
-      "Mojtaba Soltanalian",
-      "Jian Li"
-    ],
-    "matched_queries": [
-      "cascading failures in complex networks"
-    ],
-    "filename": "2405.02788__antenna-failure-resilience-deep-learning-enabled-robust-doa-.pdf"
-  },
-  {
     "arxiv_id": "2407.04246",
     "title": "Conformally covariant probabilities, operator product expansions, and logarithmic correlations in two-dimensional critical percolation",
     "year": 2024,
@@ -985,22 +488,6 @@
     "filename": "2412.12796__all-spatial-random-graphs-with-weak-long-range-effects-have-.pdf"
   },
   {
-    "arxiv_id": "2403.14767",
-    "title": "Relaxed Clique Percolation and Disinformation-Resilient Domains for Social Commerce Networks",
-    "year": 2024,
-    "citations": 1,
-    "authors": [
-      "Himangshu Paul",
-      "Alexander Nikolaev"
-    ],
-    "matched_queries": [
-      "percolation on complex networks",
-      "k-core percolation on networks",
-      "small-world networks percolation model"
-    ],
-    "filename": "2403.14767__relaxed-clique-percolation-and-disinformation-resilient-doma.pdf"
-  },
-  {
     "arxiv_id": "2411.04748",
     "title": "Self-similar gap dynamics in percolation and rigidity percolation",
     "year": 2024,
@@ -1020,21 +507,6 @@
       "site percolation transition random network"
     ],
     "filename": "2411.04748__self-similar-gap-dynamics-in-percolation-and-rigidity-percol.pdf"
-  },
-  {
-    "arxiv_id": "2404.04052",
-    "title": "An insight of heart-like systems with percolation",
-    "year": 2024,
-    "citations": 1,
-    "authors": [
-      "Md Aquib Molla",
-      "Sanchari Goswami"
-    ],
-    "matched_queries": [
-      "percolation on complex networks",
-      "site percolation transition random network"
-    ],
-    "filename": "2404.04052__an-insight-of-heart-like-systems-with-percolation.pdf"
   },
   {
     "arxiv_id": "2403.00027",
@@ -1251,127 +723,6 @@
     "filename": "2405.05186__exploring-the-limits-of-the-law-of-mass-action-in-the-mean-f.pdf"
   },
   {
-    "arxiv_id": "2501.12516",
-    "title": "Robustness of Selected Learning Models under Label-Flipping Attack",
-    "year": 2025,
-    "citations": 1,
-    "authors": [
-      "Sarvagya Bhargava",
-      "Mark Stamp"
-    ],
-    "matched_queries": [
-      "network robustness random failures intentional attack"
-    ],
-    "filename": "2501.12516__robustness-of-selected-learning-models-under-label-flipping-.pdf"
-  },
-  {
-    "arxiv_id": "2406.10090",
-    "title": "Over-parameterization and Adversarial Robustness in Neural Networks: An Overview and Empirical Analysis",
-    "year": 2024,
-    "citations": 1,
-    "authors": [
-      "Srishti Gupta",
-      "Zhang Chen",
-      "Luca Demetrio",
-      "Xiaoyi Feng",
-      "Zhaoqiang Xia",
-      "Antonio Emanuele Ciná"
-    ],
-    "matched_queries": [
-      "network robustness random failures intentional attack"
-    ],
-    "filename": "2406.10090__over-parameterization-and-adversarial-robustness-in-neural-n.pdf"
-  },
-  {
-    "arxiv_id": "2408.00193",
-    "title": "Resilience and Security of Deep Neural Networks Against Intentional and Unintentional Perturbations: Survey and Research Challenges",
-    "year": 2024,
-    "citations": 1,
-    "authors": [
-      "Sazzad Sayyed",
-      "Milin Zhang",
-      "Shahriar Rifat",
-      "Ananthram Swami",
-      "Michael De Lucia",
-      "Francesco Restuccia"
-    ],
-    "matched_queries": [
-      "network robustness random failures intentional attack"
-    ],
-    "filename": "2408.00193__resilience-and-security-of-deep-neural-networks-against-inte.pdf"
-  },
-  {
-    "arxiv_id": "2401.10590",
-    "title": "Adversarial Robustness of Link Sign Prediction in Signed Graphs",
-    "year": 2024,
-    "citations": 1,
-    "authors": [
-      "Jialong Zhou",
-      "Xing Ai",
-      "Yuni Lai",
-      "Michalak, Tomasz",
-      "Li, Gaolei",
-      "Li, Jianhua"
-    ],
-    "matched_queries": [
-      "network robustness random failures intentional attack"
-    ],
-    "filename": "2401.10590__adversarial-robustness-of-link-sign-prediction-in-signed-gra.pdf"
-  },
-  {
-    "arxiv_id": "2404.17970",
-    "title": "Privacy-Preserving Aggregation for Decentralized Learning with Byzantine-Robustness",
-    "year": 2024,
-    "citations": 1,
-    "authors": [
-      "Ali Reza Ghavamipour",
-      "Benjamin Zi Hao Zhao",
-      "Oğuzhan Ersoy",
-      "Fatih Türkmen"
-    ],
-    "matched_queries": [
-      "network robustness random failures intentional attack"
-    ],
-    "filename": "2404.17970__privacy-preserving-aggregation-for-decentralized-learning-wi.pdf"
-  },
-  {
-    "arxiv_id": "2408.10682",
-    "title": "Towards Robust Knowledge Unlearning: An Adversarial Framework for Assessing and Improving Unlearning Robustness in Large Language Models",
-    "year": 2024,
-    "citations": 1,
-    "authors": [
-      "Hongbang Yuan",
-      "Zhuoran Jin",
-      "Pengfei Cao",
-      "Yubo Chen",
-      "Kang Liu",
-      "Jun Zhao"
-    ],
-    "matched_queries": [
-      "network robustness random failures intentional attack"
-    ],
-    "filename": "2408.10682__towards-robust-knowledge-unlearning-an-adversarial-framework.pdf"
-  },
-  {
-    "arxiv_id": "2405.02377",
-    "title": "Robustness of Decentralised Learning to Nodes and Data Disruption",
-    "year": 2024,
-    "citations": 1,
-    "authors": [
-      "L. Palmieri",
-      "Chiara Boldrini",
-      "Lorenzo Valerio",
-      "Andrea Passarella",
-      "Marco Conti",
-      "János Kertész"
-    ],
-    "matched_queries": [
-      "network robustness random failures intentional attack",
-      "resilience of the internet to random breakdowns"
-    ],
-    "filename": "2405.02377__robustness-of-decentralised-learning-to-nodes-and-data-disru.pdf"
-  },
-  {
     "arxiv_id": "2412.03661",
     "title": "Resilience and Criticality: Brothers in Arms for 6G",
     "year": 2024,
@@ -1387,38 +738,6 @@
       "resilience of the internet to random breakdowns"
     ],
     "filename": "2412.03661__resilience-and-criticality-brothers-in-arms-for-6g.pdf"
-  },
-  {
-    "arxiv_id": "2501.15305",
-    "title": "Enhancing Disaster Resilience with UAV-Assisted Edge Computing: A Reinforcement Learning Approach to Managing Heterogeneous Edge Devices",
-    "year": 2025,
-    "citations": 1,
-    "authors": [
-      "Talha Azfar",
-      "K.S. Huang",
-      "Ruimin Ke"
-    ],
-    "matched_queries": [
-      "resilience of the internet to random breakdowns"
-    ],
-    "filename": "2501.15305__enhancing-disaster-resilience-with-uav-assisted-edge-computi.pdf"
-  },
-  {
-    "arxiv_id": "2401.06657",
-    "title": "How Resilient is QUIC to Security and Privacy Attacks?",
-    "year": 2024,
-    "citations": 1,
-    "authors": [
-      "Jayasree Sengupta",
-      "Debasmita Dey",
-      "Simone Ferlin",
-      "Nirnay Ghosh",
-      "Vaibhav Bajpai"
-    ],
-    "matched_queries": [
-      "resilience of the internet to random breakdowns"
-    ],
-    "filename": "2401.06657__how-resilient-is-quic-to-security-and-privacy-attacks.pdf"
   },
   {
     "arxiv_id": "2404.02924",
@@ -1470,61 +789,6 @@
     "filename": "2405.18085__network-diffusion-framework-to-simulate-spreading-processes-.pdf"
   },
   {
-    "arxiv_id": "2504.05140",
-    "title": "Unifying Physics- and Data-Driven Modeling via Novel Causal Spatiotemporal Graph Neural Network for Interpretable Epidemic Forecasting",
-    "year": 2025,
-    "citations": 1,
-    "authors": [
-      "Shuai Han",
-      "Lukas Stelz",
-      "Thomas R. Sokolowski",
-      "Kai Zhou",
-      "H. Stöcker"
-    ],
-    "matched_queries": [
-      "epidemic spreading in scale-free networks"
-    ],
-    "filename": "2504.05140__unifying-physics-and-data-driven-modeling-via-novel-causal-s.pdf"
-  },
-  {
-    "arxiv_id": "2412.12967",
-    "title": "Neural Posterior Estimation for Stochastic Epidemic Modeling",
-    "year": 2024,
-    "citations": 1,
-    "authors": [
-      "Prayag Chatha",
-      "Fan Bu",
-      "Jeffrey Regier",
-      "Evan S. Snitkin",
-      "Jon Zelner"
-    ],
-    "matched_queries": [
-      "epidemic spreading in scale-free networks",
-      "epidemic threshold on networks"
-    ],
-    "filename": "2412.12967__neural-posterior-estimation-for-stochastic-epidemic-modeling.pdf"
-  },
-  {
-    "arxiv_id": "2504.15053",
-    "title": "One pathogen does not an epidemic make: a review of interacting contagions, diseases, beliefs, and stories",
-    "year": 2025,
-    "citations": 1,
-    "authors": [
-      "Laurent Hébert‐Dufresne",
-      "Yong‐Yeol Ahn",
-      "Antoine Allard",
-      "Vittoria Colizza",
-      "Jessica W. Crothers",
-      "Peter Sheridan Dodds"
-    ],
-    "matched_queries": [
-      "epidemic spreading in scale-free networks",
-      "epidemic threshold on networks",
-      "bond percolation epidemic SIR networks"
-    ],
-    "filename": "2504.15053__one-pathogen-does-not-an-epidemic-make-a-review-of-interacti.pdf"
-  },
-  {
     "arxiv_id": "2408.07298",
     "title": "Improving the use of social contact studies in epidemic modelling",
     "year": 2024,
@@ -1537,68 +801,6 @@
       "epidemic spreading in scale-free networks"
     ],
     "filename": "2408.07298__improving-the-use-of-social-contact-studies-in-epidemic-mode.pdf"
-  },
-  {
-    "arxiv_id": "2510.19611",
-    "title": "A Climate-Aware Deep Learning Framework for Generalizable Epidemic Forecasting",
-    "year": 2025,
-    "citations": 1,
-    "authors": [
-      "Jin-Pyo Hong",
-      "Rachel E. Baker"
-    ],
-    "matched_queries": [
-      "epidemic spreading in scale-free networks",
-      "epidemic threshold on networks"
-    ],
-    "filename": "2510.19611__a-climate-aware-deep-learning-framework-for-generalizable-ep.pdf"
-  },
-  {
-    "arxiv_id": "2411.04297",
-    "title": "Dynamics of a Tuberculosis Outbreak Model in a Multi-scale Environment",
-    "year": 2024,
-    "citations": 1,
-    "authors": [
-      "Selain K. Kasereka"
-    ],
-    "matched_queries": [
-      "epidemic spreading in scale-free networks"
-    ],
-    "filename": "2411.04297__dynamics-of-a-tuberculosis-outbreak-model-in-a-multi-scale-e.pdf"
-  },
-  {
-    "arxiv_id": "2411.17372",
-    "title": "Epidemiology-informed Graph Neural Network for Heterogeneity-aware Epidemic Forecasting",
-    "year": 2024,
-    "citations": 1,
-    "authors": [
-      "Yufan Zheng",
-      "Wei Jiang",
-      "Tong Chen",
-      "Alexander Zhou",
-      "Quoc Viet Hung Nguyen",
-      "Choujun Zhan"
-    ],
-    "matched_queries": [
-      "epidemic threshold on networks"
-    ],
-    "filename": "2411.17372__epidemiology-informed-graph-neural-network-for-heterogeneity.pdf"
-  },
-  {
-    "arxiv_id": "2407.12959",
-    "title": "A threshold for relative hyperbolicity in random right-angled Coxeter groups",
-    "year": 2024,
-    "citations": 1,
-    "authors": [
-      "Jason Behrstock",
-      "Recep Altar Çiçeksiz",
-      "Victor Falgas‐Ravry"
-    ],
-    "matched_queries": [
-      "epidemic threshold on networks",
-      "giant component random graphs arbitrary degree distribution"
-    ],
-    "filename": "2407.12959__a-threshold-for-relative-hyperbolicity-in-random-right-angle.pdf"
   },
   {
     "arxiv_id": "2406.18519",
@@ -1615,20 +817,6 @@
       "epidemic threshold on networks"
     ],
     "filename": "2406.18519__distinguishing-mechanisms-of-social-contagion-from-local-net.pdf"
-  },
-  {
-    "arxiv_id": "2409.18109",
-    "title": "Canonical Labeling of Sparse Random Graphs",
-    "year": 2024,
-    "citations": 1,
-    "authors": [
-      "Oleg Verbitsky",
-      "Maksim Zhukovskii"
-    ],
-    "matched_queries": [
-      "giant component random graphs arbitrary degree distribution"
-    ],
-    "filename": "2409.18109__canonical-labeling-of-sparse-random-graphs.pdf"
   },
   {
     "arxiv_id": "2412.13672",
@@ -1697,37 +885,803 @@
     "filename": "2407.20758__canard-cascading-in-networks-with-adaptive-mean-field-coupli.pdf"
   },
   {
-    "arxiv_id": "2404.05304",
-    "title": "Liquid Neural Network-based Adaptive Learning vs. Incremental Learning for Link Load Prediction amid Concept Drift due to Network Failures",
+    "arxiv_id": "2409.19159",
+    "title": "Failure process of fiber bundles with random misalignment",
     "year": 2024,
     "citations": 1,
     "authors": [
-      "Omran Ayoub",
-      "Davide Andreoletti",
-      "Aleksandra Knapińska",
-      "Róża Goścień",
-      "Piotr Lechowicz",
-      "Tiziano Leidi"
+      "Ferenc Kun",
+      "Lynet Allan",
+      "Attia Batool",
+      "Zsuzsa Danku",
+      "Gergő Pál"
     ],
     "matched_queries": [
       "cascading failures in complex networks"
     ],
-    "filename": "2404.05304__liquid-neural-network-based-adaptive-learning-vs-incremental.pdf"
+    "filename": "2409.19159__failure-process-of-fiber-bundles-with-random-misalignment.pdf"
   },
   {
-    "arxiv_id": "2412.09386",
-    "title": "Multi-Stage Segmentation and Cascade Classification Methods for Improving Cardiac MRI Analysis",
+    "arxiv_id": "2411.07907",
+    "title": "Diffusion of complex contagions is shaped by a trade-off between reach and reinforcement",
     "year": 2024,
     "citations": 1,
     "authors": [
-      "Vitalii Slobodzian",
-      "Pavlo Radiuk",
-      "Barmak, Oleksander",
-      "Юрий Крак"
+      "A. Wan",
+      "Christoph Riedl",
+      "David Lazer"
     ],
     "matched_queries": [
       "cascading failures in complex networks"
     ],
-    "filename": "2412.09386__multi-stage-segmentation-and-cascade-classification-methods-.pdf"
+    "filename": "2411.07907__diffusion-of-complex-contagions-is-shaped-by-a-trade-off-bet.pdf"
+  },
+  {
+    "arxiv_id": "2407.12484",
+    "title": "Planar reinforced $k$-out percolation",
+    "year": 2024,
+    "citations": 1,
+    "authors": [
+      "Gideon Amir",
+      "Markus Heydenreich",
+      "Christian Hirsch"
+    ],
+    "matched_queries": [
+      "k-core percolation on networks",
+      "small-world networks percolation model",
+      "site percolation transition random network"
+    ],
+    "filename": "2407.12484__planar-reinforced-k-out-percolation.pdf"
+  },
+  {
+    "arxiv_id": "2404.16237",
+    "title": "K-core attack, equilibrium K-core, and kinetically constrained spin system",
+    "year": 2024,
+    "citations": 1,
+    "authors": [
+      "Hai-Jun 海军 Zhou 周"
+    ],
+    "matched_queries": [
+      "k-core percolation on networks",
+      "explosive percolation random graphs",
+      "bootstrap percolation random graphs"
+    ],
+    "filename": "2404.16237__k-core-attack-equilibrium-k-core-and-kinetically-constrained.pdf"
+  },
+  {
+    "arxiv_id": "2412.18882",
+    "title": "Boosted fusion gates above the percolation threshold for scalable graph-state generation",
+    "year": 2024,
+    "citations": 1,
+    "authors": [
+      "Yong-Peng Guo",
+      "Geng-Yan Zou",
+      "Xing Ding",
+      "Qi-Hang Zhang",
+      "Mo-Chi Xu",
+      "Runze Liu"
+    ],
+    "matched_queries": [
+      "k-core percolation on networks"
+    ],
+    "filename": "2412.18882__boosted-fusion-gates-above-the-percolation-threshold-for-sca.pdf"
+  },
+  {
+    "arxiv_id": "2405.14950",
+    "title": "Critical exponents of correlated percolation of sites not visited by a random walk",
+    "year": 2024,
+    "citations": 1,
+    "authors": [
+      "Raz Halifa Levi",
+      "Yacov Kantor"
+    ],
+    "matched_queries": [
+      "explosive percolation random graphs"
+    ],
+    "filename": "2405.14950__critical-exponents-of-correlated-percolation-of-sites-not-vi.pdf"
+  },
+  {
+    "arxiv_id": "2402.10233",
+    "title": "The small-world phenomenon: a model, explanations, characterizations and examples",
+    "year": 2024,
+    "citations": 1,
+    "authors": [
+      "Leo Egghe",
+      "Ronald Rousseau"
+    ],
+    "matched_queries": [
+      "small-world networks percolation model"
+    ],
+    "filename": "2402.10233__the-small-world-phenomenon-a-model-explanations-characteriza.pdf"
+  },
+  {
+    "arxiv_id": "2403.08817",
+    "title": "Fire Spread Modeling using Probabilistic Cellular Automata",
+    "year": 2024,
+    "citations": 1,
+    "authors": [
+      "Rohit Ghosh",
+      "Jishnu Adhikary",
+      "Rezki Chemlal"
+    ],
+    "matched_queries": [
+      "small-world networks percolation model"
+    ],
+    "filename": "2403.08817__fire-spread-modeling-using-probabilistic-cellular-automata.pdf"
+  },
+  {
+    "arxiv_id": "2409.01225",
+    "title": "Analysis of flows in social media uncovers a new multi-step model of information spread",
+    "year": 2024,
+    "citations": 1,
+    "authors": [
+      "Matteo Serafino",
+      "Giulio Virginio Clemente",
+      "James Flamino",
+      "Bolesław K. Szymański",
+      "Omar Ližardo",
+      "Hernán A. Makse"
+    ],
+    "matched_queries": [
+      "small-world networks percolation model"
+    ],
+    "filename": "2409.01225__analysis-of-flows-in-social-media-uncovers-a-new-multi-step-.pdf"
+  },
+  {
+    "arxiv_id": "2402.00305",
+    "title": "Information-Theoretic Thresholds for Planted Dense Cycles",
+    "year": 2024,
+    "citations": 1,
+    "authors": [
+      "Cheng Mao",
+      "Alexander S. Wein",
+      "Shenduo Zhang"
+    ],
+    "matched_queries": [
+      "small-world networks percolation model"
+    ],
+    "filename": "2402.00305__information-theoretic-thresholds-for-planted-dense-cycles.pdf"
+  },
+  {
+    "arxiv_id": "2409.02520",
+    "title": "Bootstrap percolation on rhombus tilings",
+    "year": 2024,
+    "citations": 1,
+    "authors": [
+      "Solène J. Esnay",
+      "Victor Lutfalla",
+      "Guillaume Theyssier"
+    ],
+    "matched_queries": [
+      "bootstrap percolation random graphs"
+    ],
+    "filename": "2409.02520__bootstrap-percolation-on-rhombus-tilings.pdf"
+  },
+  {
+    "arxiv_id": "2410.22703",
+    "title": "On tail inference in scale-free inhomogeneous random graphs",
+    "year": 2024,
+    "citations": 1,
+    "authors": [
+      "Daniel Cirkovic",
+      "Tiandong Wang",
+      "Daren B. H. Cline"
+    ],
+    "matched_queries": [
+      "bootstrap percolation random graphs"
+    ],
+    "filename": "2410.22703__on-tail-inference-in-scale-free-inhomogeneous-random-graphs.pdf"
+  },
+  {
+    "arxiv_id": "2410.15722",
+    "title": "Subcritical Boolean percolation on graphs of bounded degree",
+    "year": 2025,
+    "citations": 1,
+    "authors": [
+      "Corentin Faipeur"
+    ],
+    "matched_queries": [
+      "site percolation transition random network"
+    ],
+    "filename": "2410.15722__subcritical-boolean-percolation-on-graphs-of-bounded-degree.pdf"
+  },
+  {
+    "arxiv_id": "2412.20781",
+    "title": "The Planar Lattice Two-Neighbor Graph Percolates",
+    "year": 2024,
+    "citations": 1,
+    "authors": [
+      "David Coupier",
+      "Benoît Henry",
+      "Benedikt Jahnel",
+      "Jonas Köppl"
+    ],
+    "matched_queries": [
+      "site percolation transition random network"
+    ],
+    "filename": "2412.20781__the-planar-lattice-two-neighbor-graph-percolates.pdf"
+  },
+  {
+    "arxiv_id": "2410.03681",
+    "title": "Gaussian Level-Set Percolation on Complex Networks",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Reimer Kühn"
+    ],
+    "matched_queries": [
+      "percolation on complex networks"
+    ],
+    "filename": "2410.03681__gaussian-level-set-percolation-on-complex-networks.pdf"
+  },
+  {
+    "arxiv_id": "2506.17175",
+    "title": "How universal is the mean-field universality class for percolation in complex networks?",
+    "year": 2025,
+    "citations": 0,
+    "authors": [
+      "Lorenzo Cirigliano"
+    ],
+    "matched_queries": [
+      "percolation on complex networks"
+    ],
+    "filename": "2506.17175__how-universal-is-the-mean-field-universality-class-for-perco.pdf"
+  },
+  {
+    "arxiv_id": "2404.05503",
+    "title": "Level-Set Percolation of Gaussian Random Fields on Complex Networks",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Reimer Kühn"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "k-core percolation on networks",
+      "site percolation transition random network"
+    ],
+    "filename": "2404.05503__level-set-percolation-of-gaussian-random-fields-on-complex-n.pdf"
+  },
+  {
+    "arxiv_id": "2404.16523",
+    "title": "Anomalous Directed Percolation on a Dynamic Network using Rydberg Facilitation",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Daniel Brady",
+      "Simon Ohler",
+      "Johannes Otterbach",
+      "Michael Fleischhauer"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "small-world networks percolation model",
+      "percolation critical exponents scale-free networks"
+    ],
+    "filename": "2404.16523__anomalous-directed-percolation-on-a-dynamic-network-using-ry.pdf"
+  },
+  {
+    "arxiv_id": "2509.09142",
+    "title": "Shortest-path percolation on scale-free networks",
+    "year": 2025,
+    "citations": 0,
+    "authors": [
+      "Minsuk Kim",
+      "Lorenzo Cirigliano",
+      "Claudio Castellano",
+      "Hanlin Sun",
+      "Robert Jankowski",
+      "Anna Poggialini"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "explosive percolation random graphs",
+      "percolation in interdependent networks",
+      "small-world networks percolation model",
+      "percolation critical exponents scale-free networks",
+      "site percolation transition random network"
+    ],
+    "filename": "2509.09142__shortest-path-percolation-on-scale-free-networks.pdf"
+  },
+  {
+    "arxiv_id": "2512.09317",
+    "title": "Functional Percolation: A Perspective on Criticality of Form and Function",
+    "year": 2025,
+    "citations": 0,
+    "authors": [
+      "Wilkerson, Galen J."
+    ],
+    "matched_queries": [
+      "percolation on complex networks"
+    ],
+    "filename": "2512.09317__functional-percolation-a-perspective-on-criticality-of-form-.pdf"
+  },
+  {
+    "arxiv_id": "2410.24068",
+    "title": "Universal Scaling of Gap Dynamics in Percolation",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Sheng Fang",
+      "Qing Lin",
+      "Jun Meng",
+      "Bingsheng Chen",
+      "Jan Nagler",
+      "Youjin Deng"
+    ],
+    "matched_queries": [
+      "percolation on complex networks"
+    ],
+    "filename": "2410.24068__universal-scaling-of-gap-dynamics-in-percolation.pdf"
+  },
+  {
+    "arxiv_id": "2408.05125",
+    "title": "Scaling and universality for percolation in random networks: A unified view",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Lorenzo Cirigliano",
+      "G. Timár",
+      "Claudio Castellano"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "resilience of the internet to random breakdowns",
+      "k-core percolation on networks",
+      "small-world networks percolation model",
+      "percolation critical exponents scale-free networks",
+      "site percolation transition random network"
+    ],
+    "filename": "2408.05125__scaling-and-universality-for-percolation-in-random-networks-.pdf"
+  },
+  {
+    "arxiv_id": "2405.12381",
+    "title": "Flow Through Porous Media at the Percolation Transition",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Mirko Residori",
+      "Suvendu Mandal",
+      "Axel Voigt",
+      "Christina Kurzthaler"
+    ],
+    "matched_queries": [
+      "percolation on complex networks",
+      "percolation critical exponents scale-free networks"
+    ],
+    "filename": "2405.12381__flow-through-porous-media-at-the-percolation-transition.pdf"
+  },
+  {
+    "arxiv_id": "2409.12460",
+    "title": "Robustness of the public transport network against attacks on its routes",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Tomás Cicchini",
+      "Inés Caridi",
+      "Leonardo Ermannn"
+    ],
+    "matched_queries": [
+      "network robustness random failures intentional attack"
+    ],
+    "filename": "2409.12460__robustness-of-the-public-transport-network-against-attacks-o.pdf"
+  },
+  {
+    "arxiv_id": "2402.02234",
+    "title": "Epidemics on Networks",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Jan Kreischer",
+      "Adrian Iten",
+      "Astrid Jehoul"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks"
+    ],
+    "filename": "2402.02234__epidemics-on-networks.pdf"
+  },
+  {
+    "arxiv_id": "2501.13195",
+    "title": "Reducing Size Bias in Epidemic Network Modelling",
+    "year": 2025,
+    "citations": 0,
+    "authors": [
+      "Neha Bansal",
+      "Katerina Kaouri",
+      "Woolley, Thomas E."
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2501.13195__reducing-size-bias-in-epidemic-network-modelling.pdf"
+  },
+  {
+    "arxiv_id": "2404.16466",
+    "title": "Epidemic risk perception and social interactions lead to awareness cascades on multiplex networks",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Tim Van Wesemael",
+      "Luis E. C. Rocha",
+      "Jan Baetens"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks"
+    ],
+    "filename": "2404.16466__epidemic-risk-perception-and-social-interactions-lead-to-awa.pdf"
+  },
+  {
+    "arxiv_id": "2410.20889",
+    "title": "Modelling the spread of two successive SIR epidemics on a configuration model network",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Frank Ball",
+      "Abid Ali Lashari",
+      "David Sirl",
+      "Pieter Trapman"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks",
+      "bond percolation epidemic SIR networks"
+    ],
+    "filename": "2410.20889__modelling-the-spread-of-two-successive-sir-epidemics-on-a-co.pdf"
+  },
+  {
+    "arxiv_id": "2410.21344",
+    "title": "Estimating the epidemic threshold under individual vaccination behaviour and adaptive social connections: A game-theoretic complex network model",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Viney Kumar",
+      "Chris T. Bauch",
+      "Samit Bhattacharyya"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks"
+    ],
+    "filename": "2410.21344__estimating-the-epidemic-threshold-under-individual-vaccinati.pdf"
+  },
+  {
+    "arxiv_id": "2403.11774",
+    "title": "Stochastic compartment model with mortality and its application to epidemic spreading in complex networks",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Téo Granger",
+      "Thomas M. Michelitsch",
+      "Michael Bestehorn",
+      "Alejandro P. Riascos",
+      "Bernard Collet"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2403.11774__stochastic-compartment-model-with-mortality-and-its-applicat.pdf"
+  },
+  {
+    "arxiv_id": "2501.02179",
+    "title": "Superexponential growth of epidemics in networks with cliques",
+    "year": 2025,
+    "citations": 0,
+    "authors": [
+      "L. D. Valdez"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks",
+      "explosive percolation random graphs",
+      "percolation in interdependent networks"
+    ],
+    "filename": "2501.02179__superexponential-growth-of-epidemics-in-networks-with-clique.pdf"
+  },
+  {
+    "arxiv_id": "2504.05653",
+    "title": "Mesoscale community organization governs epidemic onset and spread in metapopulations",
+    "year": 2025,
+    "citations": 0,
+    "authors": [
+      "Haoyang Qian",
+      "Malbor Asllani"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2504.05653__mesoscale-community-organization-governs-epidemic-onset-and-.pdf"
+  },
+  {
+    "arxiv_id": "2409.01384",
+    "title": "Epidemic paradox induced by awareness driven network dynamics",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Csegő Balázs Kolok",
+      "Gergely Ódor",
+      "Dániel Keliger",
+      "Márton Karsai"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2409.01384__epidemic-paradox-induced-by-awareness-driven-network-dynamic.pdf"
+  },
+  {
+    "arxiv_id": "2407.10816",
+    "title": "Monotone convergence of spreading processes on networks",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Gadi Fibich",
+      "Amit Golan",
+      "Steven Schochet"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2407.10816__monotone-convergence-of-spreading-processes-on-networks.pdf"
+  },
+  {
+    "arxiv_id": "2410.04987",
+    "title": "icon: Fast Simulation of Epidemics on Coevolving Networks",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Gerrit Großmann",
+      "Sebastián Vollmer"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2410.04987__icon-fast-simulation-of-epidemics-on-coevolving-networks.pdf"
+  },
+  {
+    "arxiv_id": "2401.04556",
+    "title": "On a Discrete-Time Networked SIV Epidemic Model with Polar Opinion Dynamics",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Qiulin Xu",
+      "Hideaki Ishii"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2401.04556__on-a-discrete-time-networked-siv-epidemic-model-with-polar-o.pdf"
+  },
+  {
+    "arxiv_id": "2407.03126",
+    "title": "Game-Theoretic Protection Adoption Against Networked SIS Epidemics",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Abhisek Satapathi",
+      "Ashish R. Hota"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2407.03126__game-theoretic-protection-adoption-against-networked-sis-epi.pdf"
+  },
+  {
+    "arxiv_id": "2406.03084",
+    "title": "Efficient weighted-ensemble network simulations of the SIS model of epidemics",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Elad Korngut",
+      "Ohad Vilk",
+      "Michael Assaf"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2406.03084__efficient-weighted-ensemble-network-simulations-of-the-sis-m.pdf"
+  },
+  {
+    "arxiv_id": "2403.03205",
+    "title": "Finding Super-spreaders in Network Cascades",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Elchanan Mossel",
+      "Anirudh Sridhar"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2403.03205__finding-super-spreaders-in-network-cascades.pdf"
+  },
+  {
+    "arxiv_id": "2501.14601",
+    "title": "Mean-field game approach to epidemic propagation on networks",
+    "year": 2025,
+    "citations": 0,
+    "authors": [
+      "Louis Brémaud",
+      "Olivier Giraud",
+      "Denis Ullmo"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2501.14601__mean-field-game-approach-to-epidemic-propagation-on-networks.pdf"
+  },
+  {
+    "arxiv_id": "2403.16727",
+    "title": "SIS epidemics on open networks: A replacement-based approximation",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Renato Vizuete",
+      "Paolo Frasca",
+      "Elena Panteley"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2403.16727__sis-epidemics-on-open-networks-a-replacement-based-approxima.pdf"
+  },
+  {
+    "arxiv_id": "2502.08558",
+    "title": "From random walks to epidemic spreading: Compartment model with mortality for vector transmitted diseases",
+    "year": 2025,
+    "citations": 0,
+    "authors": [
+      "Téo Granger",
+      "Thomas M. Michelitsch",
+      "Bernard Collet",
+      "Michael Bestehorn",
+      "Alejandro P. Riascos"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2502.08558__from-random-walks-to-epidemic-spreading-compartment-model-wi.pdf"
+  },
+  {
+    "arxiv_id": "2407.19133",
+    "title": "Network-Based Epidemic Control Through Optimal Travel and Quarantine Management",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Mahtab Talaei",
+      "Apostolos I. Rikos",
+      "Alex Olshevsky",
+      "Laura F. White",
+      "Ioannis Ch. Paschalidis"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2407.19133__network-based-epidemic-control-through-optimal-travel-and-qu.pdf"
+  },
+  {
+    "arxiv_id": "2506.02669",
+    "title": "Bounded confidence dynamics generates opinion cascades on growing scale-free networks",
+    "year": 2025,
+    "citations": 0,
+    "authors": [
+      "David J. Hernandez",
+      "Guillaume Deffuant",
+      "Yérali Gandica"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2506.02669__bounded-confidence-dynamics-generates-opinion-cascades-on-gr.pdf"
+  },
+  {
+    "arxiv_id": "2410.01155",
+    "title": "Consequences of non-Markovian healing processes on epidemic models with recurrent infections on networks",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "José Carlos M. Silva",
+      "Diogo H. Silva",
+      "Francisco A. Rodrigues",
+      "Silvio C. Ferreira"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks",
+      "epidemic threshold on networks"
+    ],
+    "filename": "2410.01155__consequences-of-non-markovian-healing-processes-on-epidemic-.pdf"
+  },
+  {
+    "arxiv_id": "2407.02980",
+    "title": "Modelling the mitigation of anti-vaccine opinion propagation to suppress epidemic spread: A computational approach",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Sarah Alahmadi",
+      "Rebecca Hoyle",
+      "Michael Head",
+      "Markus Brede"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2407.02980__modelling-the-mitigation-of-anti-vaccine-opinion-propagation.pdf"
+  },
+  {
+    "arxiv_id": "2410.16625",
+    "title": "FastGEMF: Scalable High-Speed Simulation of Stochastic Spreading Processes over Complex Multilayer Networks",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Mohammad Hossein Samaei",
+      "Faryad Darabi Sahneh",
+      "Caterina Scoglio"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2410.16625__fastgemf-scalable-high-speed-simulation-of-stochastic-spread.pdf"
+  },
+  {
+    "arxiv_id": "2412.02665",
+    "title": "A Dissipativity Approach to Analyzing Composite Spreading Networks",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Baike She",
+      "Matthew Hale"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2412.02665__a-dissipativity-approach-to-analyzing-composite-spreading-ne.pdf"
+  },
+  {
+    "arxiv_id": "2407.07118",
+    "title": "Parameter estimation of epidemic spread in two-layer random graphs by classical and machine learning methods",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Ágnes Backhausz",
+      "Edit Bognár",
+      "Villő Csiszár",
+      "Damján Tárkányi",
+      "András Zempléni"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2407.07118__parameter-estimation-of-epidemic-spread-in-two-layer-random-.pdf"
+  },
+  {
+    "arxiv_id": "2405.03703",
+    "title": "The big bang of an epidemic",
+    "year": 2024,
+    "citations": 0,
+    "authors": [
+      "Yazdan Babazadeh",
+      "Amin Safaeesirat",
+      "Fakhteh Ghanbarnejad"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2405.03703__the-big-bang-of-an-epidemic.pdf"
+  },
+  {
+    "arxiv_id": "2502.18472",
+    "title": "Viral mutation spread controlled by inter-host network dynamics",
+    "year": 2025,
+    "citations": 0,
+    "authors": [
+      "Javier López-Pedrares",
+      "M. Elena Vázquez-Cendón",
+      "Alberto P. Muñuzuri"
+    ],
+    "matched_queries": [
+      "epidemic spreading in scale-free networks"
+    ],
+    "filename": "2502.18472__viral-mutation-spread-controlled-by-inter-host-network-dynam.pdf"
   }
 ]
