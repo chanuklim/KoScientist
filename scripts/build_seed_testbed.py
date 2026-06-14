@@ -27,6 +27,7 @@ import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from pydantic import BaseModel
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SEED_DIR = REPO_ROOT / "seed"
@@ -96,10 +97,55 @@ def _date_filter(min_year, max_year):
     return f"from_publication_date:{lo}-01-01,to_publication_date:{hi}-12-31"
 
 
-def select_candidates(candidates: dict, exclude_ids: set, target: int,
+DOMAIN_SYSTEM = (
+    "You classify whether a paper, by its title, belongs to statistical-physics / "
+    "network-science: percolation, epidemic/disease spreading on networks, network "
+    "robustness, cascading failures, interdependent networks, random graphs, "
+    "critical phenomena on networks. NOT in-domain: deep learning / neural networks, "
+    "infrastructure / urban / civil engineering, clinical or biomedical studies, "
+    "generic ML systems or software. Reply with a single JSON object."
+)
+DOMAIN_INSTRUCTIONS = (
+    "For each numbered title, return {index, in_domain:boolean}. Return a JSON object "
+    "{\"verdicts\": [...]} with one verdict per title. Output JSON only."
+)
+
+
+class _DomainVerdict(BaseModel):
+    index: int
+    in_domain: bool
+
+
+class _DomainResponse(BaseModel):
+    verdicts: list[_DomainVerdict]
+
+
+_DomainResponse.model_rebuild()
+
+
+def domain_filter(candidates: list, llm, batch_size: int = 40) -> list:
+    """Keep only candidates the LLM judges in-domain (statistical-physics / network
+    science), title-only, in batches. A candidate with no returned verdict is kept
+    (conservative — do not drop on model omission)."""
+    from repro.llm import complete_model
+
+    cands = list(candidates)
+    kept = []
+    for start in range(0, len(cands), batch_size):
+        batch = cands[start:start + batch_size]
+        listing = "\n".join(f"{i}. {c['title']}" for i, c in enumerate(batch))
+        user = [{"type": "text", "text": DOMAIN_INSTRUCTIONS + "\n\nTITLES:\n" + listing}]
+        resp = complete_model(llm, DOMAIN_SYSTEM, user, _DomainResponse)
+        in_domain = {v.index: v.in_domain for v in resp.verdicts}
+        for i, c in enumerate(batch):
+            if in_domain.get(i, True):
+                kept.append(c)
+    return kept
+
+
+def filter_candidates(candidates: dict, exclude_ids: set,
                       min_year=None, max_year=None) -> list:
-    """Select candidates: on-topic title, not excluded, within year range, ranked by
-    citations desc, capped at target; assigns each kept entry a filename."""
+    """On-topic title, not excluded, within year range. No ranking/cap/filename."""
     out = []
     for c in candidates.values():
         if c["arxiv_id"] in exclude_ids:
@@ -112,8 +158,19 @@ def select_candidates(candidates: dict, exclude_ids: set, target: int,
         if max_year is not None and (y is None or y > max_year):
             continue
         out.append(c)
-    out.sort(key=lambda c: -c["citations"])
-    return [{**c, "filename": _filename(c)} for c in out[:target]]
+    return out
+
+
+def _rank_and_cap(cands: list, target: int) -> list:
+    ranked = sorted(cands, key=lambda c: -c["citations"])[:target]
+    return [{**c, "filename": _filename(c)} for c in ranked]
+
+
+def select_candidates(candidates: dict, exclude_ids: set, target: int,
+                      min_year=None, max_year=None) -> list:
+    """Select candidates: on-topic, not excluded, within year range, ranked by
+    citations desc, capped at target; assigns each kept entry a filename."""
+    return _rank_and_cap(filter_candidates(candidates, exclude_ids, min_year, max_year), target)
 
 
 def _get_json(url: str, retries: int = 5) -> dict:
@@ -143,7 +200,8 @@ def _arxiv_id_of(work: dict) -> str | None:
 
 
 def collect(out_dir: Path, manifest_path: Path, target: int = 100,
-            exclude_ids: set | None = None, min_year=None, max_year=None) -> None:
+            exclude_ids: set | None = None, min_year=None, max_year=None,
+            domain_llm=None) -> None:
     exclude_ids = (exclude_ids or set()) | {SEED_ARXIV_ID}
     date_filter = _date_filter(min_year, max_year)
     candidates: dict[str, dict] = {}
@@ -179,7 +237,12 @@ def collect(out_dir: Path, manifest_path: Path, target: int = 100,
             candidates[arxiv_id]["matched_queries"].append(q)
         time.sleep(0.5)
 
-    ranked = select_candidates(candidates, exclude_ids, target, min_year, max_year)
+    pool = filter_candidates(candidates, exclude_ids, min_year, max_year)
+    if domain_llm is not None:
+        before = len(pool)
+        pool = domain_filter(pool, domain_llm)
+        print(f"domain filter: {before} -> {len(pool)} in-domain")
+    ranked = _rank_and_cap(pool, target)
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(ranked, indent=2, ensure_ascii=False))
     print(f"\n{len(candidates)} candidates -> kept {len(ranked)} "
@@ -265,13 +328,21 @@ def main(argv=None) -> int:
     collect_sp.add_argument("--max-year", type=int, default=None)
     collect_sp.add_argument("--exclude-manifest", default=None,
                             help="manifest whose arxiv_ids to exclude (e.g. seed/manifest.json)")
+    collect_sp.add_argument("--domain-filter", action="store_true",
+                            help="LLM-filter candidates to the statistical-physics/network-science domain")
     args = p.parse_args(argv)
     out_dir = Path(args.out_dir)
     manifest_path = Path(args.manifest) if args.manifest else out_dir / "manifest.json"
     if args.mode == "collect":
+        domain_llm = None
+        if args.domain_filter:
+            from repro import config
+            from repro.llm import CassetteClient, OpenAIClient
+            inner = OpenAIClient(api_key=config.get_openai_api_key(), model=config.get_model())
+            domain_llm = CassetteClient(out_dir / "cassettes", inner=inner)
         collect(out_dir, manifest_path, target=args.target,
                 exclude_ids=_load_exclude_ids(args.exclude_manifest),
-                min_year=args.min_year, max_year=args.max_year)
+                min_year=args.min_year, max_year=args.max_year, domain_llm=domain_llm)
     else:
         download(out_dir, manifest_path)
     return 0
