@@ -77,3 +77,12 @@ def test_parameter_stated_defaults_true():
     assert p.stated is True
     p2 = Parameter(name="beta", value="not given in paper", stated=False)
     assert p2.stated is False
+
+
+def test_target_claim_source_quote_defaults_empty():
+    from repro.schemas import TargetClaim, Tolerance
+    c = TargetClaim(key="a", value=1.0, tolerance=Tolerance(type="abs", value=0.1))
+    assert c.source_quote == ""
+    c2 = TargetClaim(key="b", value=1.0, tolerance=Tolerance(type="abs", value=0.1),
+                     source_quote="the critical point p_c = 0.59")
+    assert "0.59" in c2.source_quote

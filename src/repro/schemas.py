@@ -16,6 +16,10 @@ class TargetClaim(BaseModel):
     units: str = ""
     tolerance: Tolerance
     source: str = ""
+    # verbatim sentence/table-cell text from the paper stating this value; used to
+    # ground the claim (the claim critic checks it appears in the paper). Default ""
+    # keeps legacy recipes valid.
+    source_quote: str = ""
     importance: Literal["primary", "secondary"] = "primary"
 
 

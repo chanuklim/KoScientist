@@ -81,3 +81,9 @@ def test_prompt_requests_stated_and_concrete_values():
     assert "stated" in blob
     assert recipe.parameters[0].stated is True
     assert recipe.parameters[1].stated is False
+
+
+def test_prompt_requests_source_quote():
+    from repro.recipe_extractor import extract_recipe, EXTRACT_INSTRUCTIONS
+    assert "source_quote" in EXTRACT_INSTRUCTIONS
+    assert "verbatim" in EXTRACT_INSTRUCTIONS.lower()
