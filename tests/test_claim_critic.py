@@ -50,22 +50,36 @@ def _verify_response(verdicts):
     return json.dumps({"verdicts": verdicts})
 
 
-def test_prefilter_drops_ungrounded_and_empty_quotes():
+def test_only_empty_quote_is_hard_dropped_ungrounded_goes_to_llm():
     paper = _paper("the threshold is 0.5927 here")
     recipe = _recipe([
-        _claim("a", 0.5927, "threshold is 0.5927"),     # grounded
-        _claim("b", 1.0, ""),                            # empty quote -> drop
-        _claim("c", 2.0, "value is 2.0 somewhere else"),  # not in paper -> drop
+        _claim("a", 0.5927, "threshold is 0.5927"),       # grounded -> LLM
+        _claim("b", 1.0, ""),                              # empty quote -> hard drop
+        _claim("c", 2.0, "value is 2.0 somewhere else"),  # quote not found -> still LLM (soft)
     ])
-    # LLM only sees the grounded survivor 'a' and keeps it
-    llm = FakeClient([_verify_response([{"key": "a", "keep": True, "reason": ""}])])
+    # LLM sees survivors a AND c (b hard-dropped); it keeps a, drops c on the merits
+    llm = FakeClient([_verify_response([
+        {"key": "a", "keep": True, "reason": ""},
+        {"key": "c", "keep": False, "reason": "value_mismatch"},
+    ])])
     review = verify_claims(paper, recipe, llm)
     kept = {c.key for c in review.kept}
     dropped = {d["key"]: d["reason"] for d in review.dropped}
     assert kept == {"a"}
-    assert "b" in dropped and "c" in dropped
     assert dropped["b"] == "no_source_quote"
-    assert dropped["c"] == "quote_not_found"
+    assert dropped["c"] == "value_mismatch"  # LLM decided, not the prefilter
+
+
+def test_ungrounded_quote_can_be_kept_by_llm():
+    # the recovery behavior: a paraphrased (not verbatim) quote is not auto-dropped
+    paper = _paper("we obtain a percolation threshold of about 0.593 for the lattice")
+    recipe = _recipe([_claim("p_c", 0.593, "percolation threshold p_c = 0.593")])  # paraphrase, not verbatim
+    llm = FakeClient([_verify_response([{"key": "p_c", "keep": True, "reason": ""}])])
+    review = verify_claims(paper, recipe, llm)
+    assert {c.key for c in review.kept} == {"p_c"}
+    # the LLM call payload carried quote_found=False for this claim
+    _, parts = llm.calls[0]
+    assert '"quote_found": false' in parts[0]["text"]
 
 
 def test_llm_drops_input_or_mismatched_claim():
@@ -83,13 +97,13 @@ def test_llm_drops_input_or_mismatched_claim():
     assert {d["key"] for d in review.dropped} == {"system_size"}
 
 
-def test_all_dropped_yields_empty_kept_without_llm_call():
-    paper = _paper("nothing numeric grounded here")
-    recipe = _recipe([_claim("a", 1.0, ""), _claim("b", 2.0, "absent quote")])
+def test_all_empty_quotes_yield_empty_kept_without_llm_call():
+    paper = _paper("nothing grounded here")
+    recipe = _recipe([_claim("a", 1.0, ""), _claim("b", 2.0, "")])  # both empty -> hard drop, no survivor
     llm = FakeClient([])  # must not be called when no survivor reaches the LLM
     review = verify_claims(paper, recipe, llm)
     assert review.kept == []
-    assert len(review.dropped) == 2
+    assert {d["reason"] for d in review.dropped} == {"no_source_quote"}
     assert llm.calls == []
 
 

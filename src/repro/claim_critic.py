@@ -55,9 +55,12 @@ VERIFY_SYSTEM = (
     "You audit candidate reproduction target_claims against the paper text. For each "
     "claim decide keep=true only if ALL hold: (a) it is a quantity the paper COMPUTED, "
     "measured, or reported as a RESULT (not an input the reproduction would SET); "
-    "(b) the source_quote actually states this numeric value; (c) the quote describes "
-    "the quantity named by the key. Otherwise keep=false with a short reason "
-    "(is_input | value_mismatch | key_mismatch). Reply with a single JSON object."
+    "(b) the paper actually states this numeric value; (c) it describes the quantity "
+    "named by the key. Each candidate has a quote_found flag: when it is false the "
+    "source_quote was not located verbatim (the extractor may have paraphrased) — do "
+    "NOT auto-reject; instead verify the value directly against the paper text and keep "
+    "it if the paper genuinely reports this result. Otherwise keep=false with a short "
+    "reason (is_input | value_mismatch | key_mismatch). Reply with a single JSON object."
 )
 
 VERIFY_INSTRUCTIONS = (
@@ -86,10 +89,12 @@ def verify_claims(paper: PaperDoc, recipe: ReproductionRecipe, llm: LLMClient) -
     dropped: list[dict] = []
     survivors: list[TargetClaim] = []
     for c in recipe.target_claims:
+        # Hard-drop only a missing quote. A quote that doesn't match verbatim is a
+        # SOFT signal (the small extractor often paraphrases) — pass it to the LLM,
+        # which sees the full paper text and judges the value directly. quote_found
+        # is forwarded so the model knows to verify harder when it's false.
         if not c.source_quote.strip():
             dropped.append({"key": c.key, "reason": "no_source_quote"})
-        elif not quote_grounded(c.source_quote, paper_text):
-            dropped.append({"key": c.key, "reason": "quote_not_found"})
         else:
             survivors.append(c)
 
@@ -97,7 +102,8 @@ def verify_claims(paper: PaperDoc, recipe: ReproductionRecipe, llm: LLMClient) -
         return ClaimReview(kept=[], dropped=dropped)
 
     claims_json = json.dumps(
-        [{"key": c.key, "value": c.value, "units": c.units, "source_quote": c.source_quote}
+        [{"key": c.key, "value": c.value, "units": c.units, "source_quote": c.source_quote,
+          "quote_found": quote_grounded(c.source_quote, paper_text)}
          for c in survivors],
         ensure_ascii=False,
     )
