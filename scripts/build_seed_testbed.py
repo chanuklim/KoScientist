@@ -5,6 +5,14 @@ Two phases so the curated list can be inspected before the slow download:
   python scripts/build_seed_testbed.py collect   -> writes seed/manifest.json
   python scripts/build_seed_testbed.py download  -> fetches PDFs into seed/
 
+Parametrized usage (recent corpus example):
+  python scripts/build_seed_testbed.py collect \
+      --out-dir recent --manifest recent/manifest.json \
+      --min-year 2024 --max-year 2025 \
+      --exclude-manifest seed/manifest.json
+  python scripts/build_seed_testbed.py download \
+      --out-dir recent --manifest recent/manifest.json
+
 Selection: OpenAlex relevance search over field-defining queries, keep only
 papers with an arXiv id (so a PDF is legally fetchable), rank by citation
 count. arXiv asks for ~1 request / 3 s on the export mirror, which the
@@ -79,6 +87,38 @@ def _is_relevant(title: str) -> bool:
     return bool(_ON_TOPIC.search(title)) and not _OFF_TOPIC.search(title)
 
 
+def _date_filter(min_year, max_year):
+    """OpenAlex date-range filter fragment, or None when no range requested."""
+    if min_year is None and max_year is None:
+        return None
+    lo = min_year or 1900
+    hi = max_year or 2999
+    return f"from_publication_date:{lo}-01-01,to_publication_date:{hi}-12-31"
+
+
+def select_candidates(candidates: dict, exclude_ids: set, target: int,
+                      min_year=None, max_year=None) -> list:
+    """Pure selection: on-topic title, not excluded, within year range, ranked by
+    citations desc, capped at target; assigns each kept entry a filename."""
+    out = []
+    for c in candidates.values():
+        if c["arxiv_id"] in exclude_ids:
+            continue
+        if not _is_relevant(c["title"]):
+            continue
+        y = c.get("year")
+        if min_year is not None and (y is None or y < min_year):
+            continue
+        if max_year is not None and (y is None or y > max_year):
+            continue
+        out.append(c)
+    out.sort(key=lambda c: -c["citations"])
+    out = out[:target]
+    for c in out:
+        c["filename"] = _filename(c)
+    return out
+
+
 def _get_json(url: str, retries: int = 5) -> dict:
     delay = 2.0
     for attempt in range(retries):
@@ -105,12 +145,18 @@ def _arxiv_id_of(work: dict) -> str | None:
     return None
 
 
-def collect(target: int = 100) -> None:
+def collect(out_dir: Path, manifest_path: Path, target: int = 100,
+            exclude_ids: set | None = None, min_year=None, max_year=None) -> None:
+    exclude_ids = (exclude_ids or set()) | {SEED_ARXIV_ID}
+    date_filter = _date_filter(min_year, max_year)
     candidates: dict[str, dict] = {}
     for q in QUERIES:
+        filt = "locations.source.id:s4306400194"
+        if date_filter:
+            filt += "," + date_filter
         params = urllib.parse.urlencode({
             "search": q,
-            "filter": "locations.source.id:s4306400194",  # hosted on arXiv
+            "filter": filt,
             "select": "title,publication_year,cited_by_count,authorships,locations",
             "per-page": "100",
             "mailto": "chanuklim@gmail.com",
@@ -119,7 +165,7 @@ def collect(target: int = 100) -> None:
         data = _get_json(f"{OPENALEX_SEARCH}?{params}")
         for w in data.get("results") or []:
             arxiv_id = _arxiv_id_of(w)
-            if not arxiv_id or arxiv_id == SEED_ARXIV_ID:
+            if not arxiv_id or arxiv_id in exclude_ids:
                 continue
             if arxiv_id not in candidates:
                 candidates[arxiv_id] = {
@@ -136,14 +182,11 @@ def collect(target: int = 100) -> None:
             candidates[arxiv_id]["matched_queries"].append(q)
         time.sleep(0.5)
 
-    relevant = [c for c in candidates.values() if _is_relevant(c["title"])]
-    ranked = sorted(relevant, key=lambda c: -c["citations"])[:target]
-    for c in ranked:
-        c["filename"] = _filename(c)
-    SEED_DIR.mkdir(exist_ok=True)
-    MANIFEST.write_text(json.dumps(ranked, indent=2, ensure_ascii=False))
-    print(f"\n{len(candidates)} candidates -> {len(relevant)} on-topic -> kept top {len(ranked)} by citations")
-    print(f"manifest: {MANIFEST}")
+    ranked = select_candidates(candidates, exclude_ids, target, min_year, max_year)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(ranked, indent=2, ensure_ascii=False))
+    print(f"\n{len(candidates)} candidates -> kept {len(ranked)} (years {min_year}-{max_year})")
+    print(f"manifest: {manifest_path}")
 
 
 def _filename(c: dict) -> str:
@@ -180,11 +223,11 @@ def _fetch_pdf(url: str, retries: int = 6) -> bytes:
     raise RuntimeError("unreachable")
 
 
-def download() -> None:
-    papers = json.loads(MANIFEST.read_text())
+def download(out_dir: Path, manifest_path: Path) -> None:
+    papers = json.loads(manifest_path.read_text())
     ok, failed = 0, []
     for i, c in enumerate(papers):
-        dest = SEED_DIR / c["filename"]
+        dest = out_dir / c["filename"]
         if dest.exists() and dest.stat().st_size > 10_000:
             ok += 1
             continue
@@ -204,11 +247,37 @@ def download() -> None:
         print("failed ids:", ", ".join(failed))
 
 
-if __name__ == "__main__":
-    mode = sys.argv[1] if len(sys.argv) > 1 else "collect"
-    if mode == "collect":
-        collect()
-    elif mode == "download":
-        download()
+def _load_exclude_ids(path) -> set:
+    from pathlib import Path as _P
+    if not path or not _P(path).exists():
+        return set()
+    return {e["arxiv_id"] for e in json.loads(_P(path).read_text())}
+
+
+def main(argv=None) -> int:
+    import argparse
+    p = argparse.ArgumentParser(prog="build_seed_testbed")
+    sub = p.add_subparsers(dest="mode", required=True)
+    for name in ("collect", "download"):
+        sp = sub.add_parser(name)
+        sp.add_argument("--out-dir", default=str(SEED_DIR))
+        sp.add_argument("--manifest", default=None)
+        sp.add_argument("--target", type=int, default=100)
+        sp.add_argument("--min-year", type=int, default=None)
+        sp.add_argument("--max-year", type=int, default=None)
+        sp.add_argument("--exclude-manifest", default=None,
+                        help="manifest whose arxiv_ids to exclude (e.g. seed/manifest.json)")
+    args = p.parse_args(argv)
+    out_dir = Path(args.out_dir)
+    manifest_path = Path(args.manifest) if args.manifest else out_dir / "manifest.json"
+    if args.mode == "collect":
+        collect(out_dir, manifest_path, target=args.target,
+                exclude_ids=_load_exclude_ids(args.exclude_manifest),
+                min_year=args.min_year, max_year=args.max_year)
     else:
-        sys.exit(f"unknown mode: {mode}")
+        download(out_dir, manifest_path)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
