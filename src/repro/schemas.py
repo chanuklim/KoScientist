@@ -109,6 +109,9 @@ class PaperDoc(BaseModel):
     equations: list[Equation] = Field(default_factory=list)
     tables: list[Table] = Field(default_factory=list)
     figures: list[Figure] = Field(default_factory=list)
+    # raw extracted page text (Markdown) the model saw; used to ground claim
+    # source_quotes against what the paper actually says. Default "" for legacy docs.
+    source_text: str = ""
 
 
 class Parameter(BaseModel):

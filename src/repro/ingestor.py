@@ -95,4 +95,6 @@ def ingest_pdf(
 
     paper = complete_model(llm, INGEST_SYSTEM, user_parts, PaperDoc)
     resolved_id = paper_id or pdf_path.stem
-    return paper.model_copy(update={"paper_id": resolved_id})
+    # keep the raw extracted text so claim source_quotes can be grounded against
+    # what the paper actually says (not the model's lossy section summaries)
+    return paper.model_copy(update={"paper_id": resolved_id, "source_text": full_text})
