@@ -98,7 +98,7 @@ def _date_filter(min_year, max_year):
 
 def select_candidates(candidates: dict, exclude_ids: set, target: int,
                       min_year=None, max_year=None) -> list:
-    """Pure selection: on-topic title, not excluded, within year range, ranked by
+    """Select candidates: on-topic title, not excluded, within year range, ranked by
     citations desc, capped at target; assigns each kept entry a filename."""
     out = []
     for c in candidates.values():
@@ -113,10 +113,7 @@ def select_candidates(candidates: dict, exclude_ids: set, target: int,
             continue
         out.append(c)
     out.sort(key=lambda c: -c["citations"])
-    out = out[:target]
-    for c in out:
-        c["filename"] = _filename(c)
-    return out
+    return [{**c, "filename": _filename(c)} for c in out[:target]]
 
 
 def _get_json(url: str, retries: int = 5) -> dict:
@@ -185,7 +182,8 @@ def collect(out_dir: Path, manifest_path: Path, target: int = 100,
     ranked = select_candidates(candidates, exclude_ids, target, min_year, max_year)
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(ranked, indent=2, ensure_ascii=False))
-    print(f"\n{len(candidates)} candidates -> kept {len(ranked)} (years {min_year}-{max_year})")
+    print(f"\n{len(candidates)} candidates -> kept {len(ranked)} "
+          f"(year range: {min_year or 'any'}-{max_year or 'any'})")
     print(f"manifest: {manifest_path}")
 
 
@@ -248,25 +246,25 @@ def download(out_dir: Path, manifest_path: Path) -> None:
 
 
 def _load_exclude_ids(path) -> set:
-    from pathlib import Path as _P
-    if not path or not _P(path).exists():
+    if not path or not Path(path).exists():
         return set()
-    return {e["arxiv_id"] for e in json.loads(_P(path).read_text())}
+    return {e["arxiv_id"] for e in json.loads(Path(path).read_text())}
 
 
 def main(argv=None) -> int:
     import argparse
     p = argparse.ArgumentParser(prog="build_seed_testbed")
     sub = p.add_subparsers(dest="mode", required=True)
-    for name in ("collect", "download"):
-        sp = sub.add_parser(name)
+    collect_sp = sub.add_parser("collect")
+    download_sp = sub.add_parser("download")
+    for sp in (collect_sp, download_sp):
         sp.add_argument("--out-dir", default=str(SEED_DIR))
         sp.add_argument("--manifest", default=None)
-        sp.add_argument("--target", type=int, default=100)
-        sp.add_argument("--min-year", type=int, default=None)
-        sp.add_argument("--max-year", type=int, default=None)
-        sp.add_argument("--exclude-manifest", default=None,
-                        help="manifest whose arxiv_ids to exclude (e.g. seed/manifest.json)")
+    collect_sp.add_argument("--target", type=int, default=100)
+    collect_sp.add_argument("--min-year", type=int, default=None)
+    collect_sp.add_argument("--max-year", type=int, default=None)
+    collect_sp.add_argument("--exclude-manifest", default=None,
+                            help="manifest whose arxiv_ids to exclude (e.g. seed/manifest.json)")
     args = p.parse_args(argv)
     out_dir = Path(args.out_dir)
     manifest_path = Path(args.manifest) if args.manifest else out_dir / "manifest.json"
