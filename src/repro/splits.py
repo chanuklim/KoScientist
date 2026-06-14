@@ -80,6 +80,16 @@ def make_split(
     )
 
 
+def make_eval_split(arxiv_ids: list[str], *, manifest_sha: str = "") -> SplitFile:
+    """A held-out evaluation split: every id in dev, test empty. Used for a
+    standalone comparison corpus (e.g. the recent-paper testbed) that needs no
+    dev/test partition."""
+    ids = sorted(arxiv_ids)
+    if len(set(ids)) != len(ids):
+        raise ValueError("duplicate arxiv_ids in input")
+    return SplitFile(seed=0, manifest_sha256=manifest_sha, dev=ids, test=[])
+
+
 def load_split(split_path: Path) -> SplitFile:
     return SplitFile.model_validate_json(Path(split_path).read_text())
 

@@ -113,3 +113,19 @@ def test_select_papers_rejects_ids_missing_from_manifest(tmp_path):
     split = make_split(IDS, seed=1, manifest_sha=manifest_sha256(manifest))
     with pytest.raises(ValueError):
         select_papers(split, manifest, tmp_path, "dev")
+
+
+def test_make_eval_split_all_dev_empty_test():
+    from repro.splits import make_eval_split
+    s = make_eval_split(["b/2", "a/1", "c/3"], manifest_sha="abc")
+    assert s.test == []
+    assert s.dev == sorted(s.dev)            # sorted for stable diffs
+    assert "a/1" in s.dev and len(s.dev) == 3
+    assert s.manifest_sha256 == "abc"
+
+
+def test_make_eval_split_rejects_duplicates():
+    import pytest
+    from repro.splits import make_eval_split
+    with pytest.raises(ValueError):
+        make_eval_split(["a/1", "a/1"])
