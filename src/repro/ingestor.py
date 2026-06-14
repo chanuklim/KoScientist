@@ -4,6 +4,7 @@ import base64
 from pathlib import Path
 
 import pymupdf
+import pymupdf4llm
 
 from .llm import LLMClient, complete_model
 from .schemas import PaperDoc
@@ -27,6 +28,24 @@ INGEST_INSTRUCTIONS = (
 )
 
 MAX_PAGES = 20
+
+
+def _markdown_pages(doc: "pymupdf.Document", n_pages: int) -> list[str]:
+    """Per-page Markdown via pymupdf4llm: preserves reading order (multi-column)
+    and table structure, which plain get_text() loses. Returns one string per
+    page (index-aligned to pages 0..n_pages-1)."""
+    chunks = pymupdf4llm.to_markdown(
+        doc, pages=list(range(n_pages)), page_chunks=True, show_progress=False
+    )
+    pages = [""] * n_pages
+    for pos, ch in enumerate(chunks):
+        text = ch.get("text", "") or ""
+        # metadata.page_number is 1-based; fall back to arrival position if absent
+        pn = ch.get("metadata", {}).get("page_number")
+        i = (pn - 1) if isinstance(pn, int) else pos
+        if 0 <= i < n_pages:
+            pages[i] = text
+    return pages
 
 
 def ingest_pdf(
@@ -53,12 +72,16 @@ def ingest_pdf(
 
     doc = pymupdf.open(str(pdf_path))
     try:
+        n_pages = min(doc.page_count, max_pages)
+        # Structured Markdown channel (reading order + tables). Per page, fall back
+        # to sorted plain text if Markdown came back empty (e.g. image-only page).
+        md_pages = _markdown_pages(doc, n_pages)
         texts: list[str] = []
         images: list[str] = []
-        for i, page in enumerate(doc):
-            if i >= max_pages:
-                break
-            texts.append(page.get_text())
+        for i in range(n_pages):
+            page = doc[i]
+            text = md_pages[i] if md_pages[i].strip() else page.get_text(sort=True)
+            texts.append(text)
             png = page.get_pixmap(dpi=dpi).tobytes("png")
             images.append(base64.b64encode(png).decode("ascii"))
     finally:

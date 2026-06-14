@@ -73,3 +73,35 @@ def test_ingest_pdf_caps_image_count_at_max_pages(tmp_path):
     ingest_pdf(pdf, fake, max_pages=2)
     _, parts = fake.calls[0]
     assert sum(1 for p in parts if p["type"] == "image_url") == 2  # capped at max_pages
+
+
+def test_ingest_pdf_uses_markdown_tables(tmp_path):
+    # a table's cell values should survive into the text channel as markdown
+    import pymupdf
+    pdf = tmp_path / "tbl.pdf"
+    doc = pymupdf.open()
+    page = doc.new_page()
+    # draw a simple 2x2 grid with text so pymupdf4llm detects a table
+    page.insert_text((72, 72), "Results table follows.")
+    page.draw_line((60, 100), (300, 100)); page.draw_line((60, 140), (300, 140))
+    page.draw_line((60, 100), (60, 140)); page.draw_line((180, 100), (180, 140)); page.draw_line((300, 100), (300, 140))
+    page.insert_text((70, 125), "threshold"); page.insert_text((190, 125), "0.5927")
+    doc.save(str(pdf)); doc.close()
+    fake = FakeClient([_paperdoc_json()])
+    ingest_pdf(pdf, fake)
+    _, parts = fake.calls[0]
+    blob = " ".join(p.get("text", "") for p in parts if p["type"] == "text")
+    assert "0.5927" in blob  # the cell value reached the model
+
+
+def test_ingest_pdf_fallback_when_markdown_empty(tmp_path, monkeypatch):
+    # if pymupdf4llm yields no text for a page, fall back to get_text(sort=True)
+    import repro.ingestor as ing
+    pdf = tmp_path / "p.pdf"
+    _make_pdf(pdf, text="FALLBACK_MARKER")
+    monkeypatch.setattr(ing, "_markdown_pages", lambda doc, n: [""])  # force empty markdown
+    fake = FakeClient([_paperdoc_json()])
+    ingest_pdf(pdf, fake)
+    _, parts = fake.calls[0]
+    blob = " ".join(p.get("text", "") for p in parts if p["type"] == "text")
+    assert "FALLBACK_MARKER" in blob
