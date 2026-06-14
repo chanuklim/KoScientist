@@ -9,13 +9,18 @@ from repro.schemas import ExecutionResult, PaperDoc, ReproduceResult
 from repro.splits import PaperEntry
 
 PAPERDOC = json.dumps(
-    {"paper_id": "p", "title": "T", "sections": {"intro": "text"}, "equations": [], "tables": [], "figures": []}
+    {"paper_id": "p", "title": "T", "sections": {"intro": "text"},
+     "source_text": "The threshold is 0.5 for the model.",
+     "equations": [], "tables": [], "figures": []}
 )
 RECIPE = json.dumps({
     "governing_model": "m", "numerical_method": "n", "parameters": [], "inputs": [],
-    "target_claims": [{"key": "threshold", "value": 0.5, "tolerance": {"type": "abs", "value": 0.01}}],
+    "target_claims": [{"key": "threshold", "value": 0.5, "tolerance": {"type": "abs", "value": 0.01},
+                       "source_quote": "threshold is 0.5"}],
     "assumptions": [], "confidence": {"target_claims": "high"},
 })
+# claim-critic verification response: keep the (grounded) threshold claim
+VERIFY = json.dumps({"verdicts": [{"key": "threshold", "keep": True, "reason": ""}]})
 RECIPE_NO_CLAIMS = json.dumps({
     "governing_model": "m", "numerical_method": "n", "parameters": [], "inputs": [],
     "target_claims": [], "assumptions": [], "confidence": {},
@@ -45,7 +50,8 @@ class BoomExecutor:
 
 def _make_pdf(path):
     doc = pymupdf.open()
-    doc.new_page().insert_text((72, 72), "threshold half")
+    # text must contain the claim's source_quote so grounding succeeds
+    doc.new_page().insert_text((72, 72), "The threshold is 0.5 for the model.")
     doc.save(str(path))
     doc.close()
 
@@ -65,7 +71,7 @@ def _cfg(tmp_path, **kw):
 
 def test_run_paper_happy_path(tmp_path):
     cfg = _cfg(tmp_path)
-    llm = FakeClient([PAPERDOC, RECIPE, IMPL])
+    llm = FakeClient([PAPERDOC, RECIPE, VERIFY, IMPL])
     status = run_paper(_entry(tmp_path), llm, lambda d: StubExecutor(), cfg)
 
     assert status.failure_stage is None
@@ -82,7 +88,7 @@ def test_run_paper_happy_path(tmp_path):
 
 def test_run_paper_resume_skips_all_llm_work(tmp_path):
     cfg = _cfg(tmp_path)
-    run_paper(_entry(tmp_path), FakeClient([PAPERDOC, RECIPE, IMPL]), lambda d: StubExecutor(), cfg)
+    run_paper(_entry(tmp_path), FakeClient([PAPERDOC, RECIPE, VERIFY, IMPL]), lambda d: StubExecutor(), cfg)
 
     llm = FakeClient([])  # raises if any call is made
     executor = BoomExecutor()
@@ -131,7 +137,7 @@ def test_failed_paper_skipped_on_resume_unless_retry(tmp_path):
 
     # with retry_failed: the failed stage is re-attempted and now succeeds
     cfg_retry = _cfg(tmp_path, retry_failed=True)
-    status = run_paper(_entry(tmp_path), FakeClient([PAPERDOC, RECIPE, IMPL]), lambda d: StubExecutor(), cfg_retry)
+    status = run_paper(_entry(tmp_path), FakeClient([PAPERDOC, RECIPE, VERIFY, IMPL]), lambda d: StubExecutor(), cfg_retry)
     assert status.failure_stage is None
     assert status.repro_status == "reproduced"
 
@@ -140,7 +146,7 @@ def test_run_bench_continues_after_paper_failure(tmp_path, capsys):
     cfg = _cfg(tmp_path)
     papers = [_entry(tmp_path, "a"), _entry(tmp_path, "b")]
     # paper a fails ingest (2 bad responses), paper b succeeds
-    llm = FakeClient(["bad", "bad", PAPERDOC, RECIPE, IMPL])
+    llm = FakeClient(["bad", "bad", PAPERDOC, RECIPE, VERIFY, IMPL])
     statuses = run_bench(cfg, papers, llm, lambda d: StubExecutor())
 
     assert [s.failure_stage for s in statuses] == ["ingest", None]
@@ -151,10 +157,10 @@ def test_run_bench_continues_after_paper_failure(tmp_path, capsys):
 def test_run_bench_resumes_completed_papers(tmp_path):
     cfg = _cfg(tmp_path)
     papers = [_entry(tmp_path, "a"), _entry(tmp_path, "b")]
-    run_paper(papers[0], FakeClient([PAPERDOC, RECIPE, IMPL]), lambda d: StubExecutor(), cfg)
+    run_paper(papers[0], FakeClient([PAPERDOC, RECIPE, VERIFY, IMPL]), lambda d: StubExecutor(), cfg)
 
     # only paper b consumes responses; paper a resumes from disk
-    llm = FakeClient([PAPERDOC, RECIPE, IMPL])
+    llm = FakeClient([PAPERDOC, RECIPE, VERIFY, IMPL])
     statuses = run_bench(cfg, papers, llm, lambda d: StubExecutor())
     assert not llm._responses  # exactly b's three calls were made
     assert [s.repro_status for s in statuses] == ["reproduced", "reproduced"]

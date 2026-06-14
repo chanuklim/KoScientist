@@ -11,6 +11,7 @@ from .executor import Executor
 from .ingestor import ingest_pdf
 from .llm import LLMClient
 from .orchestrator import reproduce
+from .claim_critic import apply_review, verify_claims
 from .recipe_extractor import extract_recipe
 from .recipe_gate import gate_recipe
 from .runstore import RunStore
@@ -139,12 +140,19 @@ def run_paper(
             )
             store.save(entry.paper_key, "paperdoc", paper)
 
-        # recipe
+        # recipe: extract, then verify/filter claims (drop ungrounded or input/
+        # mismatched claims) so only well-grounded results reach reproduction.
         recipe = _try_load(store, entry.paper_key, "recipe", ReproductionRecipe)
         if recipe is not None:
             status.stages["recipe"] = StageRecord(status="skipped_resume")
         else:
-            recipe = _run_stage(status, store, "recipe", lambda: extract_recipe(paper, llm))
+            def _extract_and_verify() -> ReproductionRecipe:
+                raw = extract_recipe(paper, llm)
+                review = verify_claims(paper, raw, llm)
+                store.save(entry.paper_key, "claims_review", review)
+                return apply_review(raw, review)
+
+            recipe = _run_stage(status, store, "recipe", _extract_and_verify)
             store.save(entry.paper_key, "recipe", recipe)
 
         # gate: always recomputed — it is cheap and deterministic, so improving the

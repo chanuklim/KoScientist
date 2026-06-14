@@ -138,6 +138,30 @@ def cmd_reproduce(args: argparse.Namespace, llm=None) -> int:
     return 0 if result.status == "reproduced" else 1
 
 
+def cmd_verify_claims(args: argparse.Namespace, llm=None) -> int:
+    from .claim_critic import apply_review, verify_claims
+
+    llm = llm or _build_llm()
+    try:
+        paper = PaperDoc.model_validate_json(Path(args.paper).read_text())
+        recipe = ReproductionRecipe.model_validate_json(Path(args.recipe).read_text())
+    except FileNotFoundError as exc:
+        print(f"error: input file not found: {exc}", file=sys.stderr)
+        return 2
+    except ValidationError as exc:
+        print(f"error: invalid input: {exc}", file=sys.stderr)
+        return 2
+    review = verify_claims(paper, recipe, llm)
+    filtered = apply_review(recipe, review)
+    if args.out:
+        _write_output(args.out, filtered.model_dump_json(indent=2))
+        print(f"filtered recipe written to {args.out}")
+    print(f"kept {len(review.kept)}/{len(recipe.target_claims)} claims")
+    for d in review.dropped:
+        print(f"  dropped {d['key']}: {d['reason']}")
+    return 0
+
+
 def cmd_gate(args: argparse.Namespace, llm=None) -> int:
     from .recipe_gate import gate_recipe
 
@@ -333,6 +357,12 @@ def main(argv: list[str] | None = None, llm=None) -> int:
     im.add_argument("--recipe", required=True, help="path to the ReproductionRecipe JSON")
     im.add_argument("--out", required=True, help="path to write the CodeArtifact JSON")
     im.set_defaults(func=cmd_implement)
+
+    vc = sub.add_parser("verify-claims", help="filter a recipe's target_claims by source-quote grounding + LLM audit")
+    vc.add_argument("--paper", required=True, help="path to the PaperDoc JSON")
+    vc.add_argument("--recipe", required=True, help="path to the ReproductionRecipe JSON")
+    vc.add_argument("--out", default=None, help="write the filtered recipe to this path")
+    vc.set_defaults(func=cmd_verify_claims)
 
     ga = sub.add_parser("gate", help="run automatic quality checks on a ReproductionRecipe")
     ga.add_argument("--recipe", required=True, help="path to the ReproductionRecipe JSON")

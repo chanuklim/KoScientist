@@ -6,12 +6,12 @@ from repro.cli import main
 from repro.llm import FakeClient
 from repro.splits import make_split, manifest_sha256
 
-from test_bench import IMPL, PAPERDOC, RECIPE
+from test_bench import IMPL, PAPERDOC, RECIPE, VERIFY
 
 
 def _make_pdf(path):
     doc = pymupdf.open()
-    doc.new_page().insert_text((72, 72), "threshold half")
+    doc.new_page().insert_text((72, 72), "The threshold is 0.5 for the model.")
     doc.save(str(path))
     doc.close()
 
@@ -45,7 +45,7 @@ def _run_args(tmp_path, seed_dir, manifest, split_file, *extra):
 
 def test_bench_run_dev_end_to_end(tmp_path, capsys):
     seed_dir, manifest, split_file = _testbed(tmp_path)
-    llm = FakeClient([PAPERDOC, RECIPE, IMPL] * 2)  # 2 dev papers
+    llm = FakeClient([PAPERDOC, RECIPE, VERIFY, IMPL] * 2)  # 2 dev papers
     rc = main(_run_args(tmp_path, seed_dir, manifest, split_file), llm=llm)
     assert rc == 0
     out = capsys.readouterr().out
@@ -57,7 +57,7 @@ def test_bench_run_dev_end_to_end(tmp_path, capsys):
 
 def test_bench_run_limit(tmp_path, capsys):
     seed_dir, manifest, split_file = _testbed(tmp_path)
-    llm = FakeClient([PAPERDOC, RECIPE, IMPL])
+    llm = FakeClient([PAPERDOC, RECIPE, VERIFY, IMPL])
     rc = main(_run_args(tmp_path, seed_dir, manifest, split_file, "--limit", "1"), llm=llm)
     assert rc == 0
     assert "1 papers" in capsys.readouterr().out
@@ -106,7 +106,7 @@ def test_bench_run_missing_split_file_errors(tmp_path, capsys):
 
 def test_bench_report_after_run(tmp_path, capsys):
     seed_dir, manifest, split_file = _testbed(tmp_path)
-    main(_run_args(tmp_path, seed_dir, manifest, split_file), llm=FakeClient([PAPERDOC, RECIPE, IMPL] * 2))
+    main(_run_args(tmp_path, seed_dir, manifest, split_file), llm=FakeClient([PAPERDOC, RECIPE, VERIFY, IMPL] * 2))
     capsys.readouterr()
 
     rc = main(["bench", "report", "--bench-dir", str(tmp_path / "bench")])
@@ -131,3 +131,33 @@ def test_bench_report_rejects_non_bench_dir(tmp_path, capsys):
     rc = main(["bench", "report", "--bench-dir", str(tmp_path)])
     assert rc == 2
     assert "bench_meta" in capsys.readouterr().err
+
+
+def test_verify_claims_cli_filters_and_writes(tmp_path, capsys):
+    paper = tmp_path / "paper.json"
+    paper.write_text(json.dumps({
+        "paper_id": "p", "sections": {}, "source_text": "the threshold is 0.5 here",
+        "equations": [], "tables": [], "figures": [],
+    }))
+    recipe = tmp_path / "recipe.json"
+    recipe.write_text(json.dumps({
+        "governing_model": "m", "numerical_method": "n", "parameters": [], "inputs": [],
+        "target_claims": [
+            {"key": "kept", "value": 0.5, "tolerance": {"type": "abs", "value": 0.01},
+             "source_quote": "threshold is 0.5"},
+            {"key": "dropped", "value": 9.0, "tolerance": {"type": "abs", "value": 0.01},
+             "source_quote": ""},
+        ],
+        "assumptions": [], "confidence": {},
+    }))
+    out = tmp_path / "filtered.json"
+    verify_resp = json.dumps({"verdicts": [{"key": "kept", "keep": True, "reason": ""}]})
+    rc = main(["verify-claims", "--paper", str(paper), "--recipe", str(recipe), "--out", str(out)],
+              llm=FakeClient([verify_resp]))
+    assert rc == 0
+    text = capsys.readouterr().out
+    assert "kept 1/2 claims" in text
+    assert "dropped dropped: no_source_quote" in text
+    from repro.schemas import ReproductionRecipe
+    filtered = ReproductionRecipe.model_validate_json(out.read_text())
+    assert [c.key for c in filtered.target_claims] == ["kept"]
