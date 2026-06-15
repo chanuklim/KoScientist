@@ -43,7 +43,7 @@ class _Clock:
 
 
 def test_reproduce_succeeds_first_try(tmp_path):
-    llm = FakeClient([_impl(value=1.0)])
+    llm = FakeClient([_plan_json(), _impl(value=1.0)])
     res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path)
     assert res.status == "reproduced"
     assert res.iterations_used == 1
@@ -54,7 +54,7 @@ def test_reproduce_succeeds_first_try(tmp_path):
 
 
 def test_reproduce_repairs_numeric_mismatch_then_succeeds(tmp_path):
-    llm = FakeClient([_impl(value=2.0), _impl(value=1.0)])  # wrong, then right
+    llm = FakeClient([_plan_json(), _impl(value=2.0), _impl(value=1.0)])  # wrong, then right
     res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path)
     assert res.status == "reproduced"
     assert res.iterations_used == 2
@@ -64,7 +64,7 @@ def test_reproduce_repairs_numeric_mismatch_then_succeeds(tmp_path):
 
 
 def test_reproduce_repairs_runtime_error_then_succeeds(tmp_path):
-    llm = FakeClient([_impl(raise_it=True), _impl(value=1.0)])
+    llm = FakeClient([_plan_json(), _impl(raise_it=True), _impl(value=1.0)])
     res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path)
     assert res.status == "reproduced"
     assert res.attempts[0].failure_class == "runtime_error"
@@ -83,7 +83,7 @@ def test_build_repair_feedback_withholds_target_values():
 
 
 def test_reproduce_exhausts_iteration_budget(tmp_path):
-    llm = FakeClient([_impl(value=9.0)] * 3)  # always wrong
+    llm = FakeClient([_plan_json()] + [_impl(value=9.0)] * 3)  # always wrong
     res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=3))
     assert res.status == "failed"
     assert res.iterations_used == 3
@@ -92,7 +92,7 @@ def test_reproduce_exhausts_iteration_budget(tmp_path):
 
 
 def test_reproduce_all_runtime_errors_is_unreproducible(tmp_path):
-    llm = FakeClient([_impl(raise_it=True)] * 3)  # every attempt crashes, nothing ever runs ok
+    llm = FakeClient([_plan_json()] + [_impl(raise_it=True)] * 3)  # every attempt crashes, nothing ever runs ok
     res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=3))
     assert res.status == "unreproducible"
     assert res.iterations_used == 3
@@ -102,7 +102,7 @@ def test_reproduce_all_runtime_errors_is_unreproducible(tmp_path):
 def test_reproduce_handles_invalid_implementer_output_without_crashing(tmp_path):
     # the model returns invalid ImplementerOutput; complete_model retries once then raises,
     # so each implement attempt consumes 2 responses. reproduce must NOT propagate the error.
-    llm = FakeClient(["{}"] * 4)  # 2 implement attempts, each fails validation twice
+    llm = FakeClient([_plan_json()] + ["{}"] * 4)  # 1 plan + 2 implement attempts, each fails validation twice
     res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=2))
     assert res.status == "unreproducible"
     assert res.iterations_used == 2
@@ -128,14 +128,14 @@ def test_reproduce_best_attempt_is_returned_not_last(tmp_path):
         )
         return json.dumps({"files": {"main.py": body}, "entrypoint": f"{sys.executable} main.py", "deps": [], "gpu": False})
 
-    llm = FakeClient([_impl_xy(1.0, 9.0), _impl_xy(9.0, 9.0)])  # iter0 score 0.5, iter1 score 0.0
+    llm = FakeClient([_plan_json(), _impl_xy(1.0, 9.0), _impl_xy(9.0, 9.0)])  # iter0 score 0.5, iter1 score 0.0
     res = reproduce(recipe, llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=2))
     assert res.status == "partial"
     assert res.final_verdict.score == 0.5  # best (iter0), not last (iter1)
 
 
 def test_reproduce_stops_on_time_budget(tmp_path):
-    llm = FakeClient([_impl(value=9.0)])  # one attempt then time runs out
+    llm = FakeClient([_plan_json(), _impl(value=9.0)])  # one attempt then time runs out
     clock = _Clock([0.0, 0.0, 1000.0])  # start, iter0 check, iter1 check (over budget)
     res = reproduce(
         _recipe(), llm, LocalSubprocessExecutor(), tmp_path,
@@ -155,7 +155,7 @@ def _echo_impl(value):
 
 
 def test_reproduce_rejects_echo_then_accepts_computed(tmp_path):
-    llm = FakeClient([_echo_impl(1.0), _impl(value=1.0)])  # 하드코딩 → 거부, 계산 → 승인
+    llm = FakeClient([_plan_json(), _echo_impl(1.0), _impl(value=1.0)])  # 하드코딩 → 거부, 계산 → 승인
     res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path)
     assert res.status == "reproduced"
     assert res.iterations_used == 2
@@ -166,7 +166,7 @@ def test_reproduce_rejects_echo_then_accepts_computed(tmp_path):
 
 
 def test_reproduce_all_echo_is_failed_not_reproduced(tmp_path):
-    llm = FakeClient([_echo_impl(1.0)] * 2)
+    llm = FakeClient([_plan_json()] + [_echo_impl(1.0)] * 2)
     res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=2))
     assert res.status == "failed"          # 실행은 됐으나 신뢰 가능한 일치가 없음
     assert all(a.failure_class == "suspected_hardcode" for a in res.attempts)
@@ -193,12 +193,39 @@ def test_reproduce_partial_echo_scores_only_computed_claim(tmp_path):
         "open(os.environ['REPRO_RESULTS_PATH'], 'w').write(json.dumps({'x': x, 'y': y}))\n"
     )
     impl = json.dumps({"files": {"main.py": body}, "entrypoint": f"{sys.executable} main.py", "deps": [], "gpu": False})
-    llm = FakeClient([impl])
+    llm = FakeClient([_plan_json(), impl])
     res = reproduce(_two_claim_recipe(), llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=1))
     assert res.attempts[0].failure_class == "suspected_hardcode"
     assert res.attempts[0].score == 0.5            # only y (1 of 2 equal-weight claims) earns credit
     assert res.attempts[0].verdict_status == "partial"
     assert res.status == "partial"
+
+
+def _plan_json():
+    import json as _j
+    return _j.dumps({"approach": "a", "steps": ["s"], "pitfalls": ["p"]})
+
+
+def test_reproduce_generates_plan_once_and_succeeds(tmp_path):
+    llm = FakeClient([_plan_json(), _impl(value=1.0)])
+    res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path)
+    assert res.status == "reproduced"
+    assert len(llm.calls) == 2  # 1 plan + 1 implement
+
+
+def test_reproduce_reuses_plan_across_repair_attempts(tmp_path):
+    llm = FakeClient([_plan_json(), _impl(value=2.0), _impl(value=1.0)])
+    res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path)
+    assert res.status == "reproduced"
+    assert res.iterations_used == 2
+    assert len(llm.calls) == 3  # 1 plan + 2 implements (plan NOT regenerated)
+
+
+def test_reproduce_falls_back_when_plan_invalid(tmp_path):
+    # plan response malformed (and its single retry) -> plan=None fallback, still implements
+    llm = FakeClient(["not a plan", "still not", _impl(value=1.0)])
+    res = reproduce(_recipe(), llm, LocalSubprocessExecutor(), tmp_path)
+    assert res.status == "reproduced"
 
 
 def test_reproduce_reports_mostly_reproduced_on_exhaustion(tmp_path):
@@ -220,7 +247,7 @@ def test_reproduce_reports_mostly_reproduced_on_exhaustion(tmp_path):
             return ExecutionResult(status="ok", produced=produced)
 
     impl = json.dumps({"files": {"main.py": "pass\n"}, "entrypoint": "python main.py", "deps": [], "gpu": False})
-    res = reproduce(recipe, FakeClient([impl]), FourOfFive(), tmp_path, budget=Budget(max_iterations=1))
+    res = reproduce(recipe, FakeClient([_plan_json(), impl]), FourOfFive(), tmp_path, budget=Budget(max_iterations=1))
     assert res.status == "mostly_reproduced"
     assert res.final_verdict.score == 0.8
     assert res.stop_reason == "budget_iterations"

@@ -5,6 +5,8 @@ from repro.cli import main
 from repro.llm import FakeClient
 from repro.schemas import ReproduceResult
 
+PLAN = json.dumps({"approach": "a", "steps": ["s"], "pitfalls": ["p"]})
+
 
 def _recipe_json(with_claim=True):
     claims = [{"key": "x", "value": 1.0, "tolerance": {"type": "abs", "value": 0.01}}] if with_claim else []
@@ -29,7 +31,7 @@ def test_reproduce_success_returns_zero_and_saves_result(tmp_path):
     recipe.write_text(_recipe_json())
     rc = main(
         ["reproduce", "--recipe", str(recipe), "--run-id", "r1", "--runs-dir", str(tmp_path / "runs")],
-        llm=FakeClient([_impl(2.0), _impl(1.0)]),  # repair then succeed
+        llm=FakeClient([PLAN, _impl(2.0), _impl(1.0)]),  # plan + repair then succeed
     )
     assert rc == 0
     saved = ReproduceResult.model_validate_json((tmp_path / "runs" / "r1" / "reproduce_result.json").read_text())
@@ -43,7 +45,7 @@ def test_reproduce_failure_returns_one(tmp_path):
     rc = main(
         ["reproduce", "--recipe", str(recipe), "--run-id", "r2", "--runs-dir", str(tmp_path / "runs"),
          "--max-iterations", "2"],
-        llm=FakeClient([_impl(9.0), _impl(9.0)]),  # always wrong
+        llm=FakeClient([PLAN, _impl(9.0), _impl(9.0)]),  # plan + always wrong
     )
     assert rc == 1
 

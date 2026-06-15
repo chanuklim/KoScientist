@@ -6,7 +6,7 @@ from repro.cli import main
 from repro.llm import FakeClient
 from repro.splits import make_split, manifest_sha256
 
-from test_bench import IMPL, PAPERDOC, RECIPE, VERIFY
+from test_bench import IMPL, PAPERDOC, PLAN, RECIPE, VERIFY
 
 
 def _make_pdf(path):
@@ -45,7 +45,7 @@ def _run_args(tmp_path, seed_dir, manifest, split_file, *extra):
 
 def test_bench_run_dev_end_to_end(tmp_path, capsys):
     seed_dir, manifest, split_file = _testbed(tmp_path)
-    llm = FakeClient([PAPERDOC, RECIPE, VERIFY, IMPL] * 2)  # 2 dev papers
+    llm = FakeClient([PAPERDOC, RECIPE, VERIFY, PLAN, IMPL] * 2)  # 2 dev papers
     rc = main(_run_args(tmp_path, seed_dir, manifest, split_file), llm=llm)
     assert rc == 0
     out = capsys.readouterr().out
@@ -57,7 +57,7 @@ def test_bench_run_dev_end_to_end(tmp_path, capsys):
 
 def test_bench_run_limit(tmp_path, capsys):
     seed_dir, manifest, split_file = _testbed(tmp_path)
-    llm = FakeClient([PAPERDOC, RECIPE, VERIFY, IMPL])
+    llm = FakeClient([PAPERDOC, RECIPE, VERIFY, PLAN, IMPL])
     rc = main(_run_args(tmp_path, seed_dir, manifest, split_file, "--limit", "1"), llm=llm)
     assert rc == 0
     assert "1 papers" in capsys.readouterr().out
@@ -106,7 +106,7 @@ def test_bench_run_missing_split_file_errors(tmp_path, capsys):
 
 def test_bench_report_after_run(tmp_path, capsys):
     seed_dir, manifest, split_file = _testbed(tmp_path)
-    main(_run_args(tmp_path, seed_dir, manifest, split_file), llm=FakeClient([PAPERDOC, RECIPE, VERIFY, IMPL] * 2))
+    main(_run_args(tmp_path, seed_dir, manifest, split_file), llm=FakeClient([PAPERDOC, RECIPE, VERIFY, PLAN, IMPL] * 2))
     capsys.readouterr()
 
     rc = main(["bench", "report", "--bench-dir", str(tmp_path / "bench")])

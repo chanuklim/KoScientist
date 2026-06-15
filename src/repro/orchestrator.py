@@ -9,6 +9,7 @@ from pydantic import ValidationError
 from .critic import find_echoed_outputs
 from .executor import Executor
 from .implementer import implement_recipe
+from .planner import make_plan
 from .llm import LLMClient
 from .schemas import (
     Attempt,
@@ -79,6 +80,13 @@ def reproduce(
     stop_reason = "budget_iterations"
     start = monotonic()
 
+    # One blind, method-level plan, reused across repair attempts. Planning failure
+    # is non-fatal: fall back to plan=None (the pre-plan code path).
+    try:
+        plan = make_plan(recipe, llm)
+    except ValidationError:
+        plan = None
+
     for i in range(budget.max_iterations):
         if monotonic() - start > budget.max_wall_time_s:
             stop_reason = "budget_time"
@@ -88,7 +96,7 @@ def reproduce(
         # after retry). Record it as a structured attempt and keep going rather than
         # crashing the loop — the caller always gets a ReproduceResult.
         try:
-            artifact = implement_recipe(recipe, llm, feedback=feedback)
+            artifact = implement_recipe(recipe, llm, feedback=feedback, plan=plan)
         except ValidationError as exc:
             attempt = Attempt(
                 index=i,
