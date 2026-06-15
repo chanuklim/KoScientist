@@ -72,11 +72,18 @@ def _blinded_recipe_json(recipe: ReproductionRecipe) -> str:
     return text
 
 
-def implement_recipe(recipe: ReproductionRecipe, llm: LLMClient, *, feedback: str | None = None) -> CodeArtifact:
+def implement_recipe(recipe: ReproductionRecipe, llm: LLMClient, *,
+                     feedback: str | None = None, plan=None) -> CodeArtifact:
     output_keys = [c.key for c in recipe.target_claims]
     keys_text = ", ".join(output_keys) or "(no target claims)"
     instructions = IMPLEMENT_INSTRUCTIONS.replace("__KEYS__", keys_text)
     text = instructions + _blinded_recipe_json(recipe)
+    if plan is not None:
+        text += (
+            "\n\nIMPLEMENTATION PLAN (follow it):\nApproach: " + plan.approach
+            + "\nSteps:\n" + "\n".join(f"- {s}" for s in plan.steps)
+            + "\nPitfalls to avoid:\n" + "\n".join(f"- {p}" for p in plan.pitfalls)
+        )
     if feedback:
         text += "\n\nPREVIOUS ATTEMPT FEEDBACK (fix these issues):\n" + feedback
     user_parts = [{"type": "text", "text": text}]
