@@ -132,3 +132,46 @@ def test_apply_review_replaces_target_claims():
     out = apply_review(recipe, review)
     assert [c.key for c in out.target_claims] == ["a"]
     assert out.governing_model == recipe.governing_model  # rest unchanged
+
+
+# --- restates_param hint ---
+
+from repro.schemas import Parameter
+
+
+def test_restates_param_hint_in_prompt():
+    paper = _paper("the mean degree is set to 2.5; the threshold p_c = 0.59 follows")
+    recipe = _recipe([_claim("p_c", 0.59, "p_c = 0.59"), _claim("mean_degree", 2.5, "mean degree is set to 2.5")])
+    recipe = recipe.model_copy(update={"parameters": [Parameter(name="k_mean", value="2.5")]})
+    llm = FakeClient([_verify_response([
+        {"key": "p_c", "keep": True, "reason": ""},
+        {"key": "mean_degree", "keep": False, "reason": "is_input"},
+    ])])
+    review = verify_claims(paper, recipe, llm)
+    _, parts = llm.calls[0]
+    blob = " ".join(p["text"] for p in parts if p["type"] == "text")
+    assert '"restates_param": "k_mean"' in blob   # mean_degree(2.5) flagged as matching param k_mean
+    assert {c.key for c in review.kept} == {"p_c"}
+    assert {d["key"] for d in review.dropped} == {"mean_degree"}
+
+
+def test_restates_param_empty_when_no_match():
+    paper = _paper("p_c = 0.59 is the computed threshold")
+    recipe = _recipe([_claim("p_c", 0.59, "p_c = 0.59")])
+    recipe = recipe.model_copy(update={"parameters": [Parameter(name="size", value="1000")]})
+    llm = FakeClient([_verify_response([{"key": "p_c", "keep": True, "reason": ""}])])
+    review = verify_claims(paper, recipe, llm)
+    _, parts = llm.calls[0]
+    blob = " ".join(p["text"] for p in parts if p["type"] == "text")
+    assert '"restates_param": ""' in blob
+    assert {c.key for c in review.kept} == {"p_c"}
+
+
+def test_param_matching_result_kept_when_llm_keeps():
+    # duplication/coincidence: claim value equals a param but the LLM judges it a result -> keep
+    paper = _paper("the dynamic exponent z = 6.25 is measured from the MSD")
+    recipe = _recipe([_claim("dynamic_exponent", 6.25, "dynamic exponent z = 6.25")])
+    recipe = recipe.model_copy(update={"parameters": [Parameter(name="z_param", value="6.25")]})
+    llm = FakeClient([_verify_response([{"key": "dynamic_exponent", "keep": True, "reason": ""}])])
+    review = verify_claims(paper, recipe, llm)
+    assert {c.key for c in review.kept} == {"dynamic_exponent"}  # not auto-dropped despite param match

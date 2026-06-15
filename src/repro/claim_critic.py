@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import unicodedata
 
@@ -36,6 +37,22 @@ def quote_grounded(quote: str, paper_text: str) -> bool:
     return normalize_text(quote) in normalize_text(paper_text)
 
 
+def _restates_param(value: float, recipe: ReproductionRecipe) -> str:
+    """Name of an input parameter whose numeric value equals this claim's value
+    (a soft 'is this an input restated as a result?' hint for the LLM). Zero is
+    exempt (ubiquitous); returns '' if no match."""
+    if value == 0.0:
+        return ""
+    for p in recipe.parameters:
+        try:
+            pv = float(p.value)
+        except ValueError:
+            continue
+        if pv != 0.0 and math.isclose(value, pv, rel_tol=1e-9):
+            return p.name
+    return ""
+
+
 class ClaimReview(BaseModel):
     kept: list[TargetClaim] = Field(default_factory=list)
     dropped: list[dict] = Field(default_factory=list)  # [{"key":..., "reason":...}]
@@ -59,7 +76,12 @@ VERIFY_SYSTEM = (
     "named by the key. Each candidate has a quote_found flag: when it is false the "
     "source_quote was not located verbatim (the extractor may have paraphrased) — do "
     "NOT auto-reject; instead verify the value directly against the paper text and keep "
-    "it if the paper genuinely reports this result. Otherwise keep=false with a short "
+    "it if the paper genuinely reports this result. "
+    "Each candidate also has restates_param: when non-empty, the claim's value "
+    "equals that input parameter — set keep=false, reason=is_input ONLY if the claim "
+    "is genuinely an input the reproduction sets; keep it if the paper COMPUTES it as "
+    "a result that merely coincides with (or is duplicated as) that parameter. "
+    "Otherwise keep=false with a short "
     "reason (is_input | value_mismatch | key_mismatch). Reply with a single JSON object."
 )
 
@@ -103,7 +125,8 @@ def verify_claims(paper: PaperDoc, recipe: ReproductionRecipe, llm: LLMClient) -
 
     claims_json = json.dumps(
         [{"key": c.key, "value": c.value, "units": c.units, "source_quote": c.source_quote,
-          "quote_found": quote_grounded(c.source_quote, paper_text)}
+          "quote_found": quote_grounded(c.source_quote, paper_text),
+          "restates_param": _restates_param(c.value, recipe)}
          for c in survivors],
         ensure_ascii=False,
     )
