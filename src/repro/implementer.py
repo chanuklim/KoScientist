@@ -33,9 +33,9 @@ IMPLEMENT_INSTRUCTIONS = (
     "A parameter with \"free\": true is not fixed by the paper — choose a sensible "
     "standard value (e.g. a large system size, enough realizations); the target "
     "results are typically asymptotic/limit values; use a value large enough that the result has converged. "
-    "Each target_claim has a definition describing exactly what the quantity is — "
-    "its normalization, sign convention, units, and how it is measured/computed; "
-    "implement each result to match its definition precisely. "
+    "When a target_claim includes a definition, it describes exactly what the "
+    "quantity is — its normalization, sign convention, units, and how it is "
+    "measured/computed; implement that result to match its definition precisely. "
     "Write the results to that file (do not only print them). Output JSON only.\n\n"
     "RECIPE JSON:\n"
 )
