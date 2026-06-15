@@ -72,6 +72,10 @@ VERIFY_SYSTEM = (
     "You audit candidate reproduction target_claims against the paper text. For each "
     "claim decide keep=true only if ALL hold: (a) it is a quantity the paper COMPUTED, "
     "measured, or reported as a RESULT (not an input the reproduction would SET); "
+    "and it is a quantity the paper's OWN method computes or measures (a reproducible "
+    "result), NOT a descriptive fact about a cited study or dataset (e.g. a cited "
+    "work's network size, a dataset's sample count, a reported hardware/CPU time) — "
+    "drop those with reason=descriptive_fact; "
     "(b) the paper actually states this numeric value; (c) it describes the quantity "
     "named by the key. Each candidate has a quote_found flag: when it is false the "
     "source_quote was not located verbatim (the extractor may have paraphrased) — do "
@@ -82,7 +86,8 @@ VERIFY_SYSTEM = (
     "is genuinely an input the reproduction sets; keep it if the paper COMPUTES it as "
     "a result that merely coincides with (or is duplicated as) that parameter. "
     "Otherwise keep=false with a short "
-    "reason (is_input | value_mismatch | key_mismatch). Reply with a single JSON object."
+    "reason (is_input | value_mismatch | key_mismatch | descriptive_fact). "
+    "Reply with a single JSON object."
 )
 
 VERIFY_INSTRUCTIONS = (

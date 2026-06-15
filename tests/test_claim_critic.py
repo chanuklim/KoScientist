@@ -167,6 +167,35 @@ def test_restates_param_empty_when_no_match():
     assert {c.key for c in review.kept} == {"p_c"}
 
 
+def test_descriptive_fact_claim_dropped():
+    # a cited-study dataset size is a descriptive fact, not a reproducible result
+    paper = _paper("Klovdahl (1985) studied a contact network of 40 individuals.")
+    recipe = _recipe([_claim("cited_network_size", 40.0, "network of 40 individuals")])
+    llm = FakeClient([_verify_response([
+        {"key": "cited_network_size", "keep": False, "reason": "descriptive_fact"},
+    ])])
+    review = verify_claims(paper, recipe, llm)
+    assert {c.key for c in review.kept} == set()
+    assert review.dropped[0]["reason"] == "descriptive_fact"
+
+
+def test_computed_result_claim_kept_alongside_descriptive_axis():
+    paper = _paper("We compute the percolation threshold p_c = 0.59 for this lattice.")
+    recipe = _recipe([_claim("p_c", 0.59, "percolation threshold p_c = 0.59")])
+    llm = FakeClient([_verify_response([{"key": "p_c", "keep": True, "reason": ""}])])
+    review = verify_claims(paper, recipe, llm)
+    assert {c.key for c in review.kept} == {"p_c"}
+
+
+def test_descriptive_fact_instruction_in_prompt():
+    paper = _paper("p_c = 0.59 is the computed threshold")
+    recipe = _recipe([_claim("p_c", 0.59, "p_c = 0.59")])
+    llm = FakeClient([_verify_response([{"key": "p_c", "keep": True, "reason": ""}])])
+    verify_claims(paper, recipe, llm)
+    system, _ = llm.calls[0]
+    assert "descriptive_fact" in system
+
+
 def test_param_matching_result_kept_when_llm_keeps():
     # duplication/coincidence: claim value equals a param but the LLM judges it a result -> keep
     paper = _paper("the dynamic exponent z = 6.25 is measured from the MSD")
