@@ -89,6 +89,25 @@ def test_prompt_requests_source_quote():
     assert "verbatim" in EXTRACT_INSTRUCTIONS.lower()
 
 
+def test_extract_recipe_round_trips_definition():
+    rj = json.dumps({
+        "governing_model": "g",
+        "numerical_method": "m",
+        "parameters": [],
+        "inputs": [],
+        "target_claims": [
+            {"key": "gamma", "value": 2.5, "units": "",
+             "tolerance": {"type": "abs", "value": 0.1}, "source": "Eq 3",
+             "definition": "degree exponent in P(k) ~ k^-gamma, positive"}
+        ],
+        "assumptions": [],
+        "confidence": {"target_claims": "high"},
+    })
+    fake = FakeClient([rj])
+    recipe = extract_recipe(_paper(), fake)
+    assert recipe.target_claims[0].definition == "degree exponent in P(k) ~ k^-gamma, positive"
+
+
 def test_prompt_requests_free_classification():
     from repro.recipe_extractor import EXTRACT_INSTRUCTIONS, extract_recipe
     from repro.schemas import PaperDoc
