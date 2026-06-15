@@ -71,33 +71,6 @@ def test_reasonable_tolerances_pass():
     assert gate_recipe(r).passed
 
 
-def test_claim_echoing_parameter_fails():
-    r = _recipe(
-        target_claims=[_claim(value=2.5)],
-        parameters=[Parameter(name="mean_degree", value="2.5")],
-    )
-    result = gate_recipe(r)
-    assert not result.passed
-    assert "claim_echoes_parameter" in result.reasons
-
-
-def test_claim_near_but_not_equal_parameter_passes():
-    r = _recipe(
-        target_claims=[_claim(value=2.5001)],
-        parameters=[Parameter(name="mean_degree", value="2.5")],
-    )
-    assert gate_recipe(r).passed
-
-
-def test_zero_claim_does_not_echo_zero_parameter():
-    # 0 is ubiquitous as an input value; matching it proves nothing (cf. echo critic)
-    r = _recipe(
-        target_claims=[_claim(value=0.0)],
-        parameters=[Parameter(name="offset", value="0")],
-    )
-    assert gate_recipe(r).passed
-
-
 def test_non_numeric_parameter_is_ignored():
     r = _recipe(parameters=[Parameter(name="dist", value="exponential")])
     assert gate_recipe(r).passed

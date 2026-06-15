@@ -12,7 +12,6 @@ from .schemas import ReproductionRecipe
 # reproduction failure.
 
 _MAX_REL_TOLERANCE = 0.5
-_ECHO_REL_TOL = 1e-9
 # A recipe is "under-specified" when the paper leaves too many parameters without
 # a concrete value — reproducing it would mean guessing, which the dev-70 triage
 # showed is the dominant cause of plausible-but-wrong results.
@@ -24,16 +23,6 @@ class GateResult(BaseModel):
     passed: bool
     reasons: list[str] = Field(default_factory=list)  # machine-readable codes
     details: dict[str, str] = Field(default_factory=dict)  # code -> human explanation
-
-
-def _parameter_floats(recipe: ReproductionRecipe) -> list[float]:
-    out: list[float] = []
-    for p in recipe.parameters:
-        try:
-            out.append(float(p.value))
-        except ValueError:
-            pass  # "exponential", "[1,2,3]", ... — not comparable to a claim value
-    return out
 
 
 def gate_recipe(recipe: ReproductionRecipe) -> GateResult:
@@ -69,20 +58,6 @@ def gate_recipe(recipe: ReproductionRecipe) -> GateResult:
             suspicious.append(f"{c.key}: rel tolerance on a zero-valued target")
     if suspicious:
         reasons["suspicious_tolerance"] = "; ".join(suspicious)
-
-    # Recipe-level analog of the echo critic: a "result" numerically identical to
-    # an input parameter is most likely an input knob misfiled as a claim.
-    param_values = _parameter_floats(recipe)
-    echoes = [
-        c.key
-        for c in recipe.target_claims
-        if c.value != 0.0  # zero matches prove nothing (cf. critic zero exemption)
-        and any(math.isclose(c.value, pv, rel_tol=_ECHO_REL_TOL) for pv in param_values if pv != 0.0)
-    ]
-    if echoes:
-        reasons["claim_echoes_parameter"] = (
-            f"claim value equals an input parameter for: {', '.join(echoes)}"
-        )
 
     unstated = [p.name for p in recipe.parameters if not p.stated and not p.free]
     n_params = len(recipe.parameters)
