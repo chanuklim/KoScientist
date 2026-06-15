@@ -69,6 +69,11 @@ def test_implement_injects_plan_without_leaking_values():
     assert "0.7317" not in blob  # plan injection must not reintroduce the target value
 
 
+def test_implement_prompt_notes_free_parameters():
+    from repro.implementer import IMPLEMENT_INSTRUCTIONS
+    assert "free" in IMPLEMENT_INSTRUCTIONS
+
+
 def test_implemented_artifact_runs_and_verifies(tmp_path):
     recipe = _recipe([("threshold", 0.5)])
     program = (

@@ -30,6 +30,9 @@ IMPLEMENT_INSTRUCTIONS = (
     "system sizes, grid resolutions, and realization counts accordingly, and "
     "prefer analytic or deterministic numerical methods over brute-force "
     "simulation when the recipe permits. "
+    "A parameter with \"free\": true is not fixed by the paper — choose a sensible "
+    "standard value (e.g. a large system size, enough realizations); the target "
+    "results are asymptotic/limit values robust to the exact choice. "
     "Write the results to that file (do not only print them). Output JSON only.\n\n"
     "RECIPE JSON:\n"
 )
