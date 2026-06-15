@@ -87,3 +87,21 @@ def test_prompt_requests_source_quote():
     from repro.recipe_extractor import extract_recipe, EXTRACT_INSTRUCTIONS
     assert "source_quote" in EXTRACT_INSTRUCTIONS
     assert "verbatim" in EXTRACT_INSTRUCTIONS.lower()
+
+
+def test_prompt_requests_free_classification():
+    from repro.recipe_extractor import EXTRACT_INSTRUCTIONS, extract_recipe
+    from repro.schemas import PaperDoc
+    from repro.llm import FakeClient
+    import json
+    assert "free" in EXTRACT_INSTRUCTIONS
+    recipe_json = json.dumps({
+        "governing_model": "m", "numerical_method": "n",
+        "parameters": [
+            {"name": "k", "value": "3.0", "units": "", "stated": True, "free": False},
+            {"name": "N", "value": "system size", "units": "", "stated": False, "free": True},
+        ],
+        "inputs": [], "target_claims": [], "assumptions": [], "confidence": {},
+    })
+    recipe = extract_recipe(PaperDoc(paper_id="p"), FakeClient([recipe_json]))
+    assert recipe.parameters[1].free is True and recipe.parameters[1].stated is False
