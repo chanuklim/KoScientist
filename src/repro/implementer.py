@@ -33,6 +33,9 @@ IMPLEMENT_INSTRUCTIONS = (
     "A parameter with \"free\": true is not fixed by the paper — choose a sensible "
     "standard value (e.g. a large system size, enough realizations); the target "
     "results are typically asymptotic/limit values; use a value large enough that the result has converged. "
+    "Each target_claim has a definition describing exactly what the quantity is — "
+    "its normalization, sign convention, units, and how it is measured/computed; "
+    "implement each result to match its definition precisely. "
     "Write the results to that file (do not only print them). Output JSON only.\n\n"
     "RECIPE JSON:\n"
 )
@@ -57,7 +60,8 @@ def _blinded_recipe_json(recipe: ReproductionRecipe) -> str:
     recipe (parameters, assumptions, ...) are masked too."""
     data = recipe.model_dump()
     data["target_claims"] = [
-        {"key": c.key, "units": c.units, "source": c.source} for c in recipe.target_claims
+        {"key": c.key, "units": c.units, "source": c.source, "definition": c.definition}
+        for c in recipe.target_claims
     ]
     text = json.dumps(data, indent=2, ensure_ascii=False)
     for c in recipe.target_claims:

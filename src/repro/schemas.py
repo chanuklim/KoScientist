@@ -20,6 +20,10 @@ class TargetClaim(BaseModel):
     # ground the claim (the claim critic checks it appears in the paper). Default ""
     # keeps legacy recipes valid.
     source_quote: str = ""
+    # qualitative definition of the quantity (normalization, sign convention, units,
+    # ratio-vs-count, how it is measured/computed) — NO numeric value. Passed to the
+    # implementer (blind-safe) so it computes the right quantity. Default "" for legacy.
+    definition: str = ""
     importance: Literal["primary", "secondary"] = "primary"
 
 

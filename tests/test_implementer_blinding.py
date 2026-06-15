@@ -58,6 +58,46 @@ def test_scrub_does_not_corrupt_other_numbers():
     assert "10.5" in blob                     # 무관한 숫자는 그대로
 
 
+def test_definition_reaches_implementer_but_value_still_blinded():
+    recipe = ReproductionRecipe(
+        governing_model="m",
+        numerical_method="n",
+        target_claims=[
+            TargetClaim(
+                key="gamma", value=2.5, units="",
+                tolerance=Tolerance(type="abs", value=0.1), source="Eq 3",
+                definition="degree exponent in P(k) ~ k^-gamma, reported as a positive number",
+            )
+        ],
+    )
+    fake = FakeClient([_impl_json()])
+    implement_recipe(recipe, fake)
+    blob = _blob(fake)
+    assert "degree exponent in P(k)" in blob   # definition is passed to the implementer
+    assert "2.5" not in blob                    # target value still withheld
+    assert "0.1" not in blob                    # tolerance still withheld
+
+
+def test_value_accidentally_inside_definition_is_scrubbed():
+    recipe = ReproductionRecipe(
+        governing_model="m",
+        numerical_method="n",
+        target_claims=[
+            TargetClaim(
+                key="qc", value=0.7317,
+                tolerance=Tolerance(type="abs", value=0.02),
+                definition="critical occupation probability; note it is about 0.7317 here",
+            )
+        ],
+    )
+    fake = FakeClient([_impl_json()])
+    implement_recipe(recipe, fake)
+    blob = _blob(fake)
+    assert "0.7317" not in blob                  # value leaked into definition is scrubbed
+    assert "[withheld]" in blob
+    assert "critical occupation probability" in blob  # the definition text itself survives
+
+
 def test_integer_valued_claim_does_not_scrub_unrelated_integers():
     # value=3.0의 :g 형태("3")가 무관한 독립 정수(Fig 3, 3 dimensions)를
     # 마스킹하면 recipe가 망가진다 — 소수 표기 "3.0"만 마스킹해야 한다.
