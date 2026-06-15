@@ -108,6 +108,12 @@ def test_extract_recipe_round_trips_definition():
     assert recipe.target_claims[0].definition == "degree exponent in P(k) ~ k^-gamma, positive"
 
 
+def test_prompt_requests_definition():
+    from repro.recipe_extractor import EXTRACT_INSTRUCTIONS
+    assert "definition" in EXTRACT_INSTRUCTIONS
+    assert "MUST NOT contain the numeric value" in EXTRACT_INSTRUCTIONS  # blinding constraint stated
+
+
 def test_prompt_requests_free_classification():
     from repro.recipe_extractor import EXTRACT_INSTRUCTIONS, extract_recipe
     from repro.schemas import PaperDoc
