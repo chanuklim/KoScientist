@@ -121,8 +121,8 @@ def test_multiple_reasons_accumulate():
     assert all(code in result.details for code in result.reasons)
 
 
-def _param(name, stated=True):
-    return Parameter(name=name, value=("1.0" if stated else "not stated"), stated=stated)
+def _param(name, stated=True, free=False):
+    return Parameter(name=name, value=("1.0" if stated else "not stated"), stated=stated, free=free)
 
 
 def test_under_specified_absolute_threshold():
@@ -159,3 +159,23 @@ def test_under_specified_exact_half_boundary():
     # 2 of 4 unstated -> exactly 50% -> flags (>= rule); pins the boundary
     r = _recipe(parameters=[_param("a", False), _param("b", False), _param("c"), _param("d")])
     assert "under_specified" in gate_recipe(r).reasons
+
+
+def test_free_unstated_params_not_counted_under_specified():
+    r = _recipe(parameters=[_param("N", False, free=True), _param("reps", False, free=True),
+                            _param("L", False, free=True)])
+    assert "under_specified" not in gate_recipe(r).reasons
+
+
+def test_required_missing_still_gated_with_free_present():
+    r = _recipe(parameters=[_param("a", False), _param("b", False), _param("c", False),
+                            _param("N", False, free=True)])
+    res = gate_recipe(r)
+    assert "under_specified" in res.reasons
+    assert "a" in res.details["under_specified"] and "N" not in res.details["under_specified"]
+
+
+def test_free_below_threshold_required_passes():
+    r = _recipe(parameters=[_param("b", False), _param("N", False, free=True),
+                            _param("c"), _param("d")])
+    assert "under_specified" not in gate_recipe(r).reasons

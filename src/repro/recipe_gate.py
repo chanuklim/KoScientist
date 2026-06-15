@@ -84,7 +84,7 @@ def gate_recipe(recipe: ReproductionRecipe) -> GateResult:
             f"claim value equals an input parameter for: {', '.join(echoes)}"
         )
 
-    unstated = [p.name for p in recipe.parameters if not p.stated]
+    unstated = [p.name for p in recipe.parameters if not p.stated and not p.free]
     n_params = len(recipe.parameters)
     if len(unstated) >= _MIN_UNSTATED_ABS or (
         len(unstated) >= 2 and len(unstated) >= _MIN_UNSTATED_FRAC * n_params
