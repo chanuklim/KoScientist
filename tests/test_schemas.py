@@ -94,3 +94,9 @@ def test_parameter_free_defaults_false():
     assert p.free is False
     p2 = Parameter(name="N", value="system size", stated=False, free=True)
     assert p2.free is True and p2.stated is False
+
+
+def test_parameter_free_coerced_false_when_stated():
+    from repro.schemas import Parameter
+    p = Parameter(name="k", value="3.0", stated=True, free=True)
+    assert p.free is False  # free is meaningless for a stated value; coerced off

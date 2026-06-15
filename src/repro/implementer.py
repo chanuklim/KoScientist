@@ -32,7 +32,7 @@ IMPLEMENT_INSTRUCTIONS = (
     "simulation when the recipe permits. "
     "A parameter with \"free\": true is not fixed by the paper — choose a sensible "
     "standard value (e.g. a large system size, enough realizations); the target "
-    "results are asymptotic/limit values robust to the exact choice. "
+    "results are typically asymptotic/limit values; use a value large enough that the result has converged. "
     "Write the results to that file (do not only print them). Output JSON only.\n\n"
     "RECIPE JSON:\n"
 )

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class Tolerance(BaseModel):
@@ -126,6 +126,12 @@ class Parameter(BaseModel):
     # realization count), False if it is a required constant the paper omitted.
     # Default False -> legacy unstated params count as required (current behavior).
     free: bool = False
+
+    @model_validator(mode="after")
+    def _free_only_when_unstated(self):
+        if self.stated and self.free:
+            self.free = False
+        return self
 
 
 class RecipeInput(BaseModel):

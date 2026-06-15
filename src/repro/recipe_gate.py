@@ -90,8 +90,8 @@ def gate_recipe(recipe: ReproductionRecipe) -> GateResult:
         len(unstated) >= 2 and len(unstated) >= _MIN_UNSTATED_FRAC * n_params
     ):
         reasons["under_specified"] = (
-            f"{len(unstated)}/{n_params} parameters have no stated value "
-            f"(would require guessing): {', '.join(unstated)}"
+            f"{len(unstated)} required parameter(s) have no stated value "
+            f"(would require guessing), of {n_params} total: {', '.join(unstated)}"
         )
 
     return GateResult(passed=not reasons, reasons=sorted(reasons), details=reasons)
