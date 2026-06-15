@@ -121,6 +121,11 @@ class Parameter(BaseModel):
     # False when the paper does not state a concrete value (value then holds a
     # description, not a number). Default True keeps legacy recipes unchanged.
     stated: bool = True
+    # Only meaningful when stated is False: True if the reproduction may freely
+    # choose this value (a sweep/control/limit variable like system size or
+    # realization count), False if it is a required constant the paper omitted.
+    # Default False -> legacy unstated params count as required (current behavior).
+    free: bool = False
 
 
 class RecipeInput(BaseModel):

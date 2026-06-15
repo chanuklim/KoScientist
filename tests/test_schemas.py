@@ -86,3 +86,11 @@ def test_target_claim_source_quote_defaults_empty():
     c2 = TargetClaim(key="b", value=1.0, tolerance=Tolerance(type="abs", value=0.1),
                      source_quote="the critical point p_c = 0.59")
     assert "0.59" in c2.source_quote
+
+
+def test_parameter_free_defaults_false():
+    from repro.schemas import Parameter
+    p = Parameter(name="k", value="3.0")
+    assert p.free is False
+    p2 = Parameter(name="N", value="system size", stated=False, free=True)
+    assert p2.free is True and p2.stated is False
