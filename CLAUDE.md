@@ -77,4 +77,6 @@ Scoring is importance-weighted (`primary`=2, `secondary`=1 in `verifier.py`): a 
 
 ### Orchestrator semantics (`src/repro/orchestrator.py`)
 
+Before the repair loop, `reproduce()` generates one blind implementation plan (`planner.make_plan`, built from the value-withheld recipe) and passes it to every `implement_recipe` attempt; planning failure falls back to no plan. The plan is method-level (approach/steps/pitfalls) and never contains target values, so blinding holds.
+
 `reproduce()` never raises on bad LLM output — every attempt becomes a structured `Attempt` and the caller always gets a `ReproduceResult`. It early-returns only on a full `reproduced` (weighted score 1.0); on budget exhaustion it reports the *best* executed attempt by weighted score (status/verdict/artifact mutually consistent). "unreproducible" is reserved for runs where nothing ever executed. Echoed claims are already scored as failed, so a partly-hardcoded attempt simply has a lower honest score.
