@@ -81,6 +81,13 @@ def test_implement_instructions_state_300s_and_determinism():
     assert "Monte" in IMPLEMENT_INSTRUCTIONS           # deterministic-vs-stochastic steering present
 
 
+def test_implement_instructions_self_consistency_and_anti_default():
+    from repro.implementer import IMPLEMENT_INSTRUCTIONS
+    assert "physically sensible" in IMPLEMENT_INSTRUCTIONS
+    assert "[0, 1]" in IMPLEMENT_INSTRUCTIONS
+    assert "textbook-default" in IMPLEMENT_INSTRUCTIONS
+
+
 def test_implemented_artifact_runs_and_verifies(tmp_path):
     recipe = _recipe([("threshold", 0.5)])
     program = (
