@@ -154,4 +154,5 @@ def test_extract_recipe_round_trips_conditions():
 def test_prompt_requests_conditions_and_sweep_classification():
     from repro.recipe_extractor import EXTRACT_INSTRUCTIONS
     assert "conditions" in EXTRACT_INSTRUCTIONS                      # #1 conditions asked for
+    assert "never the result value" in EXTRACT_INSTRUCTIONS          # #1 conditions blinding pinned
     assert "control variable" in EXTRACT_INSTRUCTIONS               # #2 sweep guidance present
