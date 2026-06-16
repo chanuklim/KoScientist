@@ -6,7 +6,7 @@ from typing import Callable, Optional
 
 from pydantic import ValidationError
 
-from .critic import find_echoed_outputs
+from .critic import find_collapsed_outputs, find_echoed_outputs
 from .executor import Executor
 from .implementer import implement_recipe
 from .planner import make_plan
@@ -155,6 +155,12 @@ def reproduce(
             )
         else:
             feedback = _build_repair_feedback(artifact, result, verdict)
+        collapsed = find_collapsed_outputs(result.produced) if result.status == "ok" else []
+        if collapsed:
+            feedback += (
+                "\n\nThese output keys hold identical values but are distinct quantities — "
+                "compute each separately: " + ", ".join(collapsed) + "."
+            )
         attempt.repair_feedback = feedback[:_FEEDBACK_LOG_CHARS]
 
     # On exhaustion, report the BEST executed attempt so status, final_verdict and

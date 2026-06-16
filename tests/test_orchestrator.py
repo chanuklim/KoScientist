@@ -201,6 +201,30 @@ def test_reproduce_partial_echo_scores_only_computed_claim(tmp_path):
     assert res.status == "partial"
 
 
+def test_collapsed_outputs_hint_reaches_next_attempt(tmp_path):
+    from repro.implementer import IMPLEMENT_SYSTEM
+    recipe = ReproductionRecipe(
+        governing_model="m", numerical_method="n",
+        target_claims=[
+            TargetClaim(key="x", value=1.0, tolerance=Tolerance(type="abs", value=0.01)),
+            TargetClaim(key="y", value=2.0, tolerance=Tolerance(type="abs", value=0.01)),
+        ],
+    )
+    collide = json.dumps({
+        "files": {"main.py":
+            "import json, os\n"
+            "open(os.environ['REPRO_RESULTS_PATH'],'w').write(json.dumps({'x': 0.5, 'y': 0.5}))\n"},
+        "entrypoint": f"{sys.executable} main.py", "deps": [], "gpu": False})
+    # plan, attempt0 (collapsed outputs), attempt1 (same; only its prompt is inspected)
+    llm = FakeClient([_plan_json(), collide, collide])
+    reproduce(recipe, llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=2))
+    impl_calls = [parts for (system, parts) in llm.calls if system == IMPLEMENT_SYSTEM]
+    blob = " ".join(p["text"] for p in impl_calls[-1] if p["type"] == "text")
+    assert "compute each separately" in blob          # collapse hint reached the repair prompt
+    assert "x" in blob and "y" in blob                # the collapsed keys are named
+    assert "1.0" not in blob and "2.0" not in blob    # blinding: hint adds no target values
+
+
 def _plan_json():
     import json as _j
     return _j.dumps({"approach": "a", "steps": ["s"], "pitfalls": ["p"]})
