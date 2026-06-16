@@ -78,6 +78,26 @@ def test_definition_reaches_implementer_but_value_still_blinded():
     assert "0.1" not in blob                    # tolerance still withheld
 
 
+def test_conditions_reach_implementer_but_value_still_blinded():
+    recipe = ReproductionRecipe(
+        governing_model="m",
+        numerical_method="n",
+        target_claims=[
+            TargetClaim(
+                key="tau_c", value=6.33, units="",
+                tolerance=Tolerance(type="abs", value=0.01), source="Fig 2a",
+                conditions="kappa=2.1, r=0.15, tau swept",
+            )
+        ],
+    )
+    fake = FakeClient([_impl_json()])
+    implement_recipe(recipe, fake)
+    blob = _blob(fake)
+    assert "kappa=2.1" in blob and "r=0.15" in blob   # conditions reach the implementer
+    assert "6.33" not in blob                           # target value still withheld
+    assert "0.01" not in blob                           # tolerance still withheld
+
+
 def test_value_accidentally_inside_definition_is_scrubbed():
     recipe = ReproductionRecipe(
         governing_model="m",

@@ -32,6 +32,9 @@ IMPLEMENT_INSTRUCTIONS = (
     "degenerate-zero result means the method is wrong — re-derive it. Do not substitute "
     "a textbook-default constant (such as 0.5 or a round integer exponent) for a quantity "
     "the paper actually computes — compute it. "
+    "Each target_claim may carry conditions — the fixed input values for that specific "
+    "result (e.g. a figure panel's settings); when present, set those inputs to the stated "
+    "values when computing that claim (different claims may need different conditions). "
     "The program must finish within about 300 seconds on a laptop CPU — choose "
     "system sizes, grid resolutions, and realization counts accordingly. "
     "Stochastic Monte-Carlo simulation converges slowly and risks timing out; "
@@ -67,7 +70,8 @@ def _blinded_recipe_json(recipe: ReproductionRecipe) -> str:
     recipe (parameters, assumptions, ...) are masked too."""
     data = recipe.model_dump()
     data["target_claims"] = [
-        {"key": c.key, "units": c.units, "source": c.source, "definition": c.definition}
+        {"key": c.key, "units": c.units, "source": c.source, "definition": c.definition,
+         "conditions": c.conditions}
         for c in recipe.target_claims
     ]
     text = json.dumps(data, indent=2, ensure_ascii=False)

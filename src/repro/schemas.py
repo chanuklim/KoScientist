@@ -24,6 +24,10 @@ class TargetClaim(BaseModel):
     # ratio-vs-count, how it is measured/computed) — NO numeric value. Passed to the
     # implementer (blind-safe) so it computes the right quantity. Default "" for legacy.
     definition: str = ""
+    # fixed INPUT values that pin this specific result (e.g. a figure panel's settings),
+    # inputs only — never the result value. Passed to the implementer (blind-safe) so it
+    # can set up the right case. Default "" for legacy recipes.
+    conditions: str = ""
     importance: Literal["primary", "secondary"] = "primary"
 
 
