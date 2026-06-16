@@ -70,6 +70,13 @@ def _cfg(tmp_path, **kw):
     return BenchConfig(**base)
 
 
+def test_bench_config_budget_defaults():
+    cfg = BenchConfig(split_name="dev", bench_dir=__import__("pathlib").Path("x"))
+    assert cfg.timeout_s == 300.0
+    assert cfg.max_iterations == 7
+    assert cfg.max_wall_time_s == 2400.0
+
+
 def test_run_paper_happy_path(tmp_path):
     cfg = _cfg(tmp_path)
     llm = FakeClient([PAPERDOC, RECIPE, VERIFY, PLAN, IMPL])

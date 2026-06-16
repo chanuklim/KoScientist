@@ -43,6 +43,11 @@ def test_resolve_entrypoint_default_unchanged():
     assert _resolve_entrypoint("bash run.sh") == "bash run.sh"
 
 
+def test_venv_executor_default_timeout_is_300(tmp_path):
+    ex = VenvExecutor(tmp_path / "venv")
+    assert ex.timeout_s == 300.0
+
+
 def test_pip_failure_is_infra_error(tmp_path, monkeypatch):
     ex = VenvExecutor(tmp_path / "venv")
     monkeypatch.setattr(ex, "_missing_dists", lambda names: ["nonexistent-dep"])

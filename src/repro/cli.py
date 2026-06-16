@@ -330,7 +330,7 @@ def cmd_cost(args: argparse.Namespace, llm=None) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None, llm=None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="repro")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
@@ -396,9 +396,9 @@ def main(argv: list[str] | None = None, llm=None) -> int:
                     help="re-attempt papers with a recorded failure stage")
     br.add_argument("--offline", action="store_true",
                     help="no network: cassette replay only, no pip installs")
-    br.add_argument("--timeout", type=float, default=120.0, help="per-attempt executor timeout seconds")
-    br.add_argument("--max-iterations", dest="max_iterations", type=int, default=5)
-    br.add_argument("--max-wall-time", dest="max_wall_time", type=float, default=900.0,
+    br.add_argument("--timeout", type=float, default=300.0, help="per-attempt executor timeout seconds")
+    br.add_argument("--max-iterations", dest="max_iterations", type=int, default=7)
+    br.add_argument("--max-wall-time", dest="max_wall_time", type=float, default=2400.0,
                     help="per-paper reproduce budget seconds")
     br.add_argument("--cassette-dir", dest="cassette_dir", default=None,
                     help="LLM record/replay dir (default: <bench-dir>/cassettes)")
@@ -421,6 +421,11 @@ def main(argv: list[str] | None = None, llm=None) -> int:
                     help="USD per 1M output tokens (else REPRO_PRICE_OUTPUT_PER_1M)")
     co.set_defaults(func=cmd_cost)
 
+    return parser
+
+
+def main(argv: list[str] | None = None, llm=None) -> int:
+    parser = build_parser()
     args = parser.parse_args(argv)
     return args.func(args, llm)
 

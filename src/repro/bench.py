@@ -53,9 +53,9 @@ class BenchConfig(BaseModel):
     bench_dir: Path
     cassette_dir: Optional[Path] = None  # informational; LLM wiring happens in the CLI
     split_sha256: str = ""
-    timeout_s: float = 120.0
-    max_iterations: int = 5
-    max_wall_time_s: float = 900.0
+    timeout_s: float = 300.0
+    max_iterations: int = 7
+    max_wall_time_s: float = 2400.0
     retry_failed: bool = False
     offline: bool = False
 

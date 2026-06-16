@@ -200,7 +200,7 @@ class VenvExecutor:
         self,
         env_dir: Path,
         *,
-        timeout_s: float = 120.0,
+        timeout_s: float = 300.0,
         install_timeout_s: float = 300.0,
         offline: bool = False,
     ):

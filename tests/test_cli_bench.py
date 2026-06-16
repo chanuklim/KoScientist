@@ -2,11 +2,18 @@ import json
 
 import pymupdf
 
-from repro.cli import main
+from repro.cli import build_parser, main
 from repro.llm import FakeClient
 from repro.splits import make_split, manifest_sha256
 
 from test_bench import IMPL, PAPERDOC, PLAN, RECIPE, VERIFY
+
+
+def test_bench_run_parser_budget_defaults():
+    args = build_parser().parse_args(["bench", "run", "--split", "dev"])
+    assert args.timeout == 300.0
+    assert args.max_iterations == 7
+    assert args.max_wall_time == 2400.0
 
 
 def _make_pdf(path):
