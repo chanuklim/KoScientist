@@ -261,6 +261,23 @@ def test_repair_branches_from_best_not_latest(tmp_path):
     assert "2.0" not in blob                # blinding: y's withheld target never appears
 
 
+def test_diversity_injected_after_two_stagnant_attempts(tmp_path):
+    from repro.implementer import IMPLEMENT_SYSTEM
+    recipe = _recipe()  # single claim x, target 1.0
+    # every attempt computes x=5.0 (wrong, never improves past the first ok attempt)
+    llm = FakeClient([_plan_json(), _impl(value=5.0), _impl(value=5.0), _impl(value=5.0), _impl(value=5.0)])
+    reproduce(recipe, llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=4))
+    impl_calls = [parts for (system, parts) in llm.calls if system == IMPLEMENT_SYSTEM]
+    blob1 = " ".join(p["text"] for p in impl_calls[1] if p["type"] == "text")  # attempt1: stagnation 1
+    blob3 = " ".join(p["text"] for p in impl_calls[3] if p["type"] == "text")  # attempt3: after stagnation>=2
+    # attempt1 still gets branch-from-best feedback, not diversify
+    assert "FUNDAMENTALLY DIFFERENT" not in blob1
+    assert "keys marked OK" in blob1
+    # attempt3 gets the diversify instruction (and not the branch-from-best framing)
+    assert "FUNDAMENTALLY DIFFERENT" in blob3
+    assert "keys marked OK" not in blob3
+
+
 def _plan_json():
     import json as _j
     return _j.dumps({"approach": "a", "steps": ["s"], "pitfalls": ["p"]})

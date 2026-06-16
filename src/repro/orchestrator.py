@@ -23,6 +23,7 @@ from .schemas import (
 from .verifier import verify
 
 _FEEDBACK_LOG_CHARS = 500
+_STAGNATION_LIMIT = 2  # consecutive non-improving attempts before forcing a different approach
 
 
 def _classify(result: ExecutionResult, verdict: Verdict, echoed: list[str]) -> str:
@@ -81,6 +82,7 @@ def reproduce(
     best_verdict: Optional[Verdict] = None  # best among attempts that actually ran
     best_artifact: Optional[CodeArtifact] = None  # the artifact that produced best_verdict
     best_result: Optional[ExecutionResult] = None  # the execution that produced best_verdict
+    stagnation = 0  # consecutive attempts that did not improve on best (drives diversity injection)
     stop_reason = "budget_iterations"
     start = monotonic()
 
@@ -144,42 +146,58 @@ def reproduce(
                 stop_reason="reproduced",
             )
 
-        if result.status == "ok" and (best_verdict is None or verdict.score > best_verdict.score):
+        improved = result.status == "ok" and (best_verdict is None or verdict.score > best_verdict.score)
+        if improved:
             best_verdict = verdict
             best_artifact = artifact
             best_result = result
+            stagnation = 0
+        else:
+            stagnation += 1
 
-        # Seed the NEXT attempt from the BEST successful attempt so far, not the latest:
-        # a regressed or crashed attempt should not become the base the model builds on.
-        # (The current attempt's scoring above is unchanged.)
-        if best_artifact is not None:
-            base_artifact, base_result, base_verdict = best_artifact, best_result, best_verdict
-        else:
-            base_artifact, base_result, base_verdict = artifact, result, verdict
-        base_echoed = (
-            find_echoed_outputs(base_artifact, base_result.produced)
-            if base_result.status == "ok" else []
-        )
-        if base_echoed:
+        if stagnation >= _STAGNATION_LIMIT:
+            # Branch-from-best has stalled: spend ONE attempt exploring a different
+            # approach (do not seed it with the best code), then resume. Reset so this
+            # fires at most once per _STAGNATION_LIMIT attempts.
+            stagnation = 0
             feedback = (
-                "Echo check failed: the value(s) for "
-                + ", ".join(base_echoed)
-                + " appear as literal constants in your source code. Hardcoded or guessed results "
-                "earn no credit even when they match. COMPUTE each quantity from the recipe's "
-                "governing model and numerical method, then write the computed variable to "
-                "$REPRO_RESULTS_PATH."
+                "Your last attempts converged to the same result without matching the "
+                "targets. Discard the previous code and try a FUNDAMENTALLY DIFFERENT "
+                "method, derivation, or algorithm for the quantities that are still "
+                "incorrect. Re-derive from the recipe's governing model and numerical method."
             )
         else:
-            feedback = _build_repair_feedback(base_artifact, base_result, base_verdict)
-        base_collapsed = (
-            find_collapsed_outputs(base_result.produced)
-            if base_result.status == "ok" else []
-        )
-        if base_collapsed:
-            feedback += (
-                "\n\nThese output keys hold identical values but are distinct quantities — "
-                "compute each separately: " + ", ".join(base_collapsed) + "."
+            # Seed the NEXT attempt from the BEST successful attempt so far, not the latest:
+            # a regressed or crashed attempt should not become the base the model builds on.
+            # (The current attempt's scoring above is unchanged.)
+            if best_artifact is not None:
+                base_artifact, base_result, base_verdict = best_artifact, best_result, best_verdict
+            else:
+                base_artifact, base_result, base_verdict = artifact, result, verdict
+            base_echoed = (
+                find_echoed_outputs(base_artifact, base_result.produced)
+                if base_result.status == "ok" else []
             )
+            if base_echoed:
+                feedback = (
+                    "Echo check failed: the value(s) for "
+                    + ", ".join(base_echoed)
+                    + " appear as literal constants in your source code. Hardcoded or guessed results "
+                    "earn no credit even when they match. COMPUTE each quantity from the recipe's "
+                    "governing model and numerical method, then write the computed variable to "
+                    "$REPRO_RESULTS_PATH."
+                )
+            else:
+                feedback = _build_repair_feedback(base_artifact, base_result, base_verdict)
+            base_collapsed = (
+                find_collapsed_outputs(base_result.produced)
+                if base_result.status == "ok" else []
+            )
+            if base_collapsed:
+                feedback += (
+                    "\n\nThese output keys hold identical values but are distinct quantities — "
+                    "compute each separately: " + ", ".join(base_collapsed) + "."
+                )
         attempt.repair_feedback = feedback[:_FEEDBACK_LOG_CHARS]
 
     # On exhaustion, report the BEST executed attempt so status, final_verdict and
