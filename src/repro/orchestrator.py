@@ -161,8 +161,8 @@ def reproduce(
             # fires at most once per _STAGNATION_LIMIT attempts.
             stagnation = 0
             feedback = (
-                "Your last attempts converged to the same result without matching the "
-                "targets. Discard the previous code and try a FUNDAMENTALLY DIFFERENT "
+                "Your last attempts have not improved on your best result. "
+                "Discard the previous code and try a FUNDAMENTALLY DIFFERENT "
                 "method, derivation, or algorithm for the quantities that are still "
                 "incorrect. Re-derive from the recipe's governing model and numerical method."
             )

@@ -278,6 +278,30 @@ def test_diversity_injected_after_two_stagnant_attempts(tmp_path):
     assert "keys marked OK" not in blob3
 
 
+def test_stagnation_resets_on_improvement(tmp_path):
+    from repro.implementer import IMPLEMENT_SYSTEM
+    recipe = ReproductionRecipe(
+        governing_model="m", numerical_method="n",
+        target_claims=[
+            TargetClaim(key="x", value=1.0, tolerance=Tolerance(type="abs", value=0.01)),
+            TargetClaim(key="y", value=2.0, tolerance=Tolerance(type="abs", value=0.01)),
+        ],
+    )
+    # a0,a1 stagnate (both wrong); a2 IMPROVES (x becomes correct) -> resets stagnation;
+    # so a3 must NOT diversify (without the reset it would, as in the all-stagnant test).
+    llm = FakeClient([
+        _plan_json(),
+        _impl_two(5.0, 5.0, "A0"),
+        _impl_two(5.0, 5.0, "A1"),
+        _impl_two(1.0, 5.0, "A2"),  # x correct -> score 0.5 -> improved
+        _impl_two(1.0, 5.0, "A3"),
+    ])
+    reproduce(recipe, llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=4))
+    impl_calls = [parts for (system, parts) in llm.calls if system == IMPLEMENT_SYSTEM]
+    blob3 = " ".join(p["text"] for p in impl_calls[3] if p["type"] == "text")
+    assert "FUNDAMENTALLY DIFFERENT" not in blob3  # improvement at a2 reset the counter
+
+
 def _plan_json():
     import json as _j
     return _j.dumps({"approach": "a", "steps": ["s"], "pitfalls": ["p"]})
