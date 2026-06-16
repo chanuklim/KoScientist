@@ -46,10 +46,13 @@ def _build_repair_feedback(artifact: CodeArtifact, result: ExecutionResult, verd
             for cv in verdict.per_claim
         ]
         diag = (
-            "\n\nIt ran, but some outputs did not match the withheld reference values within tolerance:\n"
+            "\n\nThis is your best attempt so far. It ran, but some outputs did not match the "
+            "withheld reference values within tolerance:\n"
             + "\n".join(rows)
-            + "\nThe reference values are withheld for blind verification. Do not guess or tune "
-            "numbers — re-derive the computation from the recipe's governing model and numerical method."
+            + "\nKeep the computation for the keys marked OK unchanged; change only the keys marked "
+            "INCORRECT. The reference values are withheld for blind verification. Do not guess or tune "
+            "numbers — re-derive the incorrect computations from the recipe's governing model and "
+            "numerical method."
         )
     return (
         header
@@ -77,6 +80,7 @@ def reproduce(
     last_verdict: Optional[Verdict] = None
     best_verdict: Optional[Verdict] = None  # best among attempts that actually ran
     best_artifact: Optional[CodeArtifact] = None  # the artifact that produced best_verdict
+    best_result: Optional[ExecutionResult] = None  # the execution that produced best_verdict
     stop_reason = "budget_iterations"
     start = monotonic()
 
@@ -143,23 +147,38 @@ def reproduce(
         if result.status == "ok" and (best_verdict is None or verdict.score > best_verdict.score):
             best_verdict = verdict
             best_artifact = artifact
+            best_result = result
 
-        if echoed:
+        # Seed the NEXT attempt from the BEST successful attempt so far, not the latest:
+        # a regressed or crashed attempt should not become the base the model builds on.
+        # (The current attempt's scoring above is unchanged.)
+        if best_artifact is not None:
+            base_artifact, base_result, base_verdict = best_artifact, best_result, best_verdict
+        else:
+            base_artifact, base_result, base_verdict = artifact, result, verdict
+        base_echoed = (
+            find_echoed_outputs(base_artifact, base_result.produced)
+            if base_result.status == "ok" else []
+        )
+        if base_echoed:
             feedback = (
                 "Echo check failed: the value(s) for "
-                + ", ".join(echoed)
+                + ", ".join(base_echoed)
                 + " appear as literal constants in your source code. Hardcoded or guessed results "
                 "earn no credit even when they match. COMPUTE each quantity from the recipe's "
                 "governing model and numerical method, then write the computed variable to "
                 "$REPRO_RESULTS_PATH."
             )
         else:
-            feedback = _build_repair_feedback(artifact, result, verdict)
-        collapsed = find_collapsed_outputs(result.produced) if result.status == "ok" else []
-        if collapsed:
+            feedback = _build_repair_feedback(base_artifact, base_result, base_verdict)
+        base_collapsed = (
+            find_collapsed_outputs(base_result.produced)
+            if base_result.status == "ok" else []
+        )
+        if base_collapsed:
             feedback += (
                 "\n\nThese output keys hold identical values but are distinct quantities — "
-                "compute each separately: " + ", ".join(collapsed) + "."
+                "compute each separately: " + ", ".join(base_collapsed) + "."
             )
         attempt.repair_feedback = feedback[:_FEEDBACK_LOG_CHARS]
 

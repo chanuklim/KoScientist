@@ -225,6 +225,42 @@ def test_collapsed_outputs_hint_reaches_next_attempt(tmp_path):
     assert "1.0" not in blob and "2.0" not in blob    # blinding: hint adds no target values
 
 
+def _impl_two(xval, yval, marker):
+    # values are COMPUTED (sum of halves) so the echo critic does not flag them
+    body = (
+        "import json, os\n"
+        f"# {marker}\n"
+        f"x = {xval/2!r} + {xval/2!r}\n"
+        f"y = {yval/2!r} + {yval/2!r}\n"
+        "open(os.environ['REPRO_RESULTS_PATH'],'w').write(json.dumps({'x': x, 'y': y}))\n"
+    )
+    return json.dumps({"files": {"main.py": body}, "entrypoint": f"{sys.executable} main.py", "deps": [], "gpu": False})
+
+
+def test_repair_branches_from_best_not_latest(tmp_path):
+    from repro.implementer import IMPLEMENT_SYSTEM
+    recipe = ReproductionRecipe(
+        governing_model="m", numerical_method="n",
+        target_claims=[
+            TargetClaim(key="x", value=1.0, tolerance=Tolerance(type="abs", value=0.01)),
+            TargetClaim(key="y", value=2.0, tolerance=Tolerance(type="abs", value=0.01)),
+        ],
+    )
+    llm = FakeClient([
+        _plan_json(),
+        _impl_two(1.0, 5.0, "BEST_MARKER"),       # attempt0: x OK, y INCORRECT -> score 0.5 (best)
+        _impl_two(7.0, 9.0, "REGRESSED_MARKER"),  # attempt1: both wrong -> score 0.0 (regression)
+        _impl_two(7.0, 9.0, "ATT2_MARKER"),       # attempt2: consumed; its PROMPT is inspected
+    ])
+    reproduce(recipe, llm, LocalSubprocessExecutor(), tmp_path, budget=Budget(max_iterations=3))
+    impl_calls = [parts for (system, parts) in llm.calls if system == IMPLEMENT_SYSTEM]
+    blob = " ".join(p["text"] for p in impl_calls[2] if p["type"] == "text")  # attempt2's prompt
+    assert "BEST_MARKER" in blob            # feedback shows the BEST attempt's code (attempt0)
+    assert "REGRESSED_MARKER" not in blob   # NOT the latest (regressed attempt1)
+    assert "keys marked OK" in blob         # keep-OK framing present
+    assert "2.0" not in blob                # blinding: y's withheld target never appears
+
+
 def _plan_json():
     import json as _j
     return _j.dumps({"approach": "a", "steps": ["s"], "pitfalls": ["p"]})
