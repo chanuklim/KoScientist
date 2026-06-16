@@ -126,3 +126,20 @@ def test_collapse_none_when_all_distinct():
 
 def test_collapse_single_key_never_flagged():
     assert find_collapsed_outputs({"a": 1.0}) == []
+
+
+def test_collapse_three_way_and_multi_group():
+    # three keys share one value, two others share a different value
+    assert find_collapsed_outputs({"a": 0.5, "b": 0.5, "c": 0.5, "d": 2.0, "e": 2.0, "f": 9.0}) == [
+        "a", "b", "c", "d", "e"
+    ]
+
+
+def test_collapse_excludes_bool():
+    # True == 1.0 in Python; bools must not collapse against a real 1.0 value
+    assert find_collapsed_outputs({"a": True, "b": 1.0}) == []
+
+
+def test_collapse_uses_tolerance_not_exact_equality():
+    # values within _REL_TOL (1e-9) are treated as collapsed
+    assert find_collapsed_outputs({"a": 1.0, "b": 1.0 + 1e-12}) == ["a", "b"]
