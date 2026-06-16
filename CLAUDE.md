@@ -66,6 +66,9 @@ These are deliberate security/integrity properties, each pinned by tests:
 
 1. **Blinding**: the implementer prompt and all repair feedback **never** contain target values, tolerances, or error direction/margin — only the claim keys, sources, and per-key pass/fail. Revealing any of these would let the model bisect to the answer (`test_implementer_blinding.py`, `test_implementer_feedback.py`).
 2. **Echo critic**: `critic.find_echoed_outputs` flags any produced value that appears as a literal constant in the generated source (hardcoded answers). The orchestrator passes the flagged keys to `verify(echoed_keys=...)`, which scores each echoed claim as failed — so it earns no credit and cannot lift a paper into a passing tier (attempt classified `suspected_hardcode`). Zero-valued results are never flagged — `0` literals are ubiquitous.
+
+Separately from the anti-gaming critics, `critic.find_collapsed_outputs` is a non-scoring repair aid: when ≥2 distinct output keys hold the same non-zero value (distinct quantities collapsed onto one computation), the orchestrator appends a blind-safe hint ("compute each separately: …") to the repair feedback — it never affects scoring (the verifier already fails wrong values) and names only keys (no target values). The bench execution budget is 300s per attempt, 7 repair iterations, 2400s loop budget (see `BenchConfig` / the `bench run` CLI defaults), and the implementer is steered toward deterministic methods to avoid timeouts.
+
 3. **Output contract**: generated code must write a JSON object of exactly the target-claim keys to `$REPRO_RESULTS_PATH`; the executor only reads keys declared in `artifact.output_keys`, and the CLI rejects artifacts whose `output_keys` don't cover the claims.
 4. **Executor isolation**: generated code is untrusted — the subprocess gets a whitelisted env only (no API keys), file writes outside the run dir are rejected as path traversal, and a wall-time limit applies.
 
