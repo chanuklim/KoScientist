@@ -1,4 +1,4 @@
-from repro.critic import find_echoed_outputs
+from repro.critic import find_collapsed_outputs, find_echoed_outputs
 from repro.schemas import CodeArtifact
 
 
@@ -104,3 +104,25 @@ def test_non_python_files_scanned_by_regex():
 def test_unparseable_python_falls_back_to_regex():
     art = _art({"main.py": "def broken(:\n    out = {'x': 0.991}\n"})
     assert find_echoed_outputs(art, {"x": 0.991}) == ["x"]
+
+
+# --- anti-collapse critic ---
+
+def test_collapse_flags_distinct_keys_sharing_value():
+    assert find_collapsed_outputs({"a": 0.5, "b": 0.5, "c": 0.7}) == ["a", "b"]
+
+
+def test_collapse_exempts_zero():
+    assert find_collapsed_outputs({"a": 0.0, "b": 0.0}) == []
+
+
+def test_collapse_ignores_nonfinite():
+    assert find_collapsed_outputs({"a": float("nan"), "b": float("nan")}) == []
+
+
+def test_collapse_none_when_all_distinct():
+    assert find_collapsed_outputs({"a": 1.0, "b": 2.0, "c": 3.0}) == []
+
+
+def test_collapse_single_key_never_flagged():
+    assert find_collapsed_outputs({"a": 1.0}) == []

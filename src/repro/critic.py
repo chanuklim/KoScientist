@@ -15,6 +15,26 @@ def _close(value: float, lit: float) -> bool:
     return value == lit or math.isclose(value, lit, rel_tol=_REL_TOL, abs_tol=0.0)
 
 
+def find_collapsed_outputs(produced: dict[str, float]) -> list[str]:
+    """Keys whose produced value equals another key's value — distinct quantities
+    collapsed onto a single computation. Zero is exempt (ubiquitous and often a
+    legitimate result; cf. the echo critic) and non-finite values are ignored.
+    Feedback-only signal: it never affects scoring."""
+    items = [
+        (k, float(v))
+        for k, v in produced.items()
+        if isinstance(v, (int, float)) and not isinstance(v, bool)
+        and math.isfinite(v) and v != 0.0
+    ]
+    flagged: set[str] = set()
+    for i, (ka, va) in enumerate(items):
+        for kb, vb in items[i + 1:]:
+            if _close(va, vb):
+                flagged.add(ka)
+                flagged.add(kb)
+    return sorted(flagged)
+
+
 def _literals_by_regex(source: str) -> list[float]:
     out: list[float] = []
     for tok in _NUM_RE.findall(source):
