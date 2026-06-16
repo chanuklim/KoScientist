@@ -74,6 +74,13 @@ def test_implement_prompt_notes_free_parameters():
     assert "free" in IMPLEMENT_INSTRUCTIONS
 
 
+def test_implement_instructions_state_300s_and_determinism():
+    from repro.implementer import IMPLEMENT_INSTRUCTIONS
+    assert "300 seconds" in IMPLEMENT_INSTRUCTIONS
+    assert "90 seconds" not in IMPLEMENT_INSTRUCTIONS  # old limit removed
+    assert "Monte" in IMPLEMENT_INSTRUCTIONS           # deterministic-vs-stochastic steering present
+
+
 def test_implemented_artifact_runs_and_verifies(tmp_path):
     recipe = _recipe([("threshold", 0.5)])
     program = (
