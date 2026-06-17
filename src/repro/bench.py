@@ -251,6 +251,9 @@ class BenchReport(BaseModel):
     iterations: dict[str, float]
     wall_time_s: dict[str, float]
     incomplete: list[str]  # no terminal state (interrupted mid-run)
+    # claim_critic drops tallied across all papers (claims_review.json); default keeps
+    # legacy report JSON loadable.
+    claim_drop_reasons: dict[str, int] = Field(default_factory=dict)
 
 
 def load_statuses(bench_dir: Path) -> list[PaperStatus]:
@@ -276,6 +279,7 @@ def aggregate(bench_dir: Path) -> BenchReport:
 
     attrition = {"ingest_failed": 0, "recipe_failed": 0, "gate_failed": 0, "reached_reproduce": 0}
     gate_reasons: dict[str, int] = {}
+    claim_drop_reasons: dict[str, int] = {}
     outcomes = {k: 0 for k in _REPRO_OUTCOMES}
     failure_hist: dict[str, int] = {}
     final_hist: dict[str, int] = {}
@@ -287,6 +291,13 @@ def aggregate(bench_dir: Path) -> BenchReport:
     for s in statuses:
         for stage, rec in s.stages.items():
             per_stage_wall[stage] = per_stage_wall.get(stage, 0.0) + rec.wall_time_s
+        try:
+            review = json.loads((bench_dir / s.paper_key / "claims_review.json").read_text())
+            for d in review.get("dropped", []):
+                reason = d.get("reason", "rejected")
+                claim_drop_reasons[reason] = claim_drop_reasons.get(reason, 0) + 1
+        except (FileNotFoundError, json.JSONDecodeError):
+            pass
         if s.failure_stage is not None:
             attrition[f"{s.failure_stage}_failed"] = attrition.get(f"{s.failure_stage}_failed", 0) + 1
             if s.failure_stage == "gate":
@@ -340,6 +351,7 @@ def aggregate(bench_dir: Path) -> BenchReport:
         iterations=_mean_median(iterations),
         wall_time_s=wall,
         incomplete=sorted(incomplete),
+        claim_drop_reasons=dict(sorted(claim_drop_reasons.items())),
     )
 
 
@@ -350,6 +362,9 @@ def render_text(report: BenchReport) -> str:
         lines.append(f"  {k}: {v}")
     if report.gate_reasons:
         lines.append("gate reasons: " + ", ".join(f"{k}={v}" for k, v in report.gate_reasons.items()))
+    if report.claim_drop_reasons:
+        lines.append("claim drops (claim_critic): "
+                     + ", ".join(f"{k}={v}" for k, v in report.claim_drop_reasons.items()))
     lines.append("reproduce outcomes (of papers that reached reproduce):")
     for k in _REPRO_OUTCOMES:
         rate = report.repro_rates.get(k)

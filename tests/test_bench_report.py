@@ -159,3 +159,30 @@ def test_aggregate_counts_mostly_reproduced(tmp_path):
     assert report.repro_outcomes["mostly_reproduced"] == 1
     assert report.repro_outcomes["reproduced"] == 1
     assert abs(report.repro_rates["acceptable"] - (2 / 3)) < 1e-9
+
+
+def test_aggregate_counts_claim_drop_reasons(tmp_path):
+    (tmp_path / "bench_meta.json").write_text(json.dumps({"split": "dev"}))
+    base_stages = {
+        "ingest": StageRecord(status="ok"), "recipe": StageRecord(status="ok"),
+        "gate": StageRecord(status="ok"), "reproduce": StageRecord(status="ok"),
+    }
+    _write(tmp_path, "p1", PaperStatus(
+        paper_key="p1", arxiv_id="a/1", split="dev", stages=base_stages,
+        repro_status="partial", score=0.5, iterations=1,
+        attempt_failure_classes=["numeric_mismatch"], final_failure_class="numeric_mismatch",
+    ), extra_files={"claims_review.json": json.dumps({"kept": [], "dropped": [
+        {"key": "internet_pc", "reason": "requires_external_dataset"},
+        {"key": "cited_size", "reason": "descriptive_fact"},
+    ]})})
+    _write(tmp_path, "p2", PaperStatus(
+        paper_key="p2", arxiv_id="a/2", split="dev", stages=base_stages,
+        repro_status="failed", score=0.0, iterations=1,
+        attempt_failure_classes=["numeric_mismatch"], final_failure_class="numeric_mismatch",
+    ), extra_files={"claims_review.json": json.dumps({"kept": [], "dropped": [
+        {"key": "www_pc", "reason": "requires_external_dataset"},
+    ]})})
+
+    report = aggregate(tmp_path)
+    assert report.claim_drop_reasons == {"descriptive_fact": 1, "requires_external_dataset": 2}
+    assert "requires_external_dataset=2" in render_text(report)
