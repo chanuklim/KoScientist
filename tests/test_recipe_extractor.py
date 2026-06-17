@@ -114,6 +114,23 @@ def test_prompt_requests_definition():
     assert "MUST NOT contain the numeric value" in EXTRACT_INSTRUCTIONS  # blinding constraint stated
 
 
+def test_prompt_requires_enriched_form_definition():
+    from repro.recipe_extractor import EXTRACT_INSTRUCTIONS as I
+    low = I.lower()
+    # definition is mandatory for every claim
+    assert "every claim" in low
+    # value-free EXPECTED FORM dimensions are demanded
+    assert "expected form" in low
+    assert "admissible range" in low
+    assert "sign convention" in low
+    assert "normalization" in low
+    assert "dimension class" in low
+    # reinforced no-value ban: keep the legacy phrase AND add stronger tokens
+    assert "MUST NOT contain the numeric value" in I
+    assert "order of magnitude" in low
+    assert "approximate" in low
+
+
 def test_prompt_requests_free_classification():
     from repro.recipe_extractor import EXTRACT_INSTRUCTIONS, extract_recipe
     from repro.schemas import PaperDoc
