@@ -145,7 +145,10 @@ def verify_claims(paper: PaperDoc, recipe: ReproductionRecipe, llm: LLMClient) -
         + "\n\nPAPER TEXT:\n" + paper_text
         + "\n\nCANDIDATE CLAIMS (JSON):\n" + claims_json
     )
-    resp = complete_model(llm, VERIFY_SYSTEM, [{"type": "text", "text": user}], _VerifyResponse)
+    # temperature=0: deterministic-intent default for the keep/drop judgment (does not
+    # fully determinize gpt-5.4-mini — see the note in recipe_extractor.extract_recipe)
+    resp = complete_model(llm, VERIFY_SYSTEM, [{"type": "text", "text": user}], _VerifyResponse,
+                          temperature=0.0)
 
     verdict_by_key = {v.key: v for v in resp.verdicts}
     kept: list[TargetClaim] = []

@@ -14,6 +14,14 @@ def get_model() -> str:
     return os.environ.get("REPRO_LLM_MODEL", DEFAULT_MODEL)
 
 
+def get_implementer_temperature() -> float | None:
+    """Sampling temperature for the code-generation (implementer) call. Default
+    None lets the API choose; set REPRO_IMPLEMENTER_TEMP to pin it (e.g. for an
+    exploration-vs-determinism A/B). Extraction/judgment/planning are fixed at 0."""
+    v = os.environ.get("REPRO_IMPLEMENTER_TEMP")
+    return float(v) if v not in (None, "") else None
+
+
 def get_openai_api_key() -> str:
     key = os.environ.get("OPENAI_API_KEY")
     if not key:

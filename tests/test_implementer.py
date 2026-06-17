@@ -105,3 +105,19 @@ def test_implemented_artifact_runs_and_verifies(tmp_path):
     result = LocalSubprocessExecutor().run(art, tmp_path)
     verdict = verify(result, recipe.target_claims)
     assert verdict.status == "reproduced"
+
+
+def test_implement_recipe_default_temperature_is_none(monkeypatch):
+    monkeypatch.delenv("REPRO_IMPLEMENTER_TEMP", raising=False)
+    recipe = _recipe([("qc", 0.7)])
+    fake = FakeClient([json.dumps({"files": {"main.py": "x"}, "entrypoint": "python main.py"})])
+    implement_recipe(recipe, fake)
+    assert fake.temperatures == [None]
+
+
+def test_implement_recipe_reads_temperature_env(monkeypatch):
+    monkeypatch.setenv("REPRO_IMPLEMENTER_TEMP", "0.4")
+    recipe = _recipe([("qc", 0.7)])
+    fake = FakeClient([json.dumps({"files": {"main.py": "x"}, "entrypoint": "python main.py"})])
+    implement_recipe(recipe, fake)
+    assert fake.temperatures == [0.4]

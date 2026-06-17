@@ -5,6 +5,7 @@ import re
 
 from pydantic import BaseModel, Field
 
+from .config import get_implementer_temperature
 from .llm import LLMClient, complete_model
 from .schemas import CodeArtifact, EnvSpec, ReproductionRecipe
 
@@ -102,7 +103,10 @@ def implement_recipe(recipe: ReproductionRecipe, llm: LLMClient, *,
         text += "\n\nPREVIOUS ATTEMPT FEEDBACK (fix these issues):\n" + feedback
     user_parts = [{"type": "text", "text": text}]
 
-    out = complete_model(llm, IMPLEMENT_SYSTEM, user_parts, ImplementerOutput)
+    # code generation is the one site where sampling diversity may help the repair/
+    # diversify loop; left configurable (REPRO_IMPLEMENTER_TEMP), default API choice.
+    out = complete_model(llm, IMPLEMENT_SYSTEM, user_parts, ImplementerOutput,
+                         temperature=get_implementer_temperature())
     return CodeArtifact(
         files=out.files,
         entrypoint=out.entrypoint,

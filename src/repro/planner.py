@@ -35,4 +35,6 @@ def make_plan(recipe: ReproductionRecipe, llm: LLMClient) -> ImplementationPlan:
     shown to the implementer without breaking blind verification."""
     text = PLAN_INSTRUCTIONS + _blinded_recipe_json(recipe)
     user_parts = [{"type": "text", "text": text}]
-    return complete_model(llm, PLAN_SYSTEM, user_parts, ImplementationPlan)
+    # temperature=0: deterministic-intent default for the blind plan (does not fully
+    # determinize gpt-5.4-mini — see the note in recipe_extractor.extract_recipe)
+    return complete_model(llm, PLAN_SYSTEM, user_parts, ImplementationPlan, temperature=0.0)

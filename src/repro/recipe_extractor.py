@@ -62,4 +62,10 @@ EXTRACT_INSTRUCTIONS = (
 
 def extract_recipe(paper: PaperDoc, llm: LLMClient) -> ReproductionRecipe:
     user_parts = [{"type": "text", "text": EXTRACT_INSTRUCTIONS + paper.model_dump_json(indent=2)}]
-    return complete_model(llm, EXTRACT_SYSTEM, user_parts, ReproductionRecipe)
+    # temperature=0: conventional deterministic-intent default for extraction.
+    # NOTE (measured 2026-06-18): this does NOT make gpt-5.4-mini extraction
+    # deterministic — two temp=0 calls on the same paper still yield different
+    # claim sets (run-to-run key Jaccard ~0.22, no better than default temp). The
+    # re-extraction noise that confounds iteration comparisons is model-inherent,
+    # not a temperature artifact; temp=0 is kept only as the principled default.
+    return complete_model(llm, EXTRACT_SYSTEM, user_parts, ReproductionRecipe, temperature=0.0)

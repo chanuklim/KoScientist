@@ -234,3 +234,11 @@ def test_synthetic_model_claim_kept_despite_real_validation():
     review = verify_claims(paper, recipe, llm)
     assert [c.key for c in review.kept] == ["er_pc"]
     assert review.dropped == []
+
+
+def test_verify_claims_uses_temperature_zero():
+    paper = _paper("p_c = 0.5 computed result")
+    recipe = _recipe([_claim("p_c", 0.5, "p_c = 0.5")])
+    llm = FakeClient([_verify_response([{"key": "p_c", "keep": True, "reason": ""}])])
+    verify_claims(paper, recipe, llm)
+    assert llm.temperatures == [0.0]

@@ -93,7 +93,9 @@ def ingest_pdf(
         user_parts.append({"type": "text", "text": f"--- Page {page_num} ---"})  # anchor image to its page
         user_parts.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}})
 
-    paper = complete_model(llm, INGEST_SYSTEM, user_parts, PaperDoc)
+    # temperature=0: principled deterministic-intent default for extraction (does not
+    # fully determinize gpt-5.4-mini — see the note in recipe_extractor.extract_recipe)
+    paper = complete_model(llm, INGEST_SYSTEM, user_parts, PaperDoc, temperature=0.0)
     resolved_id = paper_id or pdf_path.stem
     # keep the raw extracted text so claim source_quotes can be grounded against
     # what the paper actually says (not the model's lossy section summaries)

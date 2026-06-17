@@ -130,3 +130,9 @@ def test_prompt_requests_free_classification():
     })
     recipe = extract_recipe(PaperDoc(paper_id="p"), FakeClient([recipe_json]))
     assert recipe.parameters[1].free is True and recipe.parameters[1].stated is False
+
+
+def test_extract_recipe_uses_temperature_zero():
+    fake = FakeClient([_recipe_json()])
+    extract_recipe(_paper(), fake)
+    assert fake.temperatures == [0.0]

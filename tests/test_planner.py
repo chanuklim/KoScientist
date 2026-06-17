@@ -37,3 +37,9 @@ def test_make_plan_input_is_blinded_no_target_value():
     blob = " ".join(p.get("text", "") for p in parts if p["type"] == "text")
     assert "qc" in blob and "Fig 2" in blob   # key/source are passed
     assert "0.7317" not in blob                # the target value is never shown to the planner
+
+
+def test_make_plan_uses_temperature_zero():
+    fake = FakeClient([_plan_json()])
+    make_plan(_recipe(), fake)
+    assert fake.temperatures == [0.0]

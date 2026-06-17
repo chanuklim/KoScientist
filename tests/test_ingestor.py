@@ -113,3 +113,11 @@ def test_ingest_pdf_sets_source_text_to_extracted_text(tmp_path):
     fake = FakeClient([_paperdoc_json()])
     doc = ingest_pdf(pdf, fake)
     assert "GROUNDING_SOURCE_MARKER 0.5927" in doc.source_text  # raw extracted text retained
+
+
+def test_ingest_pdf_uses_temperature_zero(tmp_path):
+    pdf = tmp_path / "paper.pdf"
+    _make_pdf(pdf)
+    fake = FakeClient([_paperdoc_json()])
+    ingest_pdf(pdf, fake, paper_id="seed1")
+    assert fake.temperatures == [0.0]
