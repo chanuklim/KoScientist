@@ -74,3 +74,17 @@ def test_openai_client_last_usage_none_when_resp_has_no_usage():
     client = OpenAIClient(api_key="sk-test", model="gpt-x", _client=fake)
     client.complete_json("S", [{"type": "text", "text": "x"}])
     assert client.last_usage is None
+
+
+def test_openai_client_forwards_temperature_when_set():
+    fake = _FakeOpenAI('{"ok": true}')
+    client = OpenAIClient(api_key="sk-test", model="gpt-x", _client=fake)
+    client.complete_json("S", [{"type": "text", "text": "x"}], temperature=0.0)
+    assert fake.chat.completions.last_kwargs["temperature"] == 0.0
+
+
+def test_openai_client_omits_temperature_when_none():
+    fake = _FakeOpenAI('{"ok": true}')
+    client = OpenAIClient(api_key="sk-test", model="gpt-x", _client=fake)
+    client.complete_json("S", [{"type": "text", "text": "x"}])
+    assert "temperature" not in fake.chat.completions.last_kwargs

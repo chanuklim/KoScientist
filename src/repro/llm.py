@@ -31,8 +31,12 @@ def _summarize_parts(user_parts: list[Part]) -> list[dict]:
 class LLMClient(Protocol):
     model_tag: str
 
-    def complete_json(self, system: str, user_parts: list[Part]) -> str:
-        """Return the model's raw response as a JSON string."""
+    def complete_json(self, system: str, user_parts: list[Part], *,
+                      temperature: float | None = None) -> str:
+        """Return the model's raw response as a JSON string.
+
+        temperature=None lets the API use its default; an explicit value pins
+        sampling (0.0 for deterministic extraction/judgment)."""
         ...
 
 
@@ -44,9 +48,12 @@ class FakeClient:
     def __init__(self, responses: list[str]):
         self._responses = list(responses)
         self.calls: list[tuple[str, list[Part]]] = []
+        self.temperatures: list[float | None] = []
 
-    def complete_json(self, system: str, user_parts: list[Part]) -> str:
+    def complete_json(self, system: str, user_parts: list[Part], *,
+                      temperature: float | None = None) -> str:
         self.calls.append((system, user_parts))
+        self.temperatures.append(temperature)
         if not self._responses:
             raise AssertionError("FakeClient ran out of queued responses")
         return self._responses.pop(0)
@@ -62,28 +69,33 @@ class CassetteClient:
         self.inner = inner
         self.model_tag = model_tag or (inner.model_tag if inner else "cassette")
 
-    def _key(self, system: str, user_parts: list[Part]) -> str:
-        blob = json.dumps(
-            {"model": self.model_tag, "system": system, "user_parts": user_parts},
-            sort_keys=True,
-            ensure_ascii=False,
-        )
+    def _key(self, system: str, user_parts: list[Part],
+             temperature: float | None = None) -> str:
+        payload = {"model": self.model_tag, "system": system, "user_parts": user_parts}
+        # Only add temperature to the key when set, so cassettes recorded before
+        # temperature existed (and any temperature=None call) hash identically.
+        if temperature is not None:
+            payload["temperature"] = temperature
+        blob = json.dumps(payload, sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:32]
 
-    def complete_json(self, system: str, user_parts: list[Part]) -> str:
-        key = self._key(system, user_parts)
+    def complete_json(self, system: str, user_parts: list[Part], *,
+                      temperature: float | None = None) -> str:
+        key = self._key(system, user_parts, temperature)
         path = self.dir / f"{key}.json"
         if path.exists():
             return json.loads(path.read_text())["response"]
         if self.inner is None:
             raise KeyError(f"cassette miss: {key} (no inner client to record)")
-        response = self.inner.complete_json(system, user_parts)
+        response = self.inner.complete_json(system, user_parts, temperature=temperature)
         record = {
             "key": key,
             "system": system,
             "user_parts_summary": _summarize_parts(user_parts),
             "response": response,
         }
+        if temperature is not None:
+            record["temperature"] = temperature
         usage = getattr(self.inner, "last_usage", None)
         if usage:  # persist token counts for cost accounting (real calls only)
             record["usage"] = usage
@@ -98,6 +110,7 @@ def complete_model(
     model_cls: Type[M],
     *,
     retries: int = 1,
+    temperature: float | None = None,
 ) -> M:
     """Call the LLM and validate its JSON into model_cls, retrying once with the
     validation error fed back. Raises the last ValidationError if all attempts fail.
@@ -109,7 +122,7 @@ def complete_model(
     parts = list(user_parts)
     last_error: ValidationError | None = None
     for _ in range(retries + 1):
-        raw = llm.complete_json(system, parts)
+        raw = llm.complete_json(system, parts, temperature=temperature)
         try:
             return model_cls.model_validate_json(raw)
         except ValidationError as exc:
@@ -163,8 +176,9 @@ class OpenAIClient:
         self.model_tag = model
         self.last_usage: dict | None = None
 
-    def complete_json(self, system: str, user_parts: list[Part]) -> str:
-        resp = self._client.chat.completions.create(
+    def complete_json(self, system: str, user_parts: list[Part], *,
+                      temperature: float | None = None) -> str:
+        kwargs = dict(
             model=self.model,
             messages=[
                 {"role": "system", "content": system},
@@ -172,5 +186,8 @@ class OpenAIClient:
             ],
             response_format={"type": "json_object"},
         )
+        if temperature is not None:
+            kwargs["temperature"] = temperature
+        resp = self._client.chat.completions.create(**kwargs)
         self.last_usage = _extract_usage(resp)
         return resp.choices[0].message.content or ""

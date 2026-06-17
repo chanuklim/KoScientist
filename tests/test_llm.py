@@ -86,7 +86,7 @@ class _UsageClient:
         self.last_usage = None
         self._usage = usage
 
-    def complete_json(self, system, user_parts):
+    def complete_json(self, system, user_parts, *, temperature=None):
         self.last_usage = self._usage
         return self._response
 
@@ -107,3 +107,42 @@ def test_cassette_omits_usage_when_inner_has_none(tmp_path):
     cas.complete_json("sys", [{"type": "text", "text": "a"}])
     rec = json.loads(next(tmp_path.glob("*.json")).read_text())
     assert "usage" not in rec
+
+
+# --- temperature threading ---
+
+def test_complete_model_threads_temperature_to_client():
+    fake = FakeClient(['{"n": 1}'])
+    complete_model(fake, "sys", [{"type": "text", "text": "x"}], _Toy, temperature=0.0)
+    assert fake.temperatures == [0.0]
+
+
+def test_complete_model_default_temperature_is_none():
+    fake = FakeClient(['{"n": 1}'])
+    complete_model(fake, "sys", [{"type": "text", "text": "x"}], _Toy)
+    assert fake.temperatures == [None]
+
+
+def test_cassette_key_backward_compatible_when_temperature_none(tmp_path):
+    # explicit temperature=None must hash identically to omitting it, so cassettes
+    # recorded before temperature existed still replay.
+    cas = CassetteClient(tmp_path, model_tag="toy")
+    parts = [{"type": "text", "text": "x"}]
+    assert cas._key("sys", parts) == cas._key("sys", parts, temperature=None)
+
+
+def test_cassette_key_differs_by_temperature(tmp_path):
+    cas = CassetteClient(tmp_path, model_tag="toy")
+    parts = [{"type": "text", "text": "x"}]
+    keys = {cas._key("sys", parts, temperature=t) for t in (None, 0.0, 0.8)}
+    assert len(keys) == 3
+
+
+def test_cassette_replays_keyed_by_temperature(tmp_path):
+    inner = FakeClient(['{"n": 1}', '{"n": 2}'])
+    rec = CassetteClient(tmp_path, inner=inner, model_tag="toy")
+    a = rec.complete_json("sys", [{"type": "text", "text": "x"}], temperature=0.0)
+    b = rec.complete_json("sys", [{"type": "text", "text": "x"}], temperature=0.8)
+    assert (a, b) == ('{"n": 1}', '{"n": 2}')  # different temps -> different entries
+    replay = CassetteClient(tmp_path, inner=None, model_tag="toy")
+    assert replay.complete_json("sys", [{"type": "text", "text": "x"}], temperature=0.8) == '{"n": 2}'
