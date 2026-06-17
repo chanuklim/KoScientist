@@ -130,29 +130,3 @@ def test_prompt_requests_free_classification():
     })
     recipe = extract_recipe(PaperDoc(paper_id="p"), FakeClient([recipe_json]))
     assert recipe.parameters[1].free is True and recipe.parameters[1].stated is False
-
-
-def test_extract_recipe_round_trips_conditions():
-    rj = json.dumps({
-        "governing_model": "g",
-        "numerical_method": "m",
-        "parameters": [],
-        "inputs": [],
-        "target_claims": [
-            {"key": "tau_c", "value": 6.33, "units": "",
-             "tolerance": {"type": "abs", "value": 0.01}, "source": "Fig 2a",
-             "definition": "critical infectious duration", "conditions": "kappa=2.1, r=0.15"}
-        ],
-        "assumptions": [],
-        "confidence": {"target_claims": "high"},
-    })
-    fake = FakeClient([rj])
-    recipe = extract_recipe(_paper(), fake)
-    assert recipe.target_claims[0].conditions == "kappa=2.1, r=0.15"
-
-
-def test_prompt_requests_conditions_and_sweep_classification():
-    from repro.recipe_extractor import EXTRACT_INSTRUCTIONS
-    assert "conditions" in EXTRACT_INSTRUCTIONS                      # #1 conditions asked for
-    assert "never the result value" in EXTRACT_INSTRUCTIONS          # #1 conditions blinding pinned
-    assert "control variable" in EXTRACT_INSTRUCTIONS               # #2 sweep guidance present

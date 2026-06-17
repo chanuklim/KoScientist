@@ -1,22 +1,8 @@
 from __future__ import annotations
 
-import json
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
-
-
-def _coerce_to_str(v):
-    """LLM JSON sometimes emits a structured value (dict/list) or a number for a field
-    modeled as a free-text string — coerce instead of rejecting the whole recipe:
-    dict/list -> compact JSON, other scalars -> str, None -> ""."""
-    if v is None:
-        return ""
-    if isinstance(v, str):
-        return v
-    if isinstance(v, (dict, list)):
-        return json.dumps(v, ensure_ascii=False)
-    return str(v)
 
 
 class Tolerance(BaseModel):
@@ -38,16 +24,7 @@ class TargetClaim(BaseModel):
     # ratio-vs-count, how it is measured/computed) — NO numeric value. Passed to the
     # implementer (blind-safe) so it computes the right quantity. Default "" for legacy.
     definition: str = ""
-    # fixed INPUT values that pin this specific result (e.g. a figure panel's settings),
-    # inputs only — never the result value. Passed to the implementer (blind-safe) so it
-    # can set up the right case. Default "" for legacy recipes.
-    conditions: str = ""
     importance: Literal["primary", "secondary"] = "primary"
-
-    @field_validator("source", "source_quote", "definition", "conditions", "units", mode="before")
-    @classmethod
-    def _coerce_text_fields(cls, v):
-        return _coerce_to_str(v)
 
 
 class EnvSpec(BaseModel):
@@ -153,11 +130,6 @@ class Parameter(BaseModel):
     # realization count), False if it is a required constant the paper omitted.
     # Default False -> legacy unstated params count as required (current behavior).
     free: bool = False
-
-    @field_validator("value", "units", mode="before")
-    @classmethod
-    def _coerce_text_fields(cls, v):
-        return _coerce_to_str(v)
 
     @model_validator(mode="after")
     def _free_only_when_unstated(self):

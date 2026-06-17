@@ -100,23 +100,3 @@ def test_parameter_free_coerced_false_when_stated():
     from repro.schemas import Parameter
     p = Parameter(name="k", value="3.0", stated=True, free=True)
     assert p.free is False  # free is meaningless for a stated value; coerced off
-
-
-def test_targetclaim_coerces_structured_strings():
-    # gpt-mini sometimes returns conditions/definition/source_quote as dict/list/number
-    # instead of a string; coerce rather than reject the whole recipe.
-    from repro.schemas import TargetClaim, Tolerance
-    c = TargetClaim(
-        key="x", value=1.0, tolerance=Tolerance(type="abs", value=0.01),
-        conditions={"kappa": 2.1, "r": 0.15}, definition=["mean", "degree"], source_quote=42,
-    )
-    assert isinstance(c.conditions, str) and "kappa" in c.conditions
-    assert isinstance(c.definition, str) and "mean" in c.definition
-    assert c.source_quote == "42"
-
-
-def test_parameter_coerces_numeric_value():
-    from repro.schemas import Parameter
-    assert Parameter(name="N", value=5).value == "5"
-    assert Parameter(name="alpha", value=1.0).value == "1.0"
-    assert Parameter(name="dist", value=["a", "b"]).value == '["a", "b"]'
