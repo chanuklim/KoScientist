@@ -204,3 +204,33 @@ def test_param_matching_result_kept_when_llm_keeps():
     llm = FakeClient([_verify_response([{"key": "dynamic_exponent", "keep": True, "reason": ""}])])
     review = verify_claims(paper, recipe, llm)
     assert {c.key for c in review.kept} == {"dynamic_exponent"}  # not auto-dropped despite param match
+
+
+# --- requires_external_dataset (e) ---
+
+def test_external_dataset_criterion_in_prompt():
+    from repro.claim_critic import VERIFY_SYSTEM
+    assert "requires_external_dataset" in VERIFY_SYSTEM
+    assert "synthetic" in VERIFY_SYSTEM  # conservative guard: keep synthetic/closed-form claims
+
+
+def test_external_dataset_claim_dropped():
+    paper = _paper("On the real Internet router-level map (6209 nodes) the attack threshold is 0.03.")
+    recipe = _recipe([_claim("internet_attack_threshold", 0.03, "attack threshold is 0.03")])
+    llm = FakeClient([_verify_response([
+        {"key": "internet_attack_threshold", "keep": False, "reason": "requires_external_dataset"},
+    ])])
+    review = verify_claims(paper, recipe, llm)
+    assert review.kept == []
+    assert review.dropped[0]["reason"] == "requires_external_dataset"
+
+
+def test_synthetic_model_claim_kept_despite_real_validation():
+    # ER threshold is computable from a synthetic network; keep it even though the
+    # paper also confirmed it on a real map. (conservative-guard regression pin)
+    paper = _paper("The ER percolation threshold p_c = 0.25, also confirmed on a real router map.")
+    recipe = _recipe([_claim("er_pc", 0.25, "percolation threshold p_c = 0.25")])
+    llm = FakeClient([_verify_response([{"key": "er_pc", "keep": True, "reason": ""}])])
+    review = verify_claims(paper, recipe, llm)
+    assert [c.key for c in review.kept] == ["er_pc"]
+    assert review.dropped == []
