@@ -147,3 +147,20 @@ def test_prompt_requests_free_classification():
     })
     recipe = extract_recipe(PaperDoc(paper_id="p"), FakeClient([recipe_json]))
     assert recipe.parameters[1].free is True and recipe.parameters[1].stated is False
+
+
+def test_extract_recipe_round_trips_rich_form_definition():
+    rich = ("critical percolation threshold; a probability in [0,1]; dimensionless; "
+            "the occupation fraction at which a giant component first appears; "
+            "tends to a finite limit as the system grows")
+    rj = json.dumps({
+        "governing_model": "g", "numerical_method": "m", "parameters": [], "inputs": [],
+        "target_claims": [
+            {"key": "pc", "value": 0.59, "units": "",
+             "tolerance": {"type": "abs", "value": 0.01}, "source": "Fig 1",
+             "definition": rich}
+        ],
+        "assumptions": [], "confidence": {"target_claims": "high"},
+    })
+    recipe = extract_recipe(_paper(), FakeClient([rj]))
+    assert recipe.target_claims[0].definition == rich
