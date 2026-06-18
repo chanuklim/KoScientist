@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A paper-reproduction engine ("repro"): given a STEM paper PDF, LLM-driven modules extract a reproduction recipe, generate code from scratch, execute it, and automatically judge whether the paper's key numbers were reproduced within tolerance. Design docs (Korean) live in `docs/superpowers/specs/` (the source of truth) and `docs/superpowers/plans/` (implementation plans 1–4).
+A paper-reproduction engine ("repro"): given a STEM paper PDF, LLM-driven modules extract a reproduction recipe, generate code from scratch, execute it, and automatically judge whether the paper's key numbers were reproduced within tolerance. Design docs (Korean) live in `docs/superpowers/specs/` (the source of truth) and `docs/superpowers/plans/` (implementation plans); both are dated and iterative (the "plan 1–4" series was just the start — read the newest files for current intent). Iteration narratives and measured results live in `docs/superpowers/experiments/`.
 
 ## Commands
 
@@ -22,6 +22,7 @@ CLI (entry point `repro`, defined in `src/repro/cli.py`):
 ```bash
 .venv/bin/repro ingest --pdf paper.pdf --out runs/x/paperdoc.json
 .venv/bin/repro extract-recipe --paper runs/x/paperdoc.json --out runs/x/recipe.json
+.venv/bin/repro verify-claims --paper runs/x/paperdoc.json --recipe runs/x/recipe.json --out runs/x/recipe.json  # claim-critic filter (grounding + input/mismatch drop)
 .venv/bin/repro implement --recipe runs/x/recipe.json --out runs/x/artifact.json
 .venv/bin/repro verify --artifact runs/x/artifact.json --recipe runs/x/recipe.json --run-id x
 .venv/bin/repro reproduce --recipe runs/x/recipe.json --run-id x   # closed loop: implement→run→verify→repair
@@ -34,6 +35,13 @@ Benchmark over the 70/30 seed-paper testbed (split committed in `seed/split.json
 .venv/bin/repro bench report --bench-dir runs/bench_dev --format md   # per-failure-class triage
 .venv/bin/repro bench run --split test --test          # held-out: only after dev iteration freezes
 .venv/bin/repro gate --recipe runs/x/recipe.json       # automatic recipe quality checks
+```
+
+A second testbed, `seed_recent/` (2024–2025 papers in the *same* statistical-physics/network-science domain), is a memorization-bias control: classic `seed/` papers are highly cited, so a model can echo/hardcode their famous numbers; the recent set isolates the year variable to measure how much of `bench_dev`'s success was memorization. It is one held-out eval corpus (no dev/test partition — `make_eval_split` puts every id in `dev`, `test=[]`), curated by `build_seed_testbed.py collect --domain-filter` (LLM keeps only in-domain papers). Same code path, just point bench at it:
+
+```bash
+.venv/bin/repro bench run --split dev --seed-dir seed_recent \
+  --manifest seed_recent/manifest.json --split-file seed_recent/split.json --bench-dir runs/bench_recent
 ```
 
 LLM-backed commands need `OPENAI_API_KEY` (loaded from `.env`); model override via `REPRO_LLM_MODEL` (see `src/repro/config.py`).
@@ -54,7 +62,7 @@ PDF → Ingestor(PaperDoc) → RecipeExtractor(ReproductionRecipe) → Implement
 
 - The Ingestor extracts per-page Markdown via `pymupdf4llm` (reading order + tables) plus a page image per page, and stores the raw extracted text in `PaperDoc.source_text`. The bench recipe stage runs RecipeExtractor → `claim_critic.verify_claims` (drops claims whose `source_quote` isn't grounded in `source_text`, then an LLM pass drops input/mismatched claims) → gate, so only well-grounded computed results reach reproduction. Each claim also carries a qualitative `definition` (normalization/sign/units/how-measured, no numeric value) that the extractor fills and `implementer._blinded_recipe_json` forwards blind-safely, so the implementer computes the right quantity (addresses sign/normalization/unit `numeric_mismatch`); and `claim_critic` drops descriptive/cited-dataset facts (`reason=descriptive_fact`) that are not reproducible computations.
 - Every intermediate object is serialized to disk via `RunStore` (`runs/<run-id>/`) for human review and resumability.
-- `Executor` is a Protocol; `LocalSubprocessExecutor` is the MVP (runs in the current env; a sandboxed Docker/GPU executor is planned). Modules are designed to be promotable to autonomous agents later — keep the schema boundaries clean.
+- `Executor` is a Protocol with two implementations in `executor.py`: `LocalSubprocessExecutor` runs artifact code in the current env, while `VenvExecutor` (used by the benchmark) gives each paper an isolated venv with per-artifact deps. Both enforce the same executor-isolation invariant; a sandboxed Docker/GPU executor is still planned. Modules are designed to be promotable to autonomous agents later — keep the schema boundaries clean.
 
 ### LLM layer (`src/repro/llm.py`)
 
